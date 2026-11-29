@@ -190,7 +190,7 @@ export const Default: Story = {
     await expect(headingStyle.fontSize).toBe(`${typography.sizes.xs}px`);
     // D3: a 1 px rail down the section list; the current item's 3 px rule sits on it.
     await expect(getComputedStyle(lists[0]).borderLeftWidth).toBe('1px');
-    await expect(getComputedStyle(current).boxShadow).toMatch(/inset 3px 0px 0px/);
+    await expect(getComputedStyle(current).boxShadow).toMatch(/3px 0px 0px 0px inset/);
     await expect(current.getBoundingClientRect().left).toBeLessThan(
       lists[0].getBoundingClientRect().left + 1,
     );

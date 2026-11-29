@@ -215,6 +215,7 @@ const Segment = styled.span<{ $issues?: boolean }>`
 
 const Chevron = styled.span<{ $open: boolean }>`
   display: inline-block;
+  color: ${colors.text.primary};
   margin-left: ${spacing.sm}px;
   transform: rotate(${({ $open }) => ($open ? '180deg' : '0deg')});
   @media (prefers-reduced-motion: no-preference) {
@@ -390,6 +391,12 @@ export default function FormContents({
       })),
   ];
 
+  const chevron = (
+    <Chevron aria-hidden="true" $open={expanded}>
+      ▾
+    </Chevron>
+  );
+
   const activate = (itemId: string, href: string) => {
     onNavigate?.(itemId);
     focusTarget(href);
@@ -449,12 +456,12 @@ export default function FormContents({
                   >
                     {seg.issues ? <span aria-hidden="true">● </span> : null}
                     {seg.text}
+                    {/* The chevron stays on the last segment's line. */}
+                    {i === summaryCounts.length - 1 ? chevron : null}
                   </Segment>
                 </React.Fragment>
               ))}
-          <Chevron aria-hidden="true" $open={expanded}>
-            ▾
-          </Chevron>
+          {loading || summaryCounts.length === 0 ? chevron : null}
         </SummaryCounts>
       </Toggle>
       <div id={panelId} data-part="panel" data-expanded={expanded ? 'true' : 'false'}>
