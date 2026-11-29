@@ -98,9 +98,9 @@ export const RefusesExtraDecimals: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const amount = canvas.getByLabelText('Annual premium amount');
-    await userEvent.type(amount, '1250.505');
-    await expect(amount).toHaveValue('1250.50');
-    await expect(canvas.getByTestId('emitted')).toHaveTextContent('1250.50');
+    await userEvent.type(amount, '1200.505');
+    await expect(amount).toHaveValue('1200.50');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('1200.50');
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent(
         'USD amounts allow up to 2 decimal places. The extra digit was not added.',
@@ -109,24 +109,88 @@ export const RefusesExtraDecimals: Story = {
   },
 };
 
-/** JPY has no minor units, so the decimal point itself is refused. */
+/**
+ * JPY has no minor units, so the decimal point is refused, and so is the digit typed after it
+ * (PM 11391 C1): "480000.5" stays 480000 instead of becoming 4,800,005.
+ */
 export const YenNoMinorUnits: Story = {
   render: () => <DecimalHarness label="Contents value" initialCurrency="JPY" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const amount = canvas.getByLabelText('Contents value amount');
     await userEvent.type(amount, '480000.5');
-    await expect(amount).toHaveValue('4800005');
-    // The reason stays visible (and linked) after the next accepted keystroke.
+    await expect(amount).toHaveValue('480000');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('480000');
+    // The reason stays visible (and linked) and says the following digit was refused too.
     const status = canvas.getByRole('status');
     await expect(status).toHaveTextContent(
       'JPY amounts have no decimal places. The extra digit was not added.',
     );
+    await expect(status).toHaveTextContent('Digits typed after it were not added either');
     await expect(amount.getAttribute('aria-describedby')).toBe(status.id);
     await userEvent.tab();
     await userEvent.click(amount);
     await expect(status).toHaveTextContent('');
     await expect(amount).not.toHaveAttribute('aria-describedby');
+  },
+};
+
+/**
+ * C1 lock: after a refused fraction digit, more digits are refused until the user does something
+ * other than type a digit. Pressing End (a caret move) unlocks; Backspace edits normally.
+ */
+export const RefusalLocksFollowingDigits: Story = {
+  render: () => <DecimalHarness label="Each occurrence limit" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const amount = canvas.getByLabelText('Each occurrence limit amount');
+    await userEvent.type(amount, '1200.505000');
+    await expect(amount).toHaveValue('1200.50');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('1200.50');
+    const status = canvas.getByRole('status');
+    await expect(status).toHaveTextContent('USD amounts allow up to 2 decimal places.');
+    await expect(status).toHaveTextContent('Move the cursor or press Backspace to keep editing.');
+    await expect(amount.getAttribute('aria-describedby')).toBe(status.id);
+    // Backspace ends the lock and edits the fraction as usual.
+    await userEvent.type(amount, '{Backspace}7', { skipClick: true });
+    await expect(amount).toHaveValue('1200.57');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('1200.57');
+    // The reason stays visible until the next focus.
+    await expect(status).not.toHaveTextContent('');
+  },
+};
+
+/** C1 in JPY: the lock ends on a caret move, and typing then edits the integer as the user intends. */
+export const YenLockEndsOnCaretMove: Story = {
+  render: () => <DecimalHarness label="Sum insured" initialCurrency="JPY" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const amount = canvas.getByLabelText('Sum insured amount');
+    await userEvent.type(amount, '250000.75');
+    await expect(amount).toHaveValue('250000');
+    await userEvent.type(amount, '{End}1', { skipClick: true });
+    await expect(amount).toHaveValue('2500001');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('2500001');
+  },
+};
+
+/** C2: an over-precision paste is refused whole, never truncated, and the reason shows. */
+export const PasteOverPrecisionRefused: Story = {
+  render: () => <DecimalHarness label="Deductible" initial="500" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const amount = canvas.getByLabelText('Deductible amount');
+    await userEvent.click(amount);
+    await userEvent.keyboard('{End}');
+    await userEvent.paste('.125');
+    await expect(amount).toHaveValue('500');
+    await expect(canvas.getByTestId('emitted')).toHaveTextContent('500');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'USD amounts allow up to 2 decimal places.',
+    );
+    // A paste does not lock: the next digit is accepted.
+    await userEvent.type(amount, '0', { skipClick: true });
+    await expect(amount).toHaveValue('5000');
   },
 };
 

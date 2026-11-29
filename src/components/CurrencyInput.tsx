@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { spacing, typography } from '../tokens.js';
@@ -89,6 +89,38 @@ const minorUnitsMessage = (code: string, units: number) =>
   units === 0
     ? `${code} amounts have no decimal places. The extra digit was not added.`
     : `${code} amounts allow up to ${units} decimal place${units === 1 ? '' : 's'}. The extra digit was not added.`;
+
+const lockedDigitsMessage = (code: string, units: number) =>
+  `${minorUnitsMessage(code, units)} Digits typed after it were not added either, so the amount is unchanged. Move the cursor or press Backspace to keep editing.`;
+
+/** Keys that move the caret or change the selection, so they end a refusal lock. */
+const caretKeys = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+  'PageUp',
+  'PageDown',
+  'Backspace',
+  'Delete',
+]);
+
+/** Text inserted between `before` and `after` when nothing was removed, else `null`. */
+const pureInsertion = (before: string, after: string): string | null => {
+  if (after.length <= before.length) return null;
+  let start = 0;
+  while (start < before.length && before[start] === after[start]) start += 1;
+  let end = 0;
+  while (
+    end < before.length - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  )
+    end += 1;
+  if (start + end !== before.length) return null;
+  return after.slice(start, after.length - end);
+};
 
 export type CurrencyInputProps = {
   label: string;
@@ -189,6 +221,14 @@ export function CurrencyInput({
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(display);
   const [refusal, setRefusal] = useState('');
+  // PM 11391 C1: after a refused separator or fraction digit, the following digit keystrokes
+  // are refused too, so a refused "." can never re-scale the integer part (JPY "480000.5" must
+  // not become 4,800,005). Backspace/Delete, a caret move or selection, a paste or blur unlock.
+  const locked = useRef(false);
+  const pasting = useRef(false);
+  const unlock = () => {
+    locked.current = false;
+  };
   useEffect(() => {
     if (!focused) setDraft(display());
     // display() reads only the props listed here.
@@ -244,13 +284,39 @@ export function CurrencyInput({
             setFocused(true);
             setRefusal('');
           }}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false);
+            unlock();
+          }}
+          onKeyDown={(e) => {
+            if (caretKeys.has(e.key) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'))
+              unlock();
+          }}
+          onPointerDown={unlock}
+          onPaste={() => {
+            unlock();
+            pasting.current = true;
+          }}
           onChange={(e) => {
             if (decimalMode) {
+              const fromPaste = pasting.current;
+              pasting.current = false;
+              const code = currencyCode.toUpperCase();
+              if (locked.current && minorUnits !== null) {
+                const inserted = pureInsertion(draft, e.target.value);
+                if (inserted !== null && /\d/.test(inserted)) {
+                  setRefusal(lockedDigitsMessage(code, minorUnits));
+                  return;
+                }
+                if (inserted === null) unlock();
+              }
+              // A paste is checked whole: over-precision is refused, never truncated (C2).
               const parsed = parseCurrencyDecimal(e.target.value, minorUnits);
               if (!parsed.ok) {
-                if (parsed.reason === 'too-many-decimals' && minorUnits !== null)
-                  setRefusal(minorUnitsMessage(currencyCode.toUpperCase(), minorUnits));
+                if (parsed.reason === 'too-many-decimals' && minorUnits !== null) {
+                  setRefusal(minorUnitsMessage(code, minorUnits));
+                  if (!fromPaste) locked.current = true;
+                }
                 return;
               }
               setDraft(e.target.value);
