@@ -62,6 +62,9 @@ const withIssues: FormContentsItem[] = northwind.map((item) =>
       : item,
 );
 
+// Design (AIN-252 region 3): a change entry's second line is the field's location in the form,
+// because the old value sits beside the field itself ("Changed · was …"). Detached values are one
+// entry that links to the detached-values panel; `count` keeps the real number in the title and summary.
 const groups: FormContentsGroup[] = [
   {
     id: 'changes',
@@ -71,34 +74,33 @@ const groups: FormContentsGroup[] = [
       {
         id: 'chg-deductible',
         label: 'Deductible',
-        detail: 'USD 25,000.00 → USD 50,000.00',
+        detail: 'Limits and deductibles',
         href: '#limits',
       },
       {
         id: 'chg-tiv',
         label: 'Total insured value',
-        detail: 'USD 18,400,000.00 → USD 19,150,000.00',
-        href: '#locations',
+        detail: 'Location 2 › Building 1',
+        href: '#location-2',
       },
-      { id: 'chg-sprinklers', label: 'Sprinklered', detail: 'No → Yes', href: '#location-1' },
+      {
+        id: 'chg-sprinklers',
+        label: 'Sprinklered',
+        detail: 'Location 1 › Building 1',
+        href: '#location-1',
+      },
     ],
   },
   {
     id: 'detached',
     title: 'Not in this form',
+    count: 2,
     summaryLabel: { one: 'detached value', other: 'detached values' },
     items: [
       {
-        id: 'det-flood-zone',
-        label: 'Flood zone',
-        detail: 'Kept from form v1: AE',
-        href: '#detached-flood-zone',
-      },
-      {
-        id: 'det-cat-limit',
-        label: 'Named-storm sublimit',
-        detail: 'Kept from form v1: USD 5,000,000.00',
-        href: '#detached-cat-limit',
+        id: 'detached-values',
+        label: 'No longer in this form · 2 values',
+        href: '#detached-values',
       },
     ],
   },
@@ -182,6 +184,22 @@ export const Default: Story = {
     );
     // The compact toggle is not rendered as a control in full mode.
     await expect(within(nav).queryByRole('button')).toBeNull();
+    // D2: the rail heading uses the same overline style as the group titles.
+    const headingStyle = getComputedStyle(within(nav).getByRole('heading', { level: 2 }));
+    await expect(headingStyle.textTransform).toBe('uppercase');
+    await expect(headingStyle.fontSize).toBe(`${typography.sizes.xs}px`);
+    // D3: a 1 px rail down the section list; the current item's 3 px rule sits on it.
+    await expect(getComputedStyle(lists[0]).borderLeftWidth).toBe('1px');
+    await expect(getComputedStyle(current).boxShadow).toMatch(/inset 3px 0px 0px/);
+    await expect(current.getBoundingClientRect().left).toBeLessThan(
+      lists[0].getBoundingClientRect().left + 1,
+    );
+    // D4: about 32 px rows on desktop, never below the 32 px target.
+    for (const link of within(nav).getAllByRole('link')) {
+      const h = link.getBoundingClientRect().height;
+      await expect(h).toBeGreaterThanOrEqual(32);
+      await expect(h).toBeLessThanOrEqual(34);
+    }
   },
 };
 
@@ -226,6 +244,16 @@ export const WithGroups: Story = {
     await expect(canvas.getByRole('heading', { level: 3, name: /Changes in this edit/ })).toBe(
       canvas.getByText('Changes in this edit · 3'),
     );
+    // D5: change entries show the field's location; detached values are one entry with count 2.
+    await expect(canvas.getByRole('link', { name: /Total insured value/ })).toHaveTextContent(
+      'Location 2 › Building 1',
+    );
+    const notInForm = canvas.getByRole('region', { name: 'Not in this form · 2' });
+    await expect(within(notInForm).getAllByRole('link')).toHaveLength(1);
+    // D3: each group list has the same 1 px rail.
+    for (const list of canvasElement.querySelectorAll('section ol')) {
+      await expect(getComputedStyle(list).borderLeftWidth).toBe('1px');
+    }
   },
 };
 
@@ -298,6 +326,20 @@ export const CompactCollapsed: Story = {
     });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // D1: two parts. The issues segment uses the error tone of the list's "● N issues".
+    const [labelPart, countsPart] = Array.from(toggle.children) as HTMLElement[];
+    await expect(labelPart).toHaveTextContent(/^Contents · 6 sections$/);
+    const issues = toggle.querySelector<HTMLElement>('[data-part="summary-issues"]')!;
+    await expect(issues).toHaveTextContent('● 3 issues');
+    const issueRow = canvas.queryByRole('link', { name: /Coverages/ });
+    await expect(issueRow).toBeNull();
+    await expect(getComputedStyle(issues).color).not.toBe(getComputedStyle(labelPart).color);
+    // Each segment stays on one line; at narrow widths the counts wrap to their own line as a unit.
+    for (const seg of Array.from(countsPart.children).filter((el) => el.textContent?.trim())) {
+      if (seg.getAttribute('aria-hidden') === 'true') continue;
+      await expect(getComputedStyle(seg).whiteSpace).toBe('nowrap');
+    }
+    await expect(countsPart.textContent).toMatch(/3 changes · 2 detached values▾$/);
     await expect(canvas.queryByRole('link', { name: /Coverages/ })).toBeNull();
   },
 };

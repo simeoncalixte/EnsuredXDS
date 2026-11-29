@@ -118,7 +118,31 @@ test('compact toggle summary counts sections, issues and summarised groups', asy
   await withFormContents(async ({ default: FormContents }) => {
     const html = render(FormContents, { groups, compact: true });
     assert.match(html, /aria-expanded="false"/);
-    assert.match(html, /Contents · 3 sections · 3 issues · 1 change</);
+    // Two parts: the label, then the counts. The issues segment carries the error-tone glyph.
+    assert.match(html, />Contents · 3 sections<\/span>/);
+    assert.match(
+      html,
+      /data-part="summary-issues"[^>]*><span aria-hidden="true">● <\/span>3 issues</,
+    );
+    const text = html
+      .replace(/<span aria-hidden="true">[^<]*<\/span>/g, '')
+      .replace(/<[^>]+>/g, '');
+    assert.match(text, /Contents · 3 sections · 3 issues · 1 change/);
+  });
+});
+
+test('group count overrides the entry count in the title and the summary', async () => {
+  await withFormContents(async ({ default: FormContents }) => {
+    const detached = {
+      id: 'detached',
+      title: 'Not in this form',
+      count: 2,
+      summaryLabel: { one: 'detached value', other: 'detached values' },
+      items: [{ id: 'd', label: 'No longer in this form · 2 values', href: '#detached' }],
+    };
+    const html = render(FormContents, { groups: [detached], compact: true });
+    assert.match(html, /Not in this form · 2</);
+    assert.match(html, /2 detached values/);
   });
 });
 

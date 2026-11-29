@@ -32,6 +32,12 @@ export type FormContentsGroup = {
   title: string;
   items: FormContentsGroupItem[];
   /**
+   * Number shown in the title and the compact summary. Defaults to `items.length`.
+   * Set it when one entry stands for several values, e.g. a single
+   * "No longer in this form · 2 values" link to a detached-values panel.
+   */
+  count?: number;
+  /**
    * Plural noun used in the compact summary, e.g. "changes" gives "· 3 changes".
    * Leave it out to keep this group out of the summary.
    */
@@ -144,15 +150,8 @@ const Nav = styled.nav<{ $mode: Mode; $stickyTop: number | null }>`
         : ''}
 `;
 
-const Heading = styled.h2`
-  margin: 0 0 ${spacing.sm}px;
-  font-size: ${typography.sizes.sm}px;
-  font-weight: ${typography.weights.semibold};
-  color: ${colors.text.primary};
-`;
-
-const GroupTitle = styled.h3`
-  margin: ${spacing.md}px 0 ${spacing.xs}px;
+// One overline style for the rail heading and the group titles, so sibling headings read as one level.
+const overline = css`
   font-size: ${typography.sizes.xs}px;
   font-weight: ${typography.weights.semibold};
   color: ${colors.text.secondary};
@@ -160,10 +159,22 @@ const GroupTitle = styled.h3`
   letter-spacing: 0.04em;
 `;
 
+const Heading = styled.h2`
+  ${overline}
+  margin: 0 0 ${spacing.xs}px;
+`;
+
+const GroupTitle = styled.h3`
+  ${overline}
+  margin: ${spacing.md}px 0 ${spacing.xs}px;
+`;
+
 const Toggle = styled.button`
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: ${spacing.sm}px;
+  column-gap: ${spacing.sm}px;
+  row-gap: ${spacing.xs}px;
   width: 100%;
   min-height: 44px;
   padding: ${spacing.sm}px ${spacing.md}px;
@@ -186,8 +197,25 @@ const Toggle = styled.button`
   }
 `;
 
+// The counts move to their own line as a unit when the label and counts don't fit side by side.
+const SummaryCounts = styled.span`
+  margin-left: auto;
+  text-align: right;
+`;
+
+const Segment = styled.span<{ $issues?: boolean }>`
+  white-space: nowrap;
+  ${({ $issues }) =>
+    $issues
+      ? css`
+          color: ${colors.error};
+        `
+      : ''}
+`;
+
 const Chevron = styled.span<{ $open: boolean }>`
-  flex: none;
+  display: inline-block;
+  margin-left: ${spacing.sm}px;
   transform: rotate(${({ $open }) => ($open ? '180deg' : '0deg')});
   @media (prefers-reduced-motion: no-preference) {
     transition: transform 120ms ease-out;
@@ -200,7 +228,16 @@ const List = styled.ol<{ $nested?: boolean }>`
   padding: 0 0 0 ${({ $nested }) => ($nested ? spacing.md : 0)}px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  ${({ $nested }) =>
+    $nested
+      ? ''
+      : css`
+          /* The rail: one 1 px rule down each list; the current item's 3 px rule sits on it. */
+          border-left: 1px solid ${colors.outlineVariant};
+          > li > a {
+            margin-left: -1px;
+          }
+        `}
 `;
 
 const Link = styled.a<{ $current: boolean }>`
@@ -209,12 +246,14 @@ const Link = styled.a<{ $current: boolean }>`
   justify-content: space-between;
   gap: ${spacing.sm}px;
   min-height: 32px;
-  padding: ${spacing.xs}px ${spacing.sm}px ${spacing.xs}px ${spacing.sm + 2}px;
-  border-radius: ${radii.sm}px;
+  box-sizing: border-box;
+  padding: ${spacing.xs}px ${spacing.sm}px ${spacing.xs}px ${spacing.sm + 3}px;
+  border-radius: 0 ${radii.sm}px ${radii.sm}px 0;
   font-size: ${typography.sizes.sm}px;
+  line-height: 1.4;
   color: ${colors.text.primary};
   text-decoration: none;
-  box-shadow: ${({ $current }) => ($current ? `inset 2px 0 0 ${colors.primary}` : 'none')};
+  box-shadow: ${({ $current }) => ($current ? `inset 3px 0 0 ${colors.primary}` : 'none')};
   background: ${({ $current }) => ($current ? colors.surfaceHigh : 'transparent')};
   font-weight: ${({ $current }) =>
     $current ? typography.weights.semibold : typography.weights.regular};
@@ -230,7 +269,7 @@ const Link = styled.a<{ $current: boolean }>`
 
   @media (forced-colors: active) {
     &[aria-current='location'] {
-      border-left: 2px solid LinkText;
+      border-left: 3px solid LinkText;
     }
   }
 `;
@@ -335,15 +374,21 @@ export default function FormContents({
   const headingTag = `h${headingLevel}` as 'h2';
   const groupTag = `h${Math.min(headingLevel + 1, 6)}` as 'h3';
 
+  const groupCount = (g: FormContentsGroup) => g.count ?? g.items.length;
   const issues = sumIssues(items);
-  const summary = [
-    'Contents',
-    plural(items.length, 'section', 'sections'),
-    ...(issues > 0 ? [plural(issues, 'issue', 'issues')] : []),
+  const summaryLabel = `Contents · ${plural(items.length, 'section', 'sections')}`;
+  const summaryCounts = [
+    ...(issues > 0
+      ? [{ key: 'issues', text: plural(issues, 'issue', 'issues'), issues: true }]
+      : []),
     ...visibleGroups
       .filter((g) => g.summaryLabel)
-      .map((g) => plural(g.items.length, g.summaryLabel!.one, g.summaryLabel!.other)),
-  ].join(' · ');
+      .map((g) => ({
+        key: g.id,
+        text: plural(groupCount(g), g.summaryLabel!.one, g.summaryLabel!.other),
+        issues: false,
+      })),
+  ];
 
   const activate = (itemId: string, href: string) => {
     onNavigate?.(itemId);
@@ -391,10 +436,26 @@ export default function FormContents({
         aria-controls={panelId}
         onClick={() => setExpanded((open) => !open)}
       >
-        <span>{loading ? 'Contents' : summary}</span>
-        <Chevron aria-hidden="true" $open={expanded}>
-          ▾
-        </Chevron>
+        <span>{loading ? 'Contents' : summaryLabel}</span>
+        <SummaryCounts>
+          {loading
+            ? null
+            : summaryCounts.map((seg, i) => (
+                <React.Fragment key={seg.key}>
+                  {i === 0 ? <Hidden> · </Hidden> : ' · '}
+                  <Segment
+                    $issues={seg.issues}
+                    data-part={seg.issues ? 'summary-issues' : undefined}
+                  >
+                    {seg.issues ? <span aria-hidden="true">● </span> : null}
+                    {seg.text}
+                  </Segment>
+                </React.Fragment>
+              ))}
+          <Chevron aria-hidden="true" $open={expanded}>
+            ▾
+          </Chevron>
+        </SummaryCounts>
       </Toggle>
       <div id={panelId} data-part="panel" data-expanded={expanded ? 'true' : 'false'}>
         {loading ? (
@@ -416,7 +477,7 @@ export default function FormContents({
               return (
                 <section key={group.id} aria-labelledby={titleId}>
                   <GroupTitle as={groupTag} id={titleId}>
-                    {group.title} · {group.items.length}
+                    {group.title} · {groupCount(group)}
                   </GroupTitle>
                   <List>
                     {group.items.map((entry) => (
