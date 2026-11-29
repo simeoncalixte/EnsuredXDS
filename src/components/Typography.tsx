@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { typography } from '../tokens.js';
+import { spacing, typography } from '../tokens.js';
 import { colors } from '../colors.js';
 
 /**
@@ -20,6 +20,17 @@ export const PageTitle = styled.h1`
   font-size: ${typography.sizes['2xl'] - 4}px;
   color: ${colors.onSurfaceStrong};
   margin: 0 0 ${8}px 0;
+`;
+
+// Panel or section heading that sits below a PageTitle (renders <h2>). Use
+// `as="h3"` for a nested section so the outline never skips a level.
+export const SectionTitle = styled.h2`
+  font-family: ${typography.headlineFamily};
+  font-weight: ${typography.weights.semibold};
+  font-size: ${typography.sizes.lg}px;
+  line-height: 1.3;
+  color: ${colors.onSurfaceStrong};
+  margin: 0 0 ${spacing.sm}px 0;
 `;
 
 // Supporting copy that sits beneath a PageTitle (renders <p>).

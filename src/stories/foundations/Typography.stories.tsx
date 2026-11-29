@@ -4,6 +4,7 @@ import { within, userEvent, expect } from '@storybook/test';
 import {
   PageTitle,
   PageSubtitle,
+  SectionTitle,
   SmallText,
   SectionSmallTitle,
   BulletList,
@@ -37,6 +38,7 @@ export const AllVariants: Story = {
       <PageSubtitle>
         A page subtitle giving supporting context beneath the main heading.
       </PageSubtitle>
+      <SectionTitle>Section title</SectionTitle>
       <SectionSmallTitle>Section eyebrow</SectionSmallTitle>
       <SmallText>Small helper / caption text.</SmallText>
       <BulletList>
@@ -53,7 +55,9 @@ export const AllVariants: Story = {
 export const Headings: Story = {
   render: () => (
     <Stack>
-      <PageTitle>Capital Profile</PageTitle>
+      <PageTitle>Active coverage</PageTitle>
+      <SectionTitle>In-force contracts</SectionTitle>
+      <SectionTitle as="h3">US Wind XoL</SectionTitle>
       <SectionSmallTitle>Compliance Checks</SectionSmallTitle>
     </Stack>
   ),
@@ -68,6 +72,8 @@ const SemanticHarness: React.FC = () => {
     <Stack>
       <PageTitle>Document outline</PageTitle>
       <PageSubtitle>Subtitle paragraph</PageSubtitle>
+      <SectionTitle>Section heading</SectionTitle>
+      <SectionTitle as="h3">Nested section heading</SectionTitle>
       <SectionSmallTitle>Eyebrow</SectionSmallTitle>
       <SmallText>Caption</SmallText>
       <BulletList aria-label="checks">
@@ -90,6 +96,13 @@ export const SemanticTags: Story = {
     // PageTitle renders an <h1> heading.
     const title = canvas.getByRole('heading', { level: 1, name: 'Document outline' });
     expect(title.tagName).toBe('H1');
+
+    // SectionTitle renders an <h2> by default and an <h3> with as="h3".
+    const section = canvas.getByRole('heading', { level: 2, name: 'Section heading' });
+    expect(section.tagName).toBe('H2');
+    const nested = canvas.getByRole('heading', { level: 3, name: 'Nested section heading' });
+    expect(nested.tagName).toBe('H3');
+    expect(getComputedStyle(nested).fontSize).toBe(getComputedStyle(section).fontSize);
 
     // SectionSmallTitle renders an <h4> heading.
     const eyebrow = canvas.getByRole('heading', { level: 4, name: 'Eyebrow' });
