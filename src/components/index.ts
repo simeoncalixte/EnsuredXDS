@@ -51,6 +51,7 @@ export type { KeyValueListProps, KeyValueListItem, KeyValueListItemType } from '
 export {
   PageTitle,
   PageSubtitle,
+  SectionTitle,
   SmallText,
   SectionSmallTitle,
   BulletList,
