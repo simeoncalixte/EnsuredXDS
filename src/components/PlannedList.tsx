@@ -58,9 +58,12 @@ const Columns = styled.div`
   margin-top: ${spacing.md}px;
   padding: 0 0 ${spacing.sm}px;
   border-bottom: 1px solid ${colors.outlineVariant};
+  /* Overline style (same as FormContents group titles): xs, uppercase, tracked. */
   color: ${colors.onSurfaceVariant};
   font-size: ${typography.sizes.xs}px;
-  font-weight: ${typography.weights.semibold};
+  font-weight: ${typography.weights.medium};
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   ${STACK_QUERY} {
     display: none;
   }
@@ -85,8 +88,10 @@ const Row = styled.li`
     padding: ${spacing.md}px 0;
   }
 `;
+/* Medium onSurfaceVariant so the planned list recedes behind live data (Design 11280 D3). */
 const Title = styled.span`
-  font-weight: ${typography.weights.semibold};
+  color: ${colors.onSurfaceVariant};
+  font-weight: ${typography.weights.medium};
 `;
 const Value = styled.span`
   color: ${colors.onSurfaceVariant};

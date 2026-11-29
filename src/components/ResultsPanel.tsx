@@ -57,12 +57,24 @@ const Notice = styled.div`
     overflow-wrap: anywhere;
   }
 `;
-const Message = styled.div`
+const Message = styled.div<{ $rule: boolean }>`
   display: grid;
   gap: ${spacing.xs}px;
+  ${({ $rule }) =>
+    $rule ? `border-left: 3px solid ${colors.error}; padding-left: ${spacing.md}px;` : ''}
+`;
+/** Lead sentence: what happened. Semibold onSurface so it reads before the detail. */
+const Lead = styled.p`
+  color: ${colors.onSurface};
+  font-weight: ${typography.weights.semibold};
 `;
 const Basis = styled.p`
-  font-size: ${typography.sizes.xs}px;
+  font-size: ${typography.sizes.sm}px;
+`;
+const RetryButton = styled(Button)`
+  @media (max-width: 768px) {
+    min-height: 44px;
+  }
 `;
 const AdminDetails = styled.details`
   width: 100%;
@@ -77,15 +89,36 @@ const AdminDetails = styled.details`
   }
   > div {
     margin-top: ${spacing.sm}px;
+    padding: ${spacing.sm}px ${spacing.md}px;
+    border: 1px solid ${colors.outlineVariant};
+    border-radius: ${radii.sm}px;
     overflow-wrap: anywhere;
+  }
+  /* A <dl> in adminDetails renders as a two-column label/value grid. */
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: ${spacing.md}px;
+    row-gap: ${spacing.xs}px;
+    margin: 0;
+  }
+  dt {
+    color: ${colors.onSurfaceVariant};
+  }
+  dd {
+    margin: 0;
+    font-family: ${typography.labelFamily};
+    color: ${colors.onSurface};
   }
 `;
 const messages = {
   loading: 'Loading results…',
   empty: 'No results match the selected filters.',
   unavailable: 'Data is not available for this result.',
-  error: "We couldn't load this panel. The other panels aren't affected. Try again in a moment.",
+  error: "We couldn't load this panel.",
 };
+/** Supporting sentence after the default error lead (not shown when `message` overrides it). */
+const errorDetail = "The other panels aren't affected. Try again in a moment.";
 export function ResultsPanel({
   title,
   description,
@@ -119,20 +152,25 @@ export function ResultsPanel({
         children
       ) : (
         <Notice>
-          <Message role={role}>
-            <p>{message ?? messages[state]}</p>
+          <Message role={role} $rule={state === 'error'}>
+            {state === 'error' || state === 'unavailable' ? (
+              <Lead>{message ?? messages[state]}</Lead>
+            ) : (
+              <p>{message ?? messages[state]}</p>
+            )}
+            {state === 'error' && !message && <p>{errorDetail}</p>}
             {showBasis && <Basis>{basis}</Basis>}
             {state === 'error' && reference && (
               <p>
-                If this keeps happening, contact support and give this reference. Reference:{' '}
-                <code>{reference}</code>
+                If this keeps happening, contact support and give reference <code>{reference}</code>
+                .
               </p>
             )}
           </Message>
           {state === 'error' && onRetry && (
-            <Button type="button" variant="secondary" onClick={onRetry}>
+            <RetryButton type="button" variant="outline" onClick={onRetry}>
               Try again
-            </Button>
+            </RetryButton>
           )}
           {state === 'error' && adminDetails && (
             <AdminDetails>

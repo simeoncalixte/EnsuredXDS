@@ -46,9 +46,14 @@ export const ErrorDefaultCopy: Story = {
     const canvas = within(canvasElement);
     const alerts = canvas.getAllByRole('alert');
     await expect(alerts).toHaveLength(1);
-    await expect(alerts[0].textContent).toContain(
-      "We couldn't load this panel. The other panels aren't affected. Try again in a moment.",
+    const [lead, detail] = Array.from(alerts[0].querySelectorAll('p'));
+    await expect(lead.textContent).toBe("We couldn't load this panel.");
+    await expect(Number(getComputedStyle(lead).fontWeight)).toBeGreaterThanOrEqual(600);
+    await expect(detail.textContent).toBe(
+      "The other panels aren't affected. Try again in a moment.",
     );
+    // Design 11280 D1: 3 px error rule on the message block (redundant cue; the copy says it).
+    await expect(getComputedStyle(alerts[0]).borderLeftWidth).toBe('3px');
     await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
     await expect(args.onRetry).toHaveBeenCalledTimes(1);
     await expect(canvas.queryByRole('button', { name: 'Retry' })).toBeNull();
@@ -61,17 +66,25 @@ export const ErrorWithReference: Story = {
   play: async ({ canvasElement }) => {
     const alerts = within(canvasElement).getAllByRole('alert');
     await expect(alerts).toHaveLength(1);
-    await expect(alerts[0].textContent).toContain(`Reference: ${correlationId}`);
+    await expect(alerts[0].textContent).toContain(
+      `If this keeps happening, contact support and give reference ${correlationId}.`,
+    );
+    await expect(alerts[0].textContent?.match(/reference/gi)).toHaveLength(1);
     await expect(canvasElement.textContent?.toLowerCase()).not.toContain('quote');
   },
 };
 
+// Design 11280 D2: the four AIN-297 rows. ResultsPanel styles a <dl> as a label/value grid.
 const admin = (
-  <dl style={{ margin: 0 }}>
-    <dt>Correlation id</dt>
-    <dd>{correlationId}</dd>
-    <dt>Status</dt>
+  <dl>
+    <dt>Request</dt>
+    <dd>GET /v1/results/received-submissions</dd>
+    <dt>Result</dt>
     <dd>503 from the results service</dd>
+    <dt>Reference</dt>
+    <dd>{correlationId}</dd>
+    <dt>Time</dt>
+    <dd>2026-11-28 14:32:07 EST (UTC−05:00)</dd>
   </dl>
 );
 
@@ -99,6 +112,15 @@ export const ErrorWithAdminDetailsExpanded: Story = {
     const details = canvasElement.querySelector('details') as HTMLDetailsElement;
     await expect(details.open).toBe(true);
     await expect(details.textContent).toContain('503 from the results service');
+    const dl = details.querySelector('dl') as HTMLElement;
+    await expect(getComputedStyle(dl).display).toBe('grid');
+    await expect(getComputedStyle(dl.querySelector('dd') as HTMLElement).marginLeft).toBe('0px');
+    await expect(Array.from(dl.querySelectorAll('dt')).map((dt) => dt.textContent)).toEqual([
+      'Request',
+      'Result',
+      'Reference',
+      'Time',
+    ]);
   },
 };
 

@@ -54,7 +54,8 @@ const meta = {
   args: {
     heading: 'Planned panels',
     headingLevel: 2,
-    intro: 'These panels are on the roadmap. Nothing is wrong; there is no data for them yet.',
+    intro:
+      "On the roadmap, with no data yet. They aren't errors, make no request and don't use your filters until they're available.",
     items: planned,
   },
   parameters: { viewport: { viewports: storyViewports } },
@@ -108,6 +109,13 @@ const responsive = (theme: XdsThemeName, width: 1440 | 768): Story => ({
     const visible = label.getBoundingClientRect().width > 1;
     // Rows stack at 768 px and the label becomes visible; at 1440 px it is a column.
     await expect(visible).toBe(width <= 768);
+    // Design 11280 D3: panel name is medium weight; header row uses the overline style.
+    const name = within(list).getAllByRole('listitem')[0].firstElementChild as HTMLElement;
+    await expect(getComputedStyle(name).fontWeight).toBe('500');
+    if (width > 768) {
+      const header = canvasElement.querySelector('[aria-hidden="true"]') as HTMLElement;
+      await expect(getComputedStyle(header).textTransform).toBe('uppercase');
+    }
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   },
 });

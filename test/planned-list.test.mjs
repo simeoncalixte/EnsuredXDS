@@ -69,11 +69,13 @@ test('AIN-322 ResultsPanel and ResultMetricCard: announce defaults, error refere
     assert.equal(count(error, /role="alert"/g), 1);
     assert.match(
       error,
-      /We couldn&#x27;t load this panel\. The other panels aren&#x27;t affected\./,
+      /We couldn&#x27;t load this panel\.<\/p><p>The other panels aren&#x27;t affected\./,
     );
+    // Design 11280 D1: the lead sentence is its own element; "reference" appears once.
     assert.match(error, />Try again</);
     assert.doesNotMatch(error, />Retry</);
-    assert.match(error, /Reference: <code>req_123<\/code>/);
+    assert.match(error, /contact support and give reference <code>req_123<\/code>\./);
+    assert.equal(count(error, /reference/gi), 1);
     assert.doesNotMatch(error, /quote/i);
     assert.match(error, /<details[^>]*><summary>Technical details \(admins only\)<\/summary>/);
     assert.doesNotMatch(error, /<details[^>]*open/);
