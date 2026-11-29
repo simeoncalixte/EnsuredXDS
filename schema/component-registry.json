@@ -716,7 +716,7 @@
       "export": "@ensured/xds/components/LinkButton",
       "kind": "action",
       "fieldTypes": [],
-      "description": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation."
+      "description": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation. Supports a router link component through as/to, and a disabled state that stays a link (aria-disabled, no href)."
     }
   ],
   "policyVersion": 1,
