@@ -37624,7 +37624,7 @@
       "export": "@ensured/xds/components/LinkButton",
       "kind": "action",
       "fieldTypes": [],
-      "description": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation.",
+      "description": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation. Supports a router link component through as/to, and a disabled state that stays a link (aria-disabled, no href).",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -38368,6 +38368,10 @@
           "dir": {
             "type": "string"
           },
+          "disabled": {
+            "type": "boolean",
+            "description": "Renders a non-navigating link with `aria-disabled=\"true\"`."
+          },
           "draggable": {
             "anyOf": [
               {
@@ -38427,7 +38431,8 @@
             "type": "boolean"
           },
           "href": {
-            "type": "string"
+            "type": "string",
+            "description": "Destination. Required unless `as` is a router link that takes `to`, or `disabled` is set."
           },
           "hrefLang": {
             "type": "string"
@@ -38740,12 +38745,14 @@
           "vocab": {
             "type": "string"
           }
-        },
-        "required": [
-          "href"
-        ]
+        }
       },
       "excludedProps": [
+        {
+          "name": "as",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
+        },
         {
           "name": "autoCapitalize",
           "required": false,
@@ -39645,6 +39652,11 @@
           "name": "target",
           "required": false,
           "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "to",
+          "required": false,
+          "reason": "Non-JSON type"
         }
       ]
     }
