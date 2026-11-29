@@ -246,3 +246,71 @@ test('DataTable wraps non-stacked tables in a named scroll region (AIN-372)', ()
     );
     assert.match(legacyNamed, /aria-label="Tranches"/);
   }));
+
+test('DataTable pairSelection: native radio groups per column, names, non-selectable reason (AIN-393)', () =>
+  withDataTable(({ DataTable }) => {
+    const data = [
+      { id: 'v3', version: 'v3' },
+      { id: 'v2', version: 'v2', abandoned: true },
+      { id: 'v1', version: 'v1' },
+    ];
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: [{ key: 'version', header: 'Version' }],
+        data,
+        caption: 'Versions',
+        pairSelection: {
+          fromId: 'v1',
+          toId: 'v3',
+          onChange: () => {},
+          rowLabel: (row) => row.version,
+          isSelectable: (row) =>
+            row.abandoned ? { selectable: false, reason: 'abandoned draft' } : true,
+          legend: 'Choose two versions to compare',
+        },
+      }),
+    );
+    const radios = [...html.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0]);
+    assert.equal(radios.length, 4, 'two selectable rows × two columns');
+    const names = radios.map((r) => r.match(/name="([^"]+)"/)[1]);
+    assert.equal(new Set(names).size, 2, 'one shared name per column');
+    assert.ok(radios.some((r) => /aria-label="Compare from v1"/.test(r) && /checked/.test(r)));
+    assert.ok(radios.some((r) => /aria-label="Compare to v3"/.test(r) && /checked/.test(r)));
+    assert.doesNotMatch(html, /Compare from v2/);
+    assert.match(html, /v2: abandoned draft/);
+    // aria-describedby points at a real id inside the caption.
+    const describedBy = radios[0].match(/aria-describedby="([^"]+)"/)[1];
+    assert.match(html, new RegExp(`id="${describedBy}"[^>]*>Choose two versions to compare<`));
+    assert.match(html, /<th[^>]*scope="col"[^>]*>From<\/th><th[^>]*scope="col"[^>]*>To<\/th>/);
+    assert.equal((html.match(/data-xds-pair="selected"/g) ?? []).length, 2);
+  }));
+
+test('DataTable rowDividerBefore: one spanning, non-interactive row before the matching row (AIN-393)', () =>
+  withDataTable(({ DataTable }) => {
+    const data = [{ id: 'b' }, { id: 'a' }];
+    const columns = [
+      { key: 'id', header: 'Id' },
+      { key: 'x', header: 'X', render: () => 'x' },
+    ];
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns,
+        data,
+        rowKey: (row) => row.id,
+        rowActions: () => 'act',
+        pairSelection: { onChange: () => {}, rowLabel: (row) => row.id },
+        rowDividerBefore: (row) => (row.id === 'a' ? 'Form changed' : null),
+      }),
+    );
+    const dividers = html.match(/<tr data-xds-row-divider="">.*?<\/tr>/g) ?? [];
+    assert.equal(dividers.length, 1);
+    // 2 pair columns + 2 data columns + actions = 5.
+    assert.match(dividers[0], /<td[^>]*colSpan="5"[^>]*>Form changed<\/td>/i);
+    assert.doesNotMatch(dividers[0], /<input|<button|tabindex/);
+    assert.ok(html.indexOf('Form changed') < html.indexOf('Compare from a'));
+    assert.ok(html.indexOf('Form changed') > html.indexOf('Compare from b'));
+
+    // Without the props, output has no pair columns or dividers.
+    const plain = renderToStaticMarkup(React.createElement(DataTable, { columns, data }));
+    assert.doesNotMatch(plain, /type="radio"|data-xds-row-divider/);
+  }));

@@ -99,7 +99,52 @@ export type DataTableGenericProps<T = any> = {
   regionLabel?: string;
 };
 
-export type DataTableProps<T = any> = DataTableLegacyProps | DataTableGenericProps<T>;
+/** A row that can't be picked in a pair selection, with the reason screen reader users hear. */
+export type DataTablePairNotSelectable = { selectable: false; reason: string };
+
+/** The current From/To pair. Either side may be unset; both may name the same row. */
+export type DataTablePairValue = { fromId?: string; toId?: string };
+
+/**
+ * Pair selection (AIN-393): two leading columns, "From" and "To", each a native radio group that
+ * shares one `name`, so a column is one tab stop and the arrow keys move within it. Used to pick an
+ * older and a newer version (submission, quote or shape versions) to compare. Controlled: the table
+ * never stores the pair, and it allows the same row in both columns (the consumer explains why
+ * Compare is disabled).
+ */
+export type DataTablePairSelection<T = any> = {
+  /** Id of the row checked in the From column. */
+  fromId?: string;
+  /** Id of the row checked in the To column. */
+  toId?: string;
+  /** Called with the whole next pair when either radio changes. */
+  onChange: (next: DataTablePairValue) => void;
+  /** Row identifier used in each radio's accessible name: "Compare from v2", "Compare to v5". */
+  rowLabel: (row: T) => string;
+  /** Stable id per row. Defaults to `rowKey`, then to `row.id`. */
+  rowId?: (row: T) => string;
+  /** Return `{ selectable: false, reason }` for rows that can't be compared, e.g. an abandoned version. */
+  isSelectable?: (row: T) => true | DataTablePairNotSelectable;
+  /** From column header. Defaults to "From". */
+  fromLabel?: string;
+  /** To column header. Defaults to "To". */
+  toLabel?: string;
+  /** Visually hidden instruction linked to every radio, e.g. "Choose two versions to compare". */
+  legend?: string;
+};
+
+export type DataTableGenericPropsWithExtensions<T = any> = DataTableGenericProps<T> & {
+  /** Adds From/To radio columns for picking two rows to compare (AIN-393). */
+  pairSelection?: DataTablePairSelection<T>;
+  /**
+   * Group-break row drawn before a data row when this returns content, e.g. "Form changed:
+   * template v1 → v2". It is a real row whose single cell spans every column, so row and column
+   * counts stay correct; it is never selectable and never a tab stop.
+   */
+  rowDividerBefore?: (row: T, index: number) => React.ReactNode;
+};
+
+export type DataTableProps<T = any> = DataTableLegacyProps | DataTableGenericPropsWithExtensions<T>;
 
 // Positioned so visually hidden descendants (the "Actions" header label, the caption's loading
 // text and the stacked-mode thead) are contained by the table. Without this, their containing
@@ -323,8 +368,10 @@ const Caption = styled.caption<{ $hidden: boolean }>`
   ${({ $hidden }) => ($hidden ? visuallyHidden : '')}
 `;
 
-const GenericRow = styled.tr<{ $muted: boolean }>`
+const GenericRow = styled.tr<{ $muted: boolean; $paired?: boolean }>`
   border-top: 1px solid ${withAlpha(colors.neutral[400], 0.06)};
+  /* A row in the current pair gets a subtle tint; the checked radio is the primary cue. */
+  ${({ $paired }) => ($paired ? `background: ${withAlpha(colors.primary, 0.07)};` : '')}
 
   & > td {
     color: ${({ $muted }) => ($muted ? colors.onSurfaceVariant : colors.text.primary)};
@@ -392,15 +439,84 @@ const SkeletonBar = styled.span<{ $width: string }>`
   }
 `;
 
+/** Group-break row (rowDividerBefore). Plain text, never interactive. */
+const DividerCell = styled.td`
+  padding: ${spacing.sm}px 12px;
+  border-top: 1px solid ${colors.outlineVariant};
+  background: ${colors.surfaceContainerLow};
+  font-family: ${typography.fontFamily};
+  font-size: ${typography.sizes.xs}px;
+  font-weight: ${typography.weights.semibold};
+  color: ${colors.onSurfaceVariant};
+`;
+
+const PairCell = styled.td`
+  width: 1%;
+  padding: ${spacing.xs}px ${spacing.sm}px;
+  text-align: center;
+  white-space: nowrap;
+`;
+
+const PairHeader = styled.th`
+  width: 1%;
+  padding: 12px ${spacing.sm}px;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: ${colors.onSurfaceVariant};
+  text-align: center;
+`;
+
+/** Wraps the native radio so the pointer target is ≥ 24 px (WCAG 2.5.8), 44 px on touch and ≤ 1023 px. */
+const RadioTarget = styled.label`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+
+  & > input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: ${colors.primary};
+    cursor: pointer;
+  }
+
+  & > input:focus-visible {
+    outline: 2px solid ${colors.secondary};
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse), (max-width: 1023.98px) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+`;
+
+/** Non-selectable (or loading) marker: dashed, decorative, hidden from assistive technology. */
+const PairMarker = styled.span`
+  display: inline-block;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px dashed ${colors.outline};
+  border-radius: 50%;
+  vertical-align: middle;
+`;
+
 const columnLabel = <T,>(col: DataTableColumn<T>) =>
   col.label ?? (typeof col.header === 'string' ? col.header : undefined);
 
 const sortGlyph = (sort: DataTableColumn['sort']) =>
   sort === 'ascending' ? '▲' : sort === 'descending' ? '▼' : null;
 
-function isGeneric<T>(props: DataTableProps<T>): props is DataTableGenericProps<T> {
+function isGeneric<T>(props: DataTableProps<T>): props is DataTableGenericPropsWithExtensions<T> {
   return Array.isArray((props as DataTableGenericProps<T>).columns);
 }
+
+const isEmptyNode = (node: React.ReactNode) =>
+  node === undefined || node === null || node === false || node === '';
 
 /**
  * Legacy fixed-Row rendering. Visual output is identical to the previous
@@ -457,9 +573,14 @@ function GenericDataTable<T>({
   stacked = false,
   linkAs,
   regionLabel,
-}: DataTableGenericProps<T>) {
+  pairSelection,
+  rowDividerBefore,
+}: DataTableGenericPropsWithExtensions<T>) {
   const captionId = useId();
-  const columnCount = columns.length + (rowActions ? 1 : 0);
+  const pairName = useId();
+  const legendId = `${pairName}-legend`;
+  const pair = pairSelection;
+  const columnCount = columns.length + (rowActions ? 1 : 0) + (pair ? 2 : 0);
   const skeleton = Boolean(loading && skeletonRows && skeletonRows > 0);
   // The stacked layout changes table display, which drops table semantics in some
   // browsers, so explicit roles keep rows and cells announced.
@@ -497,6 +618,16 @@ function GenericDataTable<T>({
   if (skeleton) {
     body = Array.from({ length: skeletonRows as number }, (_, rowIndex) => (
       <GenericRow key={rowIndex} $muted={false} aria-hidden="true">
+        {pair ? (
+          <>
+            <PairCell>
+              <PairMarker />
+            </PairCell>
+            <PairCell>
+              <PairMarker />
+            </PairCell>
+          </>
+        ) : null}
         {columns.map((col) => (
           <BodyCell key={col.key} $align={col.align}>
             <SkeletonBar $width={col.skeletonWidth ?? '70%'} />
@@ -528,15 +659,81 @@ function GenericDataTable<T>({
       </tr>
     );
   } else {
+    const pairId = (row: T, rowIndex: number) =>
+      pair?.rowId
+        ? pair.rowId(row)
+        : rowKey
+          ? rowKey(row, rowIndex)
+          : String((row as { id?: unknown }).id ?? rowIndex);
+    const renderPairCells = (row: T, rowIndex: number) => {
+      if (!pair) return null;
+      const id = pairId(row, rowIndex);
+      const selectable = pair.isSelectable?.(row) ?? true;
+      const label = pair.rowLabel(row);
+      const fromHeader = pair.fromLabel ?? 'From';
+      const toHeader = pair.toLabel ?? 'To';
+      if (selectable !== true) {
+        return (
+          <>
+            <PairCell {...role('cell')} {...(stacked ? { 'data-label': fromHeader } : {})}>
+              <PairMarker aria-hidden="true" />
+              <VisuallyHidden>{`${label}: ${selectable.reason}`}</VisuallyHidden>
+            </PairCell>
+            <PairCell {...role('cell')} {...(stacked ? { 'data-label': toHeader } : {})}>
+              <PairMarker aria-hidden="true" />
+            </PairCell>
+          </>
+        );
+      }
+      const radio = (side: 'from' | 'to') => {
+        const checked = side === 'from' ? pair.fromId === id : pair.toId === id;
+        return (
+          <RadioTarget>
+            <input
+              type="radio"
+              name={`${pairName}-${side}`}
+              value={id}
+              checked={checked}
+              aria-label={`Compare ${side} ${label}`}
+              {...(pair.legend ? { 'aria-describedby': legendId } : {})}
+              onChange={() =>
+                pair.onChange(
+                  side === 'from'
+                    ? { fromId: id, toId: pair.toId }
+                    : { fromId: pair.fromId, toId: id },
+                )
+              }
+            />
+          </RadioTarget>
+        );
+      };
+      return (
+        <>
+          <PairCell {...role('cell')} {...(stacked ? { 'data-label': fromHeader } : {})}>
+            {radio('from')}
+          </PairCell>
+          <PairCell {...role('cell')} {...(stacked ? { 'data-label': toHeader } : {})}>
+            {radio('to')}
+          </PairCell>
+        </>
+      );
+    };
     body = data.map((row, rowIndex) => {
       const tone = rowTone?.(row) ?? 'default';
-      return (
+      const key = rowKey ? rowKey(row, rowIndex) : String(rowIndex);
+      const divider = rowDividerBefore?.(row, rowIndex);
+      const id = pair ? pairId(row, rowIndex) : undefined;
+      const paired = Boolean(pair && (pair.fromId === id || pair.toId === id));
+      const dataRow = (
         <GenericRow
           {...role('row')}
-          key={rowKey ? rowKey(row, rowIndex) : rowIndex}
+          key={key}
           $muted={tone === 'muted'}
+          $paired={paired}
           data-xds-row-tone={tone}
+          {...(pair ? { 'data-xds-pair': paired ? 'selected' : '' } : {})}
         >
+          {renderPairCells(row, rowIndex)}
           {columns.map((col) => (
             <BodyCell
               {...role('cell')}
@@ -550,9 +747,22 @@ function GenericDataTable<T>({
           {rowActions ? <ActionsCell {...role('cell')}>{rowActions(row)}</ActionsCell> : null}
         </GenericRow>
       );
+      if (isEmptyNode(divider)) return dataRow;
+      return (
+        <React.Fragment key={key}>
+          <tr {...role('row')} data-xds-row-divider="">
+            <DividerCell {...role('cell')} colSpan={columnCount}>
+              {divider}
+            </DividerCell>
+          </tr>
+          {dataRow}
+        </React.Fragment>
+      );
     });
   }
 
+  // The pair legend lives inside the (positioned) table, so it can't widen a consumer's scroller.
+  const legend = pair?.legend ? <VisuallyHidden id={legendId}>{pair.legend}</VisuallyHidden> : null;
   const table = (
     <GenericTable {...role('table')} $stacked={stacked} aria-busy={skeleton ? true : undefined}>
       {caption ? (
@@ -564,12 +774,26 @@ function GenericDataTable<T>({
         >
           {caption}
           {skeleton ? <VisuallyHidden>{`, ${loadingLabel}`}</VisuallyHidden> : null}
+          {legend}
         </Caption>
-      ) : skeleton ? (
-        <Caption $hidden>{loadingLabel}</Caption>
+      ) : skeleton || legend ? (
+        <Caption $hidden>
+          {skeleton ? loadingLabel : null}
+          {legend}
+        </Caption>
       ) : null}
       <thead {...role('rowgroup')}>
         <HeaderRow {...role('row')}>
+          {pair ? (
+            <>
+              <PairHeader {...role('columnheader')} scope="col">
+                {pair.fromLabel ?? 'From'}
+              </PairHeader>
+              <PairHeader {...role('columnheader')} scope="col">
+                {pair.toLabel ?? 'To'}
+              </PairHeader>
+            </>
+          ) : null}
           {columns.map((col) => {
             const glyph = sortGlyph(col.sort);
             return (

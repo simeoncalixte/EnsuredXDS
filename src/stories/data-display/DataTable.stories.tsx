@@ -701,3 +701,300 @@ export const RegionKeepsFocusWhenOverflowEnds: Story = {
     await waitFor(() => expect(region).toHaveAttribute('tabindex', '0'));
   },
 };
+
+/* ---------------------------------------------------------------------------
+ * AIN-393: pair selection (From / To radio columns) and group-break rows, for
+ * comparing two submission versions (AIN-254 version history). Each column is
+ * one native radio group sharing a `name`: one tab stop per column, arrow keys
+ * move within it. Non-selectable rows (an abandoned version) show a dashed,
+ * aria-hidden marker and a visually hidden reason. Illustrative fixtures only.
+ * ------------------------------------------------------------------------- */
+
+type VersionRow = {
+  id: string;
+  version: string;
+  savedBy: string;
+  savedAt: string;
+  change: string;
+  template: string;
+  abandoned?: boolean;
+};
+
+const versions: VersionRow[] = [
+  {
+    id: 'v6',
+    version: 'v6',
+    savedBy: 'A. Okafor (underwriter)',
+    savedAt: '28 Nov 2026',
+    change: 'Deductible 25,000 → 50,000 USD',
+    template: 'Property v2',
+  },
+  {
+    id: 'v5',
+    version: 'v5',
+    savedBy: 'AI proposal, accepted by A. Okafor',
+    savedAt: '27 Nov 2026',
+    change: 'Added Location 2 › Building 1',
+    template: 'Property v2',
+  },
+  {
+    id: 'v4',
+    version: 'v4',
+    savedBy: 'J. Reyes (broker)',
+    savedAt: '26 Nov 2026',
+    change: 'Re-keyed onto template v2',
+    template: 'Property v2',
+  },
+  {
+    id: 'v3',
+    version: 'v3',
+    savedBy: 'J. Reyes (broker)',
+    savedAt: '25 Nov 2026',
+    change: 'Draft abandoned',
+    template: 'Property v1',
+    abandoned: true,
+  },
+  {
+    id: 'v2',
+    version: 'v2',
+    savedBy: 'J. Reyes (broker)',
+    savedAt: '24 Nov 2026',
+    change: 'Building limit 2,000,000 USD',
+    template: 'Property v1',
+  },
+  {
+    id: 'v1',
+    version: 'v1',
+    savedBy: 'J. Reyes (broker)',
+    savedAt: '23 Nov 2026',
+    change: 'Submitted',
+    template: 'Property v1',
+  },
+];
+
+const versionColumns: DataTableColumn<VersionRow>[] = [
+  { key: 'version', header: 'Version' },
+  { key: 'savedBy', header: 'Saved by' },
+  { key: 'savedAt', header: 'Saved' },
+  { key: 'change', header: 'What changed' },
+];
+
+/** The template changed between v3 and v4, so a seam row sits before v4 (rows are newest first). */
+const formSeam = (row: VersionRow) =>
+  row.id === 'v4' ? 'Form changed: template Property v1 → Property v2' : null;
+
+const PairTable = ({
+  initial = {},
+  divider = true,
+  loading = false,
+  stacked = false as boolean | 'always',
+}: {
+  initial?: { fromId?: string; toId?: string };
+  divider?: boolean;
+  loading?: boolean;
+  stacked?: boolean | 'always';
+}) => {
+  const [pair, setPair] = useState(initial);
+  const same = pair.fromId !== undefined && pair.fromId === pair.toId;
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <button type="button">Before the table</button>
+      <DataTable<VersionRow>
+        columns={versionColumns}
+        data={versions}
+        caption="Submission SUB-10482 versions, newest first"
+        rowKey={(row) => row.id}
+        rowTone={(row) => (row.abandoned ? 'muted' : 'default')}
+        loading={loading}
+        skeletonRows={loading ? 4 : undefined}
+        stacked={stacked}
+        rowDividerBefore={divider ? formSeam : undefined}
+        pairSelection={{
+          ...pair,
+          onChange: setPair,
+          rowLabel: (row) => row.version,
+          isSelectable: (row) =>
+            row.abandoned ? { selectable: false, reason: 'abandoned draft, not comparable' } : true,
+          legend: 'Choose two versions to compare',
+        }}
+      />
+      <p data-testid="pair">
+        From: {pair.fromId ?? 'none'} · To: {pair.toId ?? 'none'}
+        {same ? ' · Pick two different versions to compare.' : ''}
+      </p>
+      <button type="button">After the table</button>
+    </div>
+  );
+};
+
+const radios = (root: HTMLElement, side: 'from' | 'to') =>
+  Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]')).filter((input) =>
+    input.getAttribute('aria-label')?.startsWith(`Compare ${side} `),
+  );
+
+/** None selected. Covers names, one tab stop per column, and arrow keys skipping the divider and v3. */
+export const PairSelectionNone: Story = {
+  name: 'Pair selection · none selected · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    await expect(c.getByRole('columnheader', { name: 'From' })).toBeInTheDocument();
+    await expect(c.getByRole('columnheader', { name: 'To' })).toBeInTheDocument();
+    // Accessible names include the row identifier; v3 is abandoned and has no radios.
+    const from = radios(canvasElement, 'from');
+    const to = radios(canvasElement, 'to');
+    await expect(from.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Compare from v6',
+      'Compare from v5',
+      'Compare from v4',
+      'Compare from v2',
+      'Compare from v1',
+    ]);
+    await expect(to).toHaveLength(5);
+    await expect(new Set(from.map((r) => r.name)).size).toBe(1);
+    await expect(new Set(to.map((r) => r.name)).size).toBe(1);
+    await expect(from[0].name).not.toBe(to[0].name);
+    // The legend is a real id inside the table.
+    const describedBy = from[0].getAttribute('aria-describedby') as string;
+    await expect(canvasElement.ownerDocument.getElementById(describedBy)).toHaveTextContent(
+      'Choose two versions to compare',
+    );
+    // One tab stop per column comes from the browser's native radio-group handling (one shared
+    // name per column, no tabindex overrides). user-event's tab() doesn't model radio groups, so
+    // real Tab order is checked with a native keyboard in the AIN-393 evidence run.
+    await expect([...from, ...to].some((r) => r.hasAttribute('tabindex'))).toBe(false);
+    // Arrow keys move within the From column: v6 → v5 → v4 → (skips the divider and v3) → v2.
+    await userEvent.click(from[0]);
+    await expect(c.getByTestId('pair')).toHaveTextContent('From: v6 · To: none');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    await expect(from[3]).toHaveFocus();
+    await expect(from[3]).toBeChecked();
+    await expect(c.getByTestId('pair')).toHaveTextContent('From: v2 · To: none');
+    // The To column is untouched by arrow keys in From.
+    await expect(to.every((r) => !r.checked)).toBe(true);
+  },
+};
+
+/** From only. */
+export const PairSelectionFromOnly: Story = {
+  name: 'Pair selection · From only · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable initial={{ fromId: 'v2' }} />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    await expect(c.getByRole('radio', { name: 'Compare from v2' })).toBeChecked();
+    await expect(radios(canvasElement, 'to').every((r) => !r.checked)).toBe(true);
+    await expect(canvasElement.querySelectorAll('tr[data-xds-pair="selected"]')).toHaveLength(1);
+  },
+};
+
+/** Both selected, with the form-change seam row. Covers the divider's shape and the tint. */
+export const PairSelectionBoth: Story = {
+  name: 'Pair selection · both selected, form seam · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable initial={{ fromId: 'v2', toId: 'v5' }} />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    await expect(c.getByRole('radio', { name: 'Compare from v2' })).toBeChecked();
+    await expect(c.getByRole('radio', { name: 'Compare to v5' })).toBeChecked();
+    const selected = canvasElement.querySelectorAll('tr[data-xds-pair="selected"]');
+    await expect(selected).toHaveLength(2);
+    await expect(getComputedStyle(selected[0]).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    // The divider is one row with one cell spanning every column (2 pair + 4 data columns).
+    const dividers = canvasElement.querySelectorAll<HTMLTableRowElement>(
+      'tr[data-xds-row-divider]',
+    );
+    await expect(dividers).toHaveLength(1);
+    const cell = dividers[0].cells[0];
+    await expect(dividers[0].cells).toHaveLength(1);
+    await expect(cell.colSpan).toBe(6);
+    await expect(cell).toHaveTextContent('Form changed: template Property v1 → Property v2');
+    await expect(dividers[0].querySelector('input, button, a, [tabindex]')).toBeNull();
+    // The divider sits directly before v4.
+    await expect(dividers[0].nextElementSibling).toHaveTextContent('v4');
+    // Header and data rows still have 6 cells each.
+    const headerCells = canvasElement.querySelectorAll('thead th');
+    await expect(headerCells).toHaveLength(6);
+  },
+};
+
+/** The same row in both columns is allowed; the consumer says why Compare is unavailable. */
+export const PairSelectionSameRow: Story = {
+  name: 'Pair selection · same row in both columns · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable initial={{ fromId: 'v4', toId: 'v4' }} />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    await expect(c.getByRole('radio', { name: 'Compare from v4' })).toBeChecked();
+    await expect(c.getByRole('radio', { name: 'Compare to v4' })).toBeChecked();
+    await expect(c.getByTestId('pair')).toHaveTextContent(
+      'Pick two different versions to compare.',
+    );
+  },
+};
+
+/** Non-selectable row: dashed aria-hidden markers, a hidden reason, and no radios. */
+export const PairSelectionNotSelectable: Story = {
+  name: 'Pair selection · non-selectable row · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable initial={{ fromId: 'v2', toId: 'v5' }} divider={false} />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    const row = c.getByRole('cell', { name: 'v3' }).closest('tr') as HTMLTableRowElement;
+    await expect(row.querySelector('input')).toBeNull();
+    await expect(row.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+    await expect(row.cells[0]).toHaveTextContent('v3: abandoned draft, not comparable');
+    // The row stays readable (muted tone, not hidden).
+    await expect(row).toHaveAttribute('data-xds-row-tone', 'muted');
+    await expect(canvasElement.querySelectorAll('tr[data-xds-row-divider]')).toHaveLength(0);
+  },
+};
+
+/** Loading: the skeleton draws the radio markers dashed. */
+export const PairSelectionLoading: Story = {
+  name: 'Pair selection · loading skeleton · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <PairTable loading />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const table = canvasElement.querySelector('table') as HTMLTableElement;
+    await expect(table).toHaveAttribute('aria-busy', 'true');
+    await expect(table.querySelectorAll('input')).toHaveLength(0);
+    const firstRow = table.querySelector('tbody tr') as HTMLTableRowElement;
+    await expect(firstRow.cells).toHaveLength(6);
+  },
+};
+
+const pairStacked = (theme: XdsThemeName, width: 375 | 768 | 1280): Story => ({
+  name: `Pair selection · ${theme} · ${width} px`,
+  decorators: themed(theme),
+  parameters: storyViewport(width),
+  render: () => <PairTable initial={{ fromId: 'v2', toId: 'v5' }} stacked />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(width);
+    const from = radios(canvasElement, 'from');
+    // Targets: ≥ 24 px at desktop, 44 px at ≤ 1023 px or on touch.
+    const target = (from[0].parentElement as HTMLElement).getBoundingClientRect();
+    const min = width <= 1023 ? 44 : 24;
+    await expect(target.width).toBeGreaterThanOrEqual(min);
+    await expect(target.height).toBeGreaterThanOrEqual(min);
+    // Stacked below 600 px; never widens the page.
+    const firstCell = canvasElement.querySelector('tbody td') as HTMLElement;
+    await expect(getComputedStyle(firstCell).display).toBe(width < 600 ? 'block' : 'table-cell');
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    if (width < 600) {
+      await expect(from[0].closest('td')).toHaveAttribute('data-label', 'From');
+    }
+  },
+});
+
+export const PairSelectionLight375 = pairStacked('light', 375);
+export const PairSelectionLight768 = pairStacked('light', 768);
+export const PairSelectionDark1280 = pairStacked('dark', 1280);
+export const PairSelectionDark375 = pairStacked('dark', 375);
