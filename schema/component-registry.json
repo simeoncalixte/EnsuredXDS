@@ -717,6 +717,197 @@
       "kind": "action",
       "fieldTypes": [],
       "description": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation. Supports a router link component through as/to, and a disabled state that stays a link (aria-disabled, no href)."
+    },
+    {
+      "id": "xds.editable-table",
+      "version": 1,
+      "export": "@ensured/xds/components/EditableTable",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "itemNoun": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["key", "label", "type"],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "type": {
+                  "enum": [
+                    "text",
+                    "integer",
+                    "number",
+                    "percentage",
+                    "currency",
+                    "select",
+                    "boolean",
+                    "date"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "additive": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Show a footer total for this column. Default false: a non-additive column (e.g. per-peril sums insured) never gets a total. Currency columns total per ISO currency."
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["value", "label"],
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 40,
+                  "maximum": 600
+                },
+                "componentRef": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "version"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "currencySource": {
+            "oneOf": [
+              {
+                "enum": ["row", "cell"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["field"],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ],
+            "default": "row"
+          },
+          "minItems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "showTotals": {
+            "type": "boolean",
+            "default": true
+          },
+          "narrowBelow": {
+            "type": "integer",
+            "minimum": 320,
+            "maximum": 1200
+          }
+        }
+      },
+      "dataSchema": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "required": ["_rowId"],
+          "properties": {
+            "_rowId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "_seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["amount", "currency"],
+                "properties": {
+                  "amount": {
+                    "type": ["string", "null"],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   ],
   "policyVersion": 1,
