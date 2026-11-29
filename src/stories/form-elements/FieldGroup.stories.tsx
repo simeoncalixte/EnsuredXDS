@@ -16,7 +16,7 @@ const meta: Meta<typeof FieldGroup> = {
   parameters: { viewport: { viewports: storyViewports } },
   argTypes: {
     depth: { control: 'inline-radio', options: [1, 2] },
-    columns: { control: 'inline-radio', options: [undefined, 1, 2, 3, 4] },
+    columns: { control: 'object' },
     readOnly: { control: 'boolean' },
     description: { control: 'text' },
   },
@@ -116,7 +116,7 @@ function ConstructionGroup({ yearError }: { yearError?: string }) {
       id="construction"
       legend="Construction"
       description="ISO construction class drives the rating factor."
-      columns={3}
+      columns={[2, 1, 1]}
     >
       <SelectField
         id="construction-class"
@@ -147,10 +147,58 @@ const describedByResolves = (root: HTMLElement) => {
 const sameRow = (elements: HTMLElement[]) =>
   new Set(elements.map((el) => Math.round(el.getBoundingClientRect().top))).size === 1;
 
-/** Default: a group with a description, three columns and a field error on Year built. */
+/** True when the element's text renders on one line. */
+const singleLine = (element: HTMLElement) => {
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  const tops = new Set(
+    [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
+  );
+  return tops.size === 1;
+};
+
+/** True when a select's chosen option text fits inside the control without being cut off. */
+const selectShowsFullValue = (select: HTMLSelectElement) => {
+  const style = getComputedStyle(select);
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return false;
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const textWidth = context.measureText(select.selectedOptions[0]?.text ?? '').width;
+  const room =
+    select.clientWidth -
+    parseFloat(style.paddingLeft) -
+    // Leave room for the chevron, which sits in the right padding.
+    parseFloat(style.paddingRight);
+  return textWidth <= room;
+};
+
+/** Design 11308 D1: 2 : 1 : 1 tracks, nothing truncated, no label wraps, fields top-aligned. */
+const expectWeightedConstructionRow = (canvasElement: HTMLElement, labels: string[]) => {
+  const canvas = within(canvasElement);
+  const labelElements = labels.map((text) => canvas.getByText(text));
+  expect(sameRow(labelElements)).toBe(true);
+  for (const label of labelElements) expect(singleLine(label)).toBe(true);
+  const cells = labelElements.map((label) => label.parentElement as HTMLElement);
+  const [wide, narrowA, narrowB] = cells.map((cell) => cell.getBoundingClientRect().width);
+  // 2fr 1fr 1fr with equal gaps: the first track is about twice the others.
+  expect(Math.abs(narrowA - narrowB)).toBeLessThanOrEqual(1);
+  expect(wide / narrowA).toBeGreaterThan(1.8);
+  expect(wide / narrowA).toBeLessThan(2.4);
+  // No control spills out of its cell into the next column.
+  for (const cell of cells) {
+    const cellBox = cell.getBoundingClientRect();
+    for (const control of cell.querySelectorAll('input, select, textarea')) {
+      expect(Math.round(control.getBoundingClientRect().right)).toBeLessThanOrEqual(
+        Math.round(cellBox.right),
+      );
+    }
+  }
+};
+
+/** Default: a group with a description, 2 : 1 : 1 columns and a field error on Year built. */
 export const DefaultWithError: Story = {
   name: 'Default · field error · dark 1280',
-  decorators: themed('dark'),
+  decorators: themed('dark', 960),
   parameters: storyViewport(1280),
   render: () => (
     <ConstructionGroup yearError="Year built is required. Enter the year construction finished." />
@@ -172,19 +220,27 @@ export const DefaultWithError: Story = {
     );
     describedByResolves(canvasElement);
 
-    // Three columns at a wide container: the three labels sit on one row.
-    const labels = [
+    // 2 : 1 : 1 columns at a wide container: the three labels sit on one row, unwrapped.
+    expectWeightedConstructionRow(canvasElement, [
       'Construction class (required)',
       'Year built (required)',
       'Storeys (required)',
-    ].map((text) => canvas.getByText(text));
-    expect(sameRow(labels)).toBe(true);
+    ]);
+    const select = canvas.getByLabelText('Construction class (required)') as HTMLSelectElement;
+    expect(select.value).toBe('Masonry non-combustible (ISO 4)');
+    expect(selectShowsFullValue(select)).toBe(true);
+    // align-items: start: the error under Year built doesn't move Storeys.
+    const storeys = canvas.getByLabelText('Storeys (required)');
+    expect(Math.round(storeys.getBoundingClientRect().top)).toBe(
+      Math.round(year.getBoundingClientRect().top),
+    );
+    expect(sameRow([select, year, storeys])).toBe(true);
   },
 };
 
 export const DefaultLight: Story = {
   name: 'Default · field error · light 1280',
-  decorators: themed('light'),
+  decorators: themed('light', 960),
   parameters: storyViewport(1280),
   render: () => (
     <ConstructionGroup yearError="Year built is required. Enter the year construction finished." />
@@ -194,6 +250,13 @@ export const DefaultLight: Story = {
     const canvas = within(canvasElement);
     expect(canvas.getByRole('group', { name: 'Construction' })).toBeVisible();
     describedByResolves(canvasElement);
+    expectWeightedConstructionRow(canvasElement, [
+      'Construction class (required)',
+      'Year built (required)',
+      'Storeys (required)',
+    ]);
+    const select = canvas.getByLabelText('Construction class (required)') as HTMLSelectElement;
+    expect(selectShowsFullValue(select)).toBe(true);
   },
 };
 
@@ -212,7 +275,7 @@ export const Nested: Story = {
       />
       <FormField id="nested-storeys" label="Storeys" inputMode="numeric" defaultValue="4" />
       <div style={{ gridColumn: '1 / -1' }}>
-        <FieldGroup id="roof" legend="Roof" depth={2} columns={3}>
+        <FieldGroup id="roof" legend="Roof" depth={2} columns={[2, 1, 1]}>
           <SelectField
             id="roof-covering"
             label="Roof covering"
@@ -244,16 +307,18 @@ export const Nested: Story = {
     const outerLeft = outer.getBoundingClientRect().left;
     const innerLeft = inner.getBoundingClientRect().left;
     expect(Math.round(innerLeft - outerLeft)).toBe(0);
+    // Roof uses 2 : 1 : 1 as in the nested frame; no label wraps.
+    expectWeightedConstructionRow(inner, ['Roof covering', 'Roof age (years)', 'Last inspected']);
   },
 };
 
 /** Read-only: values are text and labels stay labels. The group looks the same. */
 export const ReadOnly: Story = {
   name: 'Read-only · dark 1280',
-  decorators: themed('dark'),
+  decorators: themed('dark', 960),
   parameters: storyViewport(1280),
   render: () => (
-    <FieldGroup legend="Construction" readOnly columns={3}>
+    <FieldGroup legend="Construction" readOnly columns={[2, 1, 1]}>
       <ReadOnlyValue label="Construction class" value="Masonry non-combustible (ISO 4)" />
       <ReadOnlyValue label="Year built" value="1998" />
       <ReadOnlyValue label="Storeys" value="4" />
@@ -267,6 +332,8 @@ export const ReadOnly: Story = {
     expect(within(group).queryAllByRole('textbox')).toHaveLength(0);
     expect(within(group).queryAllByRole('combobox')).toHaveLength(0);
     expect(canvas.getByText('1998')).toBeVisible();
+    expectWeightedConstructionRow(canvasElement, ['Construction class', 'Year built', 'Storeys']);
+    expect(singleLine(canvas.getByText('Masonry non-combustible (ISO 4)'))).toBe(true);
   },
 };
 

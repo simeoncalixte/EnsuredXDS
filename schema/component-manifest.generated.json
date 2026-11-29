@@ -36968,7 +36968,7 @@
       "export": "@ensured/xds/components/FieldGroup",
       "kind": "layout",
       "fieldTypes": [],
-      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional field grid that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
+      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -36993,9 +36993,15 @@
               {
                 "type": "number",
                 "const": 4
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
               }
             ],
-            "description": "Lay the children out in a grid with this many equal columns. Below a 640 px container\nwidth the grid always drops to one column. Leave it out to stack children as given."
+            "description": "Lay the children out in a grid. Pass a count (1–4) for equal columns, or an array of\nrelative weights such as `[2, 1, 1]` (rendered as `2fr 1fr 1fr`) when one field needs\nmore room. Below a 640 px container width the grid always drops to one column. Fields\nalign to the top of their row, so an error under one field doesn't move its neighbours.\nLeave it out to stack children as given."
           },
           "depth": {
             "anyOf": [

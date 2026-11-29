@@ -681,7 +681,7 @@
       "export": "@ensured/xds/components/FieldGroup",
       "kind": "layout",
       "fieldTypes": [],
-      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional field grid that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields."
+      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields."
     },
     {
       "id": "xds.playback-controls",

@@ -6,8 +6,17 @@ import { spacing, typography } from '../tokens.js';
 /** Nesting depth of a field group. A group can sit inside one other group, never deeper. */
 export type FieldGroupDepth = 1 | 2;
 
-/** Number of field columns at container widths of 640 px and above. */
-export type FieldGroupColumns = 1 | 2 | 3 | 4;
+/** Number of equal field columns at container widths of 640 px and above. */
+export type FieldGroupColumnCount = 1 | 2 | 3 | 4;
+
+/**
+ * Relative column weights, one per column (1 to 4 entries), e.g. `[2, 1, 1]` for a wide
+ * Construction class next to narrow Year built and Storeys. Each weight becomes an `fr` track.
+ */
+export type FieldGroupColumnWeights = readonly number[];
+
+/** Field columns: a count of equal columns, or relative weights per column. */
+export type FieldGroupColumns = FieldGroupColumnCount | FieldGroupColumnWeights;
 
 export type FieldGroupProps = {
   /** Visible group name, rendered as the fieldset `<legend>`, e.g. "Construction" or "Values". */
@@ -31,8 +40,11 @@ export type FieldGroupProps = {
    */
   readOnly?: boolean;
   /**
-   * Lay the children out in a grid with this many equal columns. Below a 640 px container
-   * width the grid always drops to one column. Leave it out to stack children as given.
+   * Lay the children out in a grid. Pass a count (1–4) for equal columns, or an array of
+   * relative weights such as `[2, 1, 1]` (rendered as `2fr 1fr 1fr`) when one field needs
+   * more room. Below a 640 px container width the grid always drops to one column. Fields
+   * align to the top of their row, so an error under one field doesn't move its neighbours.
+   * Leave it out to stack children as given.
    */
   columns?: FieldGroupColumns;
   /** The fields (or a nested FieldGroup). */
@@ -97,11 +109,40 @@ const Description = styled.p`
   color: ${colors.onSurfaceVariant};
 `;
 
-const Fields = styled.div<{ $columns?: FieldGroupColumns }>`
+const isValidWeight = (weight: number): boolean => Number.isFinite(weight) && weight > 0;
+
+/** Turns `columns` into a grid-template-columns value. Invalid weights fall back to 1. */
+export function fieldGroupTemplateColumns(columns?: FieldGroupColumns): string {
+  if (columns === undefined) return 'minmax(0, 1fr)';
+  if (typeof columns === 'number') return `repeat(${columns}, minmax(0, 1fr))`;
+  return columns
+    .slice(0, 4)
+    .map((weight) => `minmax(0, ${isValidWeight(weight) ? weight : 1}fr)`)
+    .join(' ');
+}
+
+const Fields = styled.div<{ $template: string }>`
   display: grid;
-  grid-template-columns: ${({ $columns }) =>
-    $columns ? `repeat(${$columns}, minmax(0, 1fr))` : 'minmax(0, 1fr)'};
+  grid-template-columns: ${({ $template }) => $template};
+  align-items: start;
   gap: ${spacing.md}px;
+
+  /*
+   * Keep every field inside its track. Grid items get min-width: 0, and native controls
+   * can't grow past their cell (an input's intrinsic ~20ch width would otherwise spill
+   * into the next column when a weighted track is narrow).
+   */
+  & > * {
+    min-width: 0;
+  }
+
+  & input,
+  & select,
+  & textarea {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 
   @container (max-width: 639px) {
     grid-template-columns: minmax(0, 1fr);
@@ -126,6 +167,15 @@ export function FieldGroup({
   const generatedId = useId();
   const descriptionId = description ? `${id ?? generatedId}-description` : undefined;
 
+  if (Array.isArray(columns) && isDevelopment()) {
+    const weights = columns;
+    if (weights.length < 1 || weights.length > 4 || !weights.every(isValidWeight)) {
+      console.warn(
+        'FieldGroup: columns weights must be 1 to 4 positive numbers. Invalid weights render as 1.',
+      );
+    }
+  }
+
   if ((depth as number) > 2 && isDevelopment()) {
     console.warn(
       `FieldGroup: depth ${depth as number} isn't supported. Field groups nest at most 2 deep.`,
@@ -146,7 +196,7 @@ export function FieldGroup({
       </Legend>
       <Body>
         {description ? <Description id={descriptionId}>{description}</Description> : null}
-        <Fields $columns={columns}>{children}</Fields>
+        <Fields $template={fieldGroupTemplateColumns(columns)}>{children}</Fields>
       </Body>
     </Fieldset>
   );

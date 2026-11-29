@@ -89,3 +89,34 @@ test('warns in development when nested deeper than 2', async () => {
     assert.match(warnings[0], /at most 2 deep/);
   });
 });
+
+test('columns accepts a count or fr weights, and the grid aligns fields to the top', async () => {
+  await withFieldGroup(async ({ fieldGroupTemplateColumns }) => {
+    assert.equal(fieldGroupTemplateColumns(undefined), 'minmax(0, 1fr)');
+    assert.equal(fieldGroupTemplateColumns(3), 'repeat(3, minmax(0, 1fr))');
+    assert.equal(
+      fieldGroupTemplateColumns([2, 1, 1]),
+      'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)',
+    );
+    // Invalid weights render as 1 rather than breaking the grid.
+    assert.equal(fieldGroupTemplateColumns([0, -1]), 'minmax(0, 1fr) minmax(0, 1fr)');
+  });
+});
+
+test('warns in development when column weights are invalid', async () => {
+  await withFieldGroup(async ({ default: FieldGroup }) => {
+    const warnings = [];
+    const original = console.warn;
+    console.warn = (message) => warnings.push(message);
+    try {
+      renderToStaticMarkup(React.createElement(FieldGroup, { legend: 'W', columns: [2, 0] }, 'x'));
+      renderToStaticMarkup(
+        React.createElement(FieldGroup, { legend: 'OK', columns: [2, 1, 1] }, 'x'),
+      );
+    } finally {
+      console.warn = original;
+    }
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /1 to 4 positive numbers/);
+  });
+});
