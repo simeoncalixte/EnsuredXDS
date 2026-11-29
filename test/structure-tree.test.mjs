@@ -84,7 +84,10 @@ test('locked, repeatable and marker states are text, not colour alone', async ()
     const html = renderToStaticMarkup(
       React.createElement(StructureTree, { label: 'Property shape', nodes, ...editable }),
     );
-    assert.match(html, /Locked: <!-- -->rating|Locked: rating/);
+    // Lock tag: visible reason, with "Locked: " kept in the accessible text.
+    assert.match(html, /Locked: <\/span>rating</);
+    // Kind and lock tags sit in the trailing cell, after the label cell.
+    assert.match(html, /data-part="tags"[^>]*><span[^>]*>Table</);
     assert.match(html, />AI proposed</);
     assert.match(html, />New</);
     assert.match(html, />List 1–50</);
@@ -109,8 +112,12 @@ test('add controls stay focusable with a real reason when disabled', async () =>
     const reasonId = sub.match(/aria-describedby="([^"]+)"/)[1];
     assert.match(
       html,
-      new RegExp(`id="${reasonId}"[^>]*>Level limit reached: sections can nest 2 levels\\.<`),
+      new RegExp(
+        `id="${reasonId}"[^>]*>Level 2 of 2: the form&#x27;s depth limit\\. Add fields or a table instead\\.<`,
+      ),
     );
+    // The visible line names the action it belongs to.
+    assert.match(html, /data-part="reason"[^>]*><span[^>]*>Add sub-section:<\/span>/);
     const component = html.match(/<button[^>]*>Add component<\/button>/)[0];
     assert.doesNotMatch(component, /aria-disabled/);
     for (const ref of refs(html)) assert.ok(ids(html).has(ref), `dangling reference ${ref}`);
@@ -132,6 +139,56 @@ test('a locked selection disables Move and Remove with the lock reason', async (
       assert.match(button, /aria-disabled="true"/);
     }
     assert.match(html, />Total insured value is locked: rating\.</);
+  });
+});
+
+test('toolbar={false} hides the toolbar and its reason lines but keeps the tree', async () => {
+  await withTree(async ({ default: StructureTree }) => {
+    const html = renderToStaticMarkup(
+      React.createElement(StructureTree, {
+        label: 'Property shape',
+        nodes,
+        toolbar: false,
+        ...editable,
+      }),
+    );
+    assert.doesNotMatch(html, /<button/);
+    assert.doesNotMatch(html, /data-part="reason"/);
+    assert.match(html, /role="tree"/);
+    assert.match(html, /Alt\+Up or Alt\+Down reorders/);
+    for (const ref of refs(html)) assert.ok(ids(html).has(ref), `dangling reference ${ref}`);
+  });
+});
+
+test('getStructureTreeActionState matches the toolbar for each selection', async () => {
+  await withTree(async ({ getStructureTreeActionState }) => {
+    const none = getStructureTreeActionState(nodes, null);
+    assert.deepEqual(none.addSection, { disabled: false, reason: undefined, targetId: null });
+    assert.equal(none.addComponent.reason, 'Select a section first.');
+    assert.equal(none.move.reason, 'Select a node first.');
+
+    const field = getStructureTreeActionState(nodes, 'sprinklers', { maxDepth: 2 });
+    assert.equal(field.addComponent.disabled, false);
+    assert.equal(field.addComponent.targetId, 'buildings');
+    assert.equal(
+      field.addSubsection.reason,
+      "Level 2 of 2: the form's depth limit. Add fields or a table instead.",
+    );
+    assert.equal(field.remove.targetId, 'sprinklers');
+
+    const locked = getStructureTreeActionState(nodes, 'tiv');
+    assert.equal(locked.move.reason, 'Total insured value is locked: rating.');
+    assert.equal(locked.remove.disabled, true);
+
+    const published = getStructureTreeActionState(nodes, 'locations', {
+      disabledAddReason: 'Version 3 is published.',
+    });
+    for (const key of ['addSection', 'addSubsection', 'addComponent'])
+      assert.equal(published[key].reason, 'Version 3 is published.');
+    assert.equal(published.move.disabled, false);
+
+    const readOnly = getStructureTreeActionState(nodes, 'locations', { readOnly: true });
+    assert.ok(Object.values(readOnly).every((state) => state.disabled));
   });
 });
 

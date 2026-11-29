@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn, within, userEvent, expect, waitFor } from '@storybook/test';
 import StructureTree, {
+  getStructureTreeActionState,
   type StructureTreeNode,
   type StructureTreeProps,
 } from '../../components/StructureTree.js';
+import { Button } from '../../components/Button.js';
 import { cssVariables, xdsThemes, type XdsThemeName } from '../../palette.js';
 import { colors } from '../../colors.js';
 import { expectStoryViewport, storyViewport, storyViewports } from '../viewport.js';
@@ -134,7 +136,6 @@ function EditableTree(props: Partial<StructureTreeProps> & { initial?: Structure
   const { initial = propertyShape, ...rest } = props;
   const [nodes, setNodes] = useState(initial);
   const [selectedId, setSelectedId] = useState<string | null>(rest.selectedId ?? null);
-  const [log, setLog] = useState('');
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 560 }}>
       <StructureTree
@@ -192,15 +193,79 @@ function EditableTree(props: Partial<StructureTreeProps> & { initial?: Structure
           };
           setNodes((current) => insert(current, parentId, Number.MAX_SAFE_INTEGER, node));
         }}
-        onLockedAttempt={(id) => {
-          rest.onLockedAttempt?.(id);
-          setLog(`Locked: ${id}`);
-        }}
+        onLockedAttempt={(id) => rest.onLockedAttempt?.(id)}
       />
-      <p style={{ margin: 0, fontSize: 12 }} data-testid="log">
-        {log}
-      </p>
+      {rest.toolbar === false ? (
+        <Inspector
+          nodes={nodes}
+          selectedId={selectedId}
+          maxDepth={rest.maxDepth}
+          onAddChild={(parentId, kind) => {
+            rest.onAddChild?.(parentId, kind);
+            added += 1;
+            setNodes((current) =>
+              insert(current, parentId, Number.MAX_SAFE_INTEGER, {
+                id: `added-${added}`,
+                kind,
+                label: kind === 'component' ? 'New field' : 'New section',
+                markers: ['new'],
+              }),
+            );
+          }}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * Stand-in for the AIN-253 inspector: with `toolbar={false}` the page shows the add actions
+ * itself and takes their enabled state and reasons from `getStructureTreeActionState`.
+ */
+function Inspector({
+  nodes,
+  selectedId,
+  maxDepth,
+  onAddChild,
+}: {
+  nodes: StructureTreeNode[];
+  selectedId: string | null;
+  maxDepth?: number;
+  onAddChild: StructureTreeProps['onAddChild'];
+}) {
+  const state = getStructureTreeActionState(nodes, selectedId, { maxDepth });
+  const actions = [
+    { key: 'addComponent', kind: 'component', text: 'Add component' },
+    { key: 'addSubsection', kind: 'subsection', text: 'Add sub-section' },
+  ] as const;
+  return (
+    <section aria-label="Inspector" style={{ display: 'grid', gap: 8 }}>
+      {actions.map(({ key, kind, text }) => {
+        const { disabled, reason, targetId } = state[key];
+        const reasonId = `inspector-${key}-reason`;
+        return (
+          <div key={key} style={{ display: 'grid', gap: 4, justifyItems: 'start' }}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-disabled={disabled ? 'true' : undefined}
+              aria-describedby={disabled ? reasonId : undefined}
+              onClick={() => {
+                if (!disabled && targetId) onAddChild?.(targetId, kind);
+              }}
+            >
+              {text}
+            </Button>
+            {disabled ? (
+              <span id={reasonId} style={{ fontSize: 12, color: colors.text.secondary }}>
+                {reason}
+              </span>
+            ) : null}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -276,6 +341,32 @@ export const Default: Story = {
     );
     // Exactly one tab stop.
     await expect(t.querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1);
+    // D1: kind and lock tags sit in a trailing column, right-aligned at every depth.
+    const rights = ['Named insured', 'Address', 'Total insured value', 'Date of loss'].map((name) =>
+      Math.round(
+        item(canvasElement, name).querySelector('[data-part="tags"]')!.getBoundingClientRect()
+          .right,
+      ),
+    );
+    await expect(new Set(rights).size).toBe(1);
+    // D3: no leading bar on marked rows; the text marker is the cue.
+    const marked = item(canvasElement, 'Sprinklered').querySelector('[data-part="row"]')!;
+    await expect(getComputedStyle(marked).borderLeftWidth).toBe('0px');
+    // D2: a level-3 row draws one guide per ancestor level.
+    await expect(getComputedStyle(marked).backgroundImage.match(/linear-gradient/g)).toHaveLength(
+      2,
+    );
+    // D4: each visible reason names the actions it belongs to.
+    const reasons = [...canvasElement.querySelectorAll('[data-part="reason"]')].map(
+      (el) => el.textContent,
+    );
+    await expect(reasons).toEqual([
+      'Add sub-section and Add component: Select a section first.',
+      'Move and Remove: Select a node first.',
+    ]);
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'Move…' }),
+    ).toHaveAccessibleDescription('Select a node first.');
   },
 };
 
@@ -414,7 +505,7 @@ export const DepthLimit: Story = {
     const add = canvas.getByRole('button', { name: 'Add sub-section' });
     await expect(add).toHaveAttribute('aria-disabled', 'true');
     await expect(add).toHaveAccessibleDescription(
-      'Level limit reached: sections can nest 2 levels.',
+      "Level 2 of 2: the form's depth limit. Add fields or a table instead.",
     );
     add.focus();
     await expect(add).toHaveFocus();
@@ -422,6 +513,108 @@ export const DepthLimit: Story = {
     await expect(args.onAddChild).not.toHaveBeenCalled();
     await userEvent.click(canvas.getByRole('button', { name: 'Add component' }));
     await expect(args.onAddChild).toHaveBeenCalledWith('buildings', 'component');
+  },
+};
+
+const deepShape: StructureTreeNode[] = [
+  {
+    id: 'schedule',
+    kind: 'section',
+    label: 'Statement of values',
+    kindLabel: 'Section',
+    children: [
+      {
+        id: 'sites',
+        kind: 'subsection',
+        label: 'Sites',
+        kindLabel: 'List 1–50',
+        repeatable: true,
+        children: [
+          {
+            id: 'site-buildings',
+            kind: 'subsection',
+            label: 'Buildings',
+            kindLabel: 'List 1–20',
+            repeatable: true,
+            children: [
+              {
+                id: 'occupancies',
+                kind: 'subsection',
+                label: 'Occupancies',
+                kindLabel: 'Table',
+                children: [
+                  {
+                    id: 'occupancy-class',
+                    kind: 'component',
+                    label: 'Occupancy class',
+                    kindLabel: 'Select',
+                    locked: { reason: 'rating' },
+                  },
+                  {
+                    id: 'occupancy-share',
+                    kind: 'component',
+                    label: 'Share of floor area',
+                    kindLabel: 'Percent',
+                    markers: ['ai'],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+/** The AIN-253 shape limit: 4 levels. At level 4, "Add sub-section" explains the limit and the next step. */
+export const DepthLimitFour: Story = {
+  name: 'Depth limit · 4 levels',
+  decorators: themed('light'),
+  args: { initial: deepShape, maxDepth: 4, selectedId: 'occupancies' },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(item(canvasElement, 'Occupancies')).toHaveAttribute('aria-level', '4');
+    await expect(item(canvasElement, 'Occupancy class')).toHaveAttribute('aria-level', '5');
+    const add = canvas.getByRole('button', { name: 'Add sub-section' });
+    await expect(add).toHaveAttribute('aria-disabled', 'true');
+    await expect(add).toHaveAccessibleDescription(
+      "Level 4 of 4: the form's depth limit. Add fields or a table instead.",
+    );
+    await userEvent.click(add);
+    await expect(args.onAddChild).not.toHaveBeenCalled();
+    // Guides for each of the four ancestor levels of a level-5 field.
+    const row = item(canvasElement, 'Occupancy class').querySelector('[data-part="row"]')!;
+    await expect(getComputedStyle(row).backgroundImage.match(/linear-gradient/g)).toHaveLength(4);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+/**
+ * `toolbar={false}`: the page puts add actions in its inspector (AIN-253) and takes their state
+ * and reasons from `getStructureTreeActionState`. Keyboard edits still work in the tree.
+ */
+export const ToolbarHidden: Story = {
+  name: 'Toolbar hidden · inspector actions',
+  decorators: themed('light'),
+  args: { toolbar: false, maxDepth: 4 },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('group', { name: /^Edit / })).toBeNull();
+    await expect(canvasElement.querySelector('[data-part="reason"]')).toBeNull();
+    const inspector = within(canvas.getByRole('region', { name: 'Inspector' }));
+    const addComponent = inspector.getByRole('button', { name: 'Add component' });
+    await expect(addComponent).toHaveAttribute('aria-disabled', 'true');
+    await expect(addComponent).toHaveAccessibleDescription('Select a section first.');
+    item(canvasElement, 'Buildings').focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(addComponent).not.toHaveAttribute('aria-disabled'));
+    await userEvent.click(addComponent);
+    await expect(args.onAddChild).toHaveBeenCalledWith('buildings', 'component');
+    // Keyboard reorder still works without the toolbar.
+    item(canvasElement, 'Address').focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    await expect(args.onReorder).toHaveBeenCalledWith({ id: 'address', index: 1 });
   },
 };
 

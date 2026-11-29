@@ -665,7 +665,7 @@
       "export": "@ensured/xds/components/StructureTree",
       "kind": "composite",
       "fieldTypes": [],
-      "description": "WAI-ARIA tree of a submission shape: sections, sub-sections up to maxDepth and their components, with locked, repeatable and AI-proposed/new markers as text; keyboard reorder (Alt+Up/Down), Move-to listbox (M) with reasons, rename (F2) and remove, announced politely; every change is a callback.",
+      "description": "WAI-ARIA tree of a submission shape: sections, sub-sections up to maxDepth and their components, with locked, repeatable and AI-proposed/new markers as text; keyboard reorder (Alt+Up/Down), Move-to listbox (M) with reasons, rename (F2) and remove, announced politely; every change is a callback. Kind and lock tags sit in a trailing column with indent guides per level. toolbar={false} hides the built-in toolbar, and getStructureTreeActionState(nodes, selectedId, options) gives an inspector the same per-action state and reasons.",
       "dataSchema": {
         "$defs": {
           "node": {

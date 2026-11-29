@@ -69,9 +69,17 @@ export type {
   MenuButtonRadioOption,
   MenuButtonPlacement,
 } from './MenuButton.js';
-export { default as StructureTree } from './StructureTree.js';
+export {
+  default as StructureTree,
+  getStructureTreeActionState,
+  STRUCTURE_TREE_ACTION_LABELS,
+} from './StructureTree.js';
 export type {
   StructureTreeProps,
+  StructureTreeAction,
+  StructureTreeActionState,
+  StructureTreeActionStates,
+  StructureTreeActionStateOptions,
   StructureTreeNode,
   StructureTreeNodeKind,
   StructureTreeMarker,

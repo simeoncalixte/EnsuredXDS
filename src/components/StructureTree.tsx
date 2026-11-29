@@ -75,12 +75,50 @@ export type StructureTreeProps = {
   disabledAddReason?: string;
   /** Navigation and selection only: no toolbar, no keyboard edits. */
   readOnly?: boolean;
+  /**
+   * Show the built-in add / move / remove toolbar above the tree (default `true`). Pass `false`
+   * when the page puts these actions elsewhere, e.g. in an inspector; use
+   * `getStructureTreeActionState` there so it shows the same enabled state and reasons.
+   * Keyboard edits (Alt+arrows, M, F2, Delete) still work.
+   */
+  toolbar?: boolean;
   loading?: boolean;
   /** Shown when `nodes` is empty. Defaults to "No sections yet. Add a section to start the shape." */
   emptyMessage?: string;
   /** Replaces the default live-region text. */
   announce?: (event: StructureTreeAnnouncement) => string;
   className?: string;
+};
+
+/** The edit actions the toolbar offers. */
+export type StructureTreeAction =
+  'addSection' | 'addSubsection' | 'addComponent' | 'move' | 'remove';
+
+export type StructureTreeActionState = {
+  disabled: boolean;
+  /** Why the action can't be used. Show it next to the control and point `aria-describedby` at it. */
+  reason?: string;
+  /**
+   * The node the action applies to. For adds this is the parent that receives the new node
+   * (`null` is the top level); for move and remove it's the selected node.
+   */
+  targetId: string | null;
+};
+
+export type StructureTreeActionStates = Record<StructureTreeAction, StructureTreeActionState>;
+
+export type StructureTreeActionStateOptions = Pick<
+  StructureTreeProps,
+  'maxDepth' | 'disabledAddReason' | 'readOnly'
+>;
+
+/** Visible action names, used to label each disabled reason. */
+export const STRUCTURE_TREE_ACTION_LABELS: Record<StructureTreeAction, string> = {
+  addSection: 'Add section',
+  addSubsection: 'Add sub-section',
+  addComponent: 'Add component',
+  move: 'Move',
+  remove: 'Remove',
 };
 
 type FlatNode = {
@@ -112,6 +150,72 @@ const indexTree = (nodes: StructureTreeNode[]) => {
   walk(nodes, 1, null);
   return byId;
 };
+
+const READ_ONLY_REASON = 'This shape is read-only.';
+const NO_SECTION_REASON = 'Select a section first.';
+const NO_NODE_REASON = 'Select a node first.';
+
+const depthLimitReason = (level: number, maxDepth: number) =>
+  `Level ${level} of ${maxDepth}: the form's depth limit. Add fields or a table instead.`;
+
+const actionStateFromIndex = (
+  byId: Map<string, FlatNode>,
+  selectedId: string | null | undefined,
+  { maxDepth = 3, disabledAddReason, readOnly = false }: StructureTreeActionStateOptions,
+): StructureTreeActionStates => {
+  const selected = selectedId ? byId.get(selectedId) : undefined;
+  const container = selected
+    ? isContainer(selected.node)
+      ? selected
+      : selected.parentId
+        ? byId.get(selected.parentId)
+        : undefined
+    : undefined;
+  const state = (reason: string | undefined, targetId: string | null) => ({
+    disabled: Boolean(reason),
+    reason,
+    targetId,
+  });
+  const addReason = readOnly ? READ_ONLY_REASON : disabledAddReason;
+  const selectedReason = readOnly
+    ? READ_ONLY_REASON
+    : !selected
+      ? NO_NODE_REASON
+      : selected.node.locked
+        ? `${selected.node.label} is locked: ${selected.node.locked.reason}.`
+        : undefined;
+  const containerId = container?.node.id ?? null;
+  return {
+    addSection: state(addReason, null),
+    addSubsection: state(
+      addReason ??
+        (!container
+          ? NO_SECTION_REASON
+          : container.level >= maxDepth
+            ? depthLimitReason(container.level, maxDepth)
+            : undefined),
+      containerId,
+    ),
+    addComponent: state(addReason ?? (!container ? NO_SECTION_REASON : undefined), containerId),
+    move: state(selectedReason, selected?.node.id ?? null),
+    remove: state(selectedReason, selected?.node.id ?? null),
+  };
+};
+
+/**
+ * Enabled state and disabled reason for each edit action, for the given selection. The tree's
+ * own toolbar uses this, so an inspector built with `toolbar={false}` shows the same reasons.
+ */
+export const getStructureTreeActionState = (
+  nodes: StructureTreeNode[],
+  selectedId: string | null | undefined,
+  options: StructureTreeActionStateOptions = {},
+): StructureTreeActionStates => actionStateFromIndex(indexTree(nodes), selectedId, options);
+
+const listActions = (names: string[]) =>
+  names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
 const defaultAnnouncement = (event: StructureTreeAnnouncement) => {
   switch (event.type) {
@@ -157,6 +261,11 @@ const Reason = styled.p`
   font-size: ${typography.sizes.xs}px;
 `;
 
+const ReasonAction = styled.span`
+  color: ${colors.onSurface};
+  font-weight: ${typography.weights.semibold};
+`;
+
 const TreeList = styled.ul`
   list-style: none;
   margin: 0;
@@ -182,26 +291,53 @@ const Item = styled.li`
   }
 `;
 
-const Row = styled.div<{ $level: number; $marked: boolean }>`
-  display: flex;
-  align-items: flex-start;
-  gap: ${spacing.sm}px;
+/** Indent per level, capped so deep trees still fit a phone. */
+const indentFor = (level: number) => spacing.sm + Math.min(level - 1, 4) * spacing.md;
+const TWISTY_SIZE = 16;
+
+/** One 1 px guide per ancestor level, drawn down the middle of that ancestor's caret column. */
+const indentGuides = (level: number) => {
+  const offsets = new Set<number>();
+  for (let ancestor = 1; ancestor < level; ancestor += 1)
+    offsets.add(indentFor(ancestor) + TWISTY_SIZE / 2);
+  if (!offsets.size) return 'none';
+  return [...offsets]
+    .map(() => `linear-gradient(${colors.outlineVariant}, ${colors.outlineVariant})`)
+    .join(', ');
+};
+const indentGuidePositions = (level: number) => {
+  const offsets = new Set<number>();
+  for (let ancestor = 1; ancestor < level; ancestor += 1)
+    offsets.add(indentFor(ancestor) + TWISTY_SIZE / 2);
+  return [...offsets].map((x) => `${x}px 0`).join(', ') || '0 0';
+};
+
+const Row = styled.div<{ $level: number }>`
+  display: grid;
+  grid-template-columns: ${TWISTY_SIZE}px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: ${spacing.sm}px;
   min-height: 32px;
   box-sizing: border-box;
   padding: ${spacing.xs}px ${spacing.sm}px;
-  /* Indent by level, capped so deep trees still fit a phone. */
-  padding-left: ${({ $level }) => spacing.sm + Math.min($level - 1, 4) * spacing.md}px;
-  border-left: 3px solid ${({ $marked }) => ($marked ? colors.secondary : 'transparent')};
+  padding-left: ${({ $level }) => indentFor($level)}px;
+  background-image: ${({ $level }) => indentGuides($level)};
+  background-position: ${({ $level }) => indentGuidePositions($level)};
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
   cursor: pointer;
-  overflow-wrap: anywhere;
 
   &:hover {
-    background: ${colors.surfaceContainer};
+    background-color: ${colors.surfaceContainer};
   }
 
   [aria-selected='true'] > & {
-    background: ${colors.surfaceContainerHigh};
+    background-color: ${colors.surfaceContainerHigh};
     font-weight: ${typography.weights.semibold};
+  }
+
+  @media (forced-colors: active) {
+    background-image: none;
   }
 
   &[data-move-target='true'] {
@@ -229,35 +365,61 @@ const Twisty = styled.span`
   }
 `;
 
-const RowContent = styled.span`
+/** Leading cell: the label, then any AI / New markers. */
+const RowMain = styled.span`
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: ${spacing.xs}px ${spacing.sm}px;
   min-width: 0;
 `;
 
+/** Label truncates on one line; the full text stays in `title` and the accessible name. */
 const Label = styled.span`
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+/** Trailing cell: kind and lock tags, right-aligned so they scan as one column at any depth. */
+const RowTags = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: ${spacing.xs}px;
   min-width: 0;
 `;
 
 const Tag = styled.span`
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 ${spacing.xs}px;
+  gap: ${spacing.xs}px;
+  padding: 1px ${spacing.xs}px;
   border: 1px solid ${colors.outlineVariant};
   border-radius: ${radii.sm}px;
   color: ${colors.onSurfaceVariant};
+  font-family: ${typography.labelFamily};
   font-size: ${typography.sizes.xs}px;
-  font-weight: ${typography.weights.medium};
+  font-weight: ${typography.weights.regular};
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
   white-space: nowrap;
 
   svg {
+    flex: none;
     width: 12px;
     height: 12px;
   }
+`;
+
+const Markers = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: ${spacing.xs}px;
 `;
 
 const MarkerTag = styled(Tag)`
@@ -301,6 +463,24 @@ const Skeleton = styled.div`
     height: 16px;
     border-radius: ${radii.sm}px;
     background: ${colors.surfaceContainerHigh};
+  }
+
+  span:nth-child(1) {
+    width: 60%;
+  }
+
+  span:nth-child(2) {
+    width: 45%;
+    margin-left: ${spacing.md}px;
+  }
+
+  span:nth-child(3) {
+    width: 50%;
+    margin-left: ${spacing.md}px;
+  }
+
+  span:nth-child(4) {
+    width: 40%;
   }
 `;
 
@@ -413,6 +593,7 @@ export function StructureTree({
   maxDepth = 3,
   disabledAddReason,
   readOnly = false,
+  toolbar = true,
   loading = false,
   emptyMessage = DEFAULT_EMPTY,
   announce = defaultAnnouncement,
@@ -527,7 +708,7 @@ export function StructureTree({
       else if (parentId === null && !isContainer(node))
         disabledReason = 'Components must sit inside a section.';
       else if (level - 1 + height > maxDepth)
-        disabledReason = `Too deep: sections can nest ${maxDepth} levels.`;
+        disabledReason = `Too deep: level ${maxDepth} is the form's depth limit.`;
       targets.push({
         parentId,
         label: targetLabel,
@@ -680,57 +861,52 @@ export function StructureTree({
     }
   };
 
-  // Toolbar state for the selected node.
+  // Toolbar state for the selected node (the same helper an inspector can call).
   const selected = selectedId ? byId.get(selectedId) : undefined;
-  const container = selected
-    ? isContainer(selected.node)
-      ? selected
-      : selected.parentId
-        ? byId.get(selected.parentId)
-        : undefined
-    : undefined;
-  const subsectionReason =
-    disabledAddReason ??
-    (!container
-      ? 'Select a section first.'
-      : container.level >= maxDepth
-        ? `Level limit reached: sections can nest ${maxDepth} levels.`
-        : undefined);
-  const componentReason = disabledAddReason ?? (!container ? 'Select a section first.' : undefined);
-  const sectionReason = disabledAddReason;
-  const selectedLockedReason = selected?.node.locked
-    ? `${selected.node.label} is locked: ${selected.node.locked.reason}.`
-    : undefined;
-  const noSelectionReason = selected ? undefined : 'Select a node first.';
-  const moveReason = selectedLockedReason ?? noSelectionReason;
+  const actionState = actionStateFromIndex(byId, selectedId, {
+    maxDepth,
+    disabledAddReason,
+    readOnly,
+  });
+  const actions: StructureTreeAction[] = [
+    ...(onAddChild ? (['addSection', 'addSubsection', 'addComponent'] as const) : []),
+    ...(onMove ? (['move'] as const) : []),
+    ...(onRemove ? (['remove'] as const) : []),
+  ];
 
-  const reasonIds = {
-    section: `${baseId}-reason-section`,
-    subsection: `${baseId}-reason-subsection`,
-    component: `${baseId}-reason-component`,
-    move: `${baseId}-reason-move`,
-    remove: `${baseId}-reason-remove`,
+  // One visible line per distinct reason, prefixed with the actions it applies to
+  // ("Move and Remove: Select a node first."). aria-describedby points at the reason text only.
+  const reasonLines: { id: string; actions: string[]; text: string }[] = [];
+  const reasonIdFor = {} as Record<StructureTreeAction, string | undefined>;
+  for (const action of actions) {
+    const reason = actionState[action].reason;
+    if (!reason) continue;
+    let line = reasonLines.find((entry) => entry.text === reason);
+    if (!line) {
+      line = { id: `${baseId}-reason-${action}`, actions: [], text: reason };
+      reasonLines.push(line);
+    }
+    line.actions.push(STRUCTURE_TREE_ACTION_LABELS[action]);
+    reasonIdFor[action] = line.id;
+  }
+
+  const toolbarButton = (action: StructureTreeAction, text: string, onClick: () => void) => {
+    const { disabled } = actionState[action];
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-disabled={disabled ? 'true' : undefined}
+        aria-describedby={disabled ? reasonIdFor[action] : undefined}
+        onClick={() => {
+          if (!disabled) onClick();
+        }}
+      >
+        {text}
+      </Button>
+    );
   };
-
-  const toolbarButton = (
-    text: string,
-    reason: string | undefined,
-    reasonId: string,
-    onClick: () => void,
-  ) => (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      aria-disabled={reason ? 'true' : undefined}
-      aria-describedby={reason ? reasonId : undefined}
-      onClick={() => {
-        if (!reason) onClick();
-      }}
-    >
-      {text}
-    </Button>
-  );
 
   const renderNode = (entry: FlatNode): React.ReactNode => {
     const { node, level, index, siblingCount } = entry;
@@ -770,7 +946,6 @@ export function StructureTree({
         <Row
           data-part="row"
           $level={level}
-          $marked={Boolean(node.markers?.length)}
           data-move-target={isMoveTarget ? 'true' : undefined}
           onClick={(event) => {
             event.stopPropagation();
@@ -781,7 +956,7 @@ export function StructureTree({
           }}
         >
           <Twisty data-part="twisty">{hasChildren ? <ChevronIcon open={expanded} /> : null}</Twisty>
-          <RowContent>
+          <RowMain>
             {renamingId === node.id ? (
               <RenameInput
                 aria-label={`Rename ${node.label}`}
@@ -796,23 +971,32 @@ export function StructureTree({
                 onBlur={() => finishRename(true)}
               />
             ) : (
-              <Label id={`${id}-label`}>{node.label}</Label>
+              <Label id={`${id}-label`} title={node.label}>
+                {node.label}
+              </Label>
             )}
-            {kindText ? <Tag id={`${id}-kind`}>{kindText}</Tag> : null}
-            {node.locked ? (
-              <Tag id={`${id}-locked`}>
-                <LockIcon />
-                Locked: {node.locked.reason}
-              </Tag>
-            ) : null}
             {node.markers?.length ? (
-              <span id={`${id}-markers`} style={{ display: 'inline-flex', gap: spacing.xs }}>
+              <Markers id={`${id}-markers`}>
                 {node.markers.map((marker) => (
                   <MarkerTag key={marker}>{MARKER_TEXT[marker]}</MarkerTag>
                 ))}
-              </span>
+              </Markers>
             ) : null}
-          </RowContent>
+          </RowMain>
+          {kindText || node.locked ? (
+            <RowTags data-part="tags">
+              {kindText ? <Tag id={`${id}-kind`}>{kindText}</Tag> : null}
+              {node.locked ? (
+                <Tag id={`${id}-locked`} data-part="locked-tag">
+                  <LockIcon />
+                  <VisuallyHidden>Locked: </VisuallyHidden>
+                  {node.locked.reason}
+                </Tag>
+              ) : null}
+            </RowTags>
+          ) : (
+            <span />
+          )}
         </Row>
         {expanded ? (
           <GroupList role="group">
@@ -827,67 +1011,41 @@ export function StructureTree({
   };
 
   const keyboardHelpId = `${baseId}-help`;
-  const reasons = [
-    [reasonIds.section, sectionReason],
-    [reasonIds.subsection, subsectionReason],
-    [reasonIds.component, componentReason],
-    [reasonIds.move, moveReason],
-    [reasonIds.remove, moveReason],
-  ] as const;
-  const shownReasons = new Map<string, string>();
-  const reasonIdFor = (id: string, reason: string | undefined) => {
-    if (!reason) return id;
-    for (const [shownId, text] of shownReasons) if (text === reason) return shownId;
-    shownReasons.set(id, reason);
-    return id;
-  };
-  const resolvedReasonIds = Object.fromEntries(
-    reasons.map(([id, reason]) => [id, reasonIdFor(id, reason)]),
-  );
-
   return (
     <Root className={className}>
-      {!readOnly ? (
+      {!readOnly && toolbar && actions.length ? (
         <>
           <Toolbar role="group" aria-label={`Edit ${label}`}>
             {onAddChild
-              ? toolbarButton(
-                  'Add section',
-                  sectionReason,
-                  resolvedReasonIds[reasonIds.section],
-                  () => onAddChild(null, 'section'),
-                )
+              ? toolbarButton('addSection', 'Add section', () => onAddChild(null, 'section'))
               : null}
             {onAddChild
-              ? toolbarButton(
-                  'Add sub-section',
-                  subsectionReason,
-                  resolvedReasonIds[reasonIds.subsection],
-                  () => container && onAddChild(container.node.id, 'subsection'),
-                )
+              ? toolbarButton('addSubsection', 'Add sub-section', () => {
+                  const parentId = actionState.addSubsection.targetId;
+                  if (parentId) onAddChild(parentId, 'subsection');
+                })
               : null}
             {onAddChild
-              ? toolbarButton(
-                  'Add component',
-                  componentReason,
-                  resolvedReasonIds[reasonIds.component],
-                  () => container && onAddChild(container.node.id, 'component'),
-                )
+              ? toolbarButton('addComponent', 'Add component', () => {
+                  const parentId = actionState.addComponent.targetId;
+                  if (parentId) onAddChild(parentId, 'component');
+                })
               : null}
             {onMove
-              ? toolbarButton('Move…', moveReason, resolvedReasonIds[reasonIds.move], () => {
+              ? toolbarButton('move', 'Move…', () => {
                   if (selected) openMove(selected);
                 })
               : null}
             {onRemove
-              ? toolbarButton('Remove', moveReason, resolvedReasonIds[reasonIds.remove], () => {
+              ? toolbarButton('remove', 'Remove', () => {
                   if (selected) remove(selected);
                 })
               : null}
           </Toolbar>
-          {[...shownReasons].map(([id, text]) => (
-            <Reason key={id} id={id}>
-              {text}
+          {reasonLines.map((line) => (
+            <Reason key={line.id} data-part="reason">
+              <ReasonAction>{listActions(line.actions)}:</ReasonAction>{' '}
+              <span id={line.id}>{line.text}</span>
             </Reason>
           ))}
         </>
@@ -895,10 +1053,10 @@ export function StructureTree({
 
       {loading ? (
         <Skeleton aria-hidden="true" data-part="skeleton">
-          <span style={{ width: '60%' }} />
-          <span style={{ width: '45%', marginLeft: spacing.md }} />
-          <span style={{ width: '50%', marginLeft: spacing.md }} />
-          <span style={{ width: '40%' }} />
+          <span />
+          <span />
+          <span />
+          <span />
         </Skeleton>
       ) : null}
       {loading ? <VisuallyHidden role="status">Loading {label}…</VisuallyHidden> : null}
