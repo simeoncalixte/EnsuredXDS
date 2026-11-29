@@ -161,35 +161,78 @@ export const Button: React.FC<XdsButtonProps> = ({
 
 export default Button;
 
-/** A native link with the same visual variants as Button; keeps browser navigation semantics. */
-export type XdsLinkButtonProps = React.ComponentPropsWithRef<'a'> & {
-  href: string;
+/**
+ * A native link with the same visual variants as Button; keeps browser navigation semantics.
+ *
+ * - `href` renders `<a href>`, so it announces as a link, opens in a new tab and works without JS.
+ * - `as` swaps the element for a router link component (for example `as={RouterLink} to="/x"`);
+ *   that component must render an `<a>`. `to` is passed through to it.
+ * - `disabled` renders `<a role="link" aria-disabled="true">` with no `href`, `to` or click
+ *   handler, so nothing navigates. It stays a link (never `role="button"`), dimmed like a
+ *   disabled Button and out of the tab order, and it never takes the hover style.
+ */
+export type XdsLinkButtonProps = Omit<React.ComponentPropsWithRef<'a'>, 'href'> & {
+  /** Destination. Required unless `as` is a router link that takes `to`, or `disabled` is set. */
+  href?: string;
+  /** Router link component (it must render an anchor). Defaults to a native `<a>`. */
+  as?: React.ElementType;
+  /** Router destination, passed through to `as`. Ignored without `as`. */
+  to?: string | object;
+  /** Renders a non-navigating link with `aria-disabled="true"`. */
+  disabled?: boolean;
   variant?: XdsButtonVariant;
   tone?: XdsButtonTone;
   size?: XdsButtonSize;
 };
+
+const StyledLink = styled(StyledButton)`
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+`;
+
 export const LinkButton: React.FC<XdsLinkButtonProps> = ({
   variant = 'primary',
   tone = 'default',
   size = 'md',
+  as,
+  to,
+  href,
+  disabled = false,
   children,
+  onClick,
+  tabIndex,
+  style,
   ...rest
-}) => (
-  <StyledButton
-    as="a"
-    $variant={variant}
-    $tone={tone}
-    $size={size}
-    {...rest}
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      minHeight: 44,
-      boxSizing: 'border-box',
-      textDecoration: 'none',
-      ...rest.style,
-    }}
-  >
-    {children}
-  </StyledButton>
-);
+}) => {
+  const linkProps = disabled
+    ? { as: 'a' as const, role: 'link', 'aria-disabled': true as const }
+    : {
+        as: as ?? ('a' as const),
+        href,
+        ...(as && to !== undefined ? { to } : {}),
+        onClick,
+        tabIndex,
+      };
+  return (
+    <StyledLink
+      $variant={variant}
+      $tone={tone}
+      $size={size}
+      {...rest}
+      {...linkProps}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        minHeight: 44,
+        boxSizing: 'border-box',
+        textDecoration: 'none',
+        ...style,
+      }}
+    >
+      {children}
+    </StyledLink>
+  );
+};
