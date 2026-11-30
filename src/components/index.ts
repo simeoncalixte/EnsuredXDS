@@ -166,6 +166,27 @@ export type {
   ScrollFilmBeat,
   ScrollFilmFrame,
 } from './ScrollFilm.js';
+export {
+  default as EditableTable,
+  editableTableTotals,
+  editableTableMinorUnits,
+  editableTableCountText,
+  sumDecimalStrings,
+  formatDecimalString,
+  decimalRefusalText,
+  resolveCurrencyCell,
+} from './EditableTable.js';
+export type {
+  EditableTableProps,
+  EditableTableColumn,
+  EditableTableColumnType,
+  EditableTableRow,
+  EditableTableCellError,
+  EditableTableCommitValue,
+  EditableTableCurrencySource,
+  EditableTableTotal,
+  CurrencyCell,
+} from './EditableTable.js';
 export { default as RecordList, formatRecordItemLabel, recordListCountText } from './RecordList.js';
 export type {
   RecordListProps,
