@@ -66,3 +66,26 @@ for (const [name, { colors: c }] of Object.entries(xdsThemes)) {
     }
   });
 }
+
+// AIN-414: FormField labels sit on every surface level; their token must reach
+// WCAG 2.2 AA (4.5:1) on all of them in both themes.
+test('FormField label token reaches 4.5:1 on every surface level in both themes', () => {
+  const surfaces = [
+    'background',
+    'surface',
+    'surfaceContainerLow',
+    'surfaceContainer',
+    'surfaceContainerHigh',
+    'surfaceContainerHighest',
+    'surfaceRaised',
+  ];
+  for (const theme of Object.values(xdsThemes)) {
+    for (const surface of surfaces) {
+      const ratio = contrast(theme.colors.onSurfaceVariant, theme.colors[surface]);
+      assert.ok(ratio >= 4.5, `${theme.name} onSurfaceVariant on ${surface}: ${ratio.toFixed(2)}`);
+    }
+  }
+  const source = readFileSync(new URL('../src/components/FormField.tsx', import.meta.url), 'utf8');
+  assert.match(source, /const FIELD_LABEL = colors\.onSurfaceVariant;/);
+  assert.match(source, /color: \$\{FIELD_LABEL\};/);
+});
