@@ -18719,6 +18719,433 @@
       ]
     },
     {
+      "id": "xds.record-list",
+      "version": 1,
+      "export": "@ensured/xds/components/RecordList",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ],
+            "description": "1, 2 or 3. Sets the heading level (depth + 2), the rail and the level tag."
+          },
+          "detached": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "\"Location 4 · 9 Quay Lane\""
+                },
+                "fromVersion": {
+                  "type": "string",
+                  "description": "Version the values come from, e.g. \"v3\"."
+                },
+                "removedIn": {
+                  "type": "string",
+                  "description": "Version the row was removed in, e.g. \"v4\"."
+                },
+                "historyHref": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "fromVersion",
+                "historyHref"
+              ]
+            }
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pathLabel": {
+                  "type": "string",
+                  "description": "\"Location 2 › Building 1 › Protection 2\""
+                },
+                "message": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Row ids from this list down, then the field id; passed to `onErrorActivate`."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pathLabel",
+                "message",
+                "target"
+              ]
+            },
+            "description": "Validation summary entries, shown after Save."
+          },
+          "expandedRowIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Controlled: ids of the open rows."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable id, e.g. the shape path `locations`. Prefixes every inner id."
+          },
+          "itemNoun": {
+            "type": "string",
+            "description": "Singular noun, lower case: \"location\" → \"Add location\", \"Keep location\"."
+          },
+          "itemNounPlural": {
+            "type": "string",
+            "description": "Plural noun. Defaults to `itemNoun` + \"s\"."
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "type": "number"
+          },
+          "minItems": {
+            "type": "number"
+          },
+          "minItemsError": {
+            "type": "string",
+            "description": "Shown beside Add when the list is below `minItems` after Save, e.g. \"Add at least 1 location to save v4.\""
+          },
+          "parentLabel": {
+            "type": "string",
+            "description": "Label of the parent row, e.g. \"Location 2\" → \"Add building to Location 2\"."
+          },
+          "path": {
+            "type": "string",
+            "description": "Where a nested list sits, e.g. \"Location 2 › Buildings\". Shown at depth ≥ 2."
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": "string",
+            "description": "Why the list is read-only and the way forward."
+          },
+          "summaryColumns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Column label, e.g. \"TIV\" or \"Construction\"."
+                },
+                "align": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "start"
+                    },
+                    {
+                      "type": "string",
+                      "const": "end"
+                    }
+                  ],
+                  "description": "`end` for money and counts (tabular figures). Defaults to `start`."
+                },
+                "width": {
+                  "type": "number",
+                  "description": "Column width in px at wide container widths. Defaults to 160."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "title": {
+            "type": "string",
+            "description": "\"Locations\""
+          },
+          "toastPosition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "inline"
+              },
+              {
+                "type": "string",
+                "const": "fixed"
+              }
+            ],
+            "description": "Where the Undo toast renders. Defaults to `fixed`."
+          }
+        },
+        "required": [
+          "expandedRowIds",
+          "id",
+          "itemNoun",
+          "title"
+        ],
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "itemNoun": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "itemNounPlural": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "itemLabel": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "Stable label template, e.g. \"Location {seq}\" or \"Loc {locationNumber}\". {seq} is a per-list counter assigned once at creation, never the index."
+              },
+              "summaryColumns": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "align": {
+                      "enum": [
+                        "start",
+                        "end"
+                      ]
+                    }
+                  }
+                }
+              },
+              "minItems": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxItems": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            }
+          }
+        ]
+      },
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "_rowId"
+          ],
+          "properties": {
+            "_rowId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "_seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "emptyText",
+          "required": false,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "onAdd",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onErrorActivate",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onToggleRow",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onUndoRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "renderRow",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "rows",
+          "required": true,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "totals",
+          "required": false,
+          "reason": "Non-JSON type"
+        }
+      ]
+    },
+    {
+      "id": "xds.form-section",
+      "version": 1,
+      "export": "@ensured/xds/components/FormSection",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "collapsed": {
+            "type": "boolean",
+            "description": "Controlled open state. A collapsed section still shows its title and status."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional line under the title that says what the section holds."
+          },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ],
+            "description": "Heading level, taken from the section's depth in the form: 2 at the top, 3 for a\nsub-section, 4 below that. Choose it so headings never skip a level."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable id of the section, e.g. the shape path `occupancy`. It's set on the group\nelement and prefixes the heading, status and body ids, so a validation-summary link\ncan expand the section and focus a field inside it."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "complete"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "type": "number"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "Completion status; leave it out while the section has no status to report."
+          },
+          "title": {
+            "type": "string",
+            "description": "Visible section name, e.g. \"Occupancy\" or \"Loss history\"."
+          }
+        },
+        "required": [
+          "collapsed",
+          "headingLevel",
+          "id",
+          "title"
+        ]
+      },
+      "excludedProps": [
+        {
+          "name": "children",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
+          "name": "onToggle",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        }
+      ]
+    },
+    {
       "id": "xds.section-header",
       "version": 1,
       "export": "@ensured/xds/components/SectionHeader",
