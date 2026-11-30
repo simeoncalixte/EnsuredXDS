@@ -174,6 +174,17 @@ export type {
   ScrollFilmBeat,
   ScrollFilmFrame,
 } from './ScrollFilm.js';
+export { default as RecordList, formatRecordItemLabel, recordListCountText } from './RecordList.js';
+export type {
+  RecordListProps,
+  RecordListRow,
+  RecordListRowStatus,
+  RecordListRemoveSummary,
+  RecordListSummaryColumn,
+  RecordListError,
+  RecordListDetached,
+  RecordListDepth,
+} from './RecordList.js';
 export { default as FormSection, formSectionHasStatus } from './FormSection.js';
 export type {
   FormSectionProps,
