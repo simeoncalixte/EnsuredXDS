@@ -205,6 +205,96 @@
       "description": "Collapsible section with a heading, description and count; the renderer supplies content and toggle behavior."
     },
     {
+      "id": "xds.record-list",
+      "version": 1,
+      "export": "@ensured/xds/components/RecordList",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "itemNoun": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "itemNounPlural": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "itemLabel": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Stable label template, e.g. \"Location {seq}\" or \"Loc {locationNumber}\". {seq} is a per-list counter assigned once at creation, never the index."
+          },
+          "summaryColumns": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["key", "label"],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "align": {
+                  "enum": ["start", "end"]
+                }
+              }
+            }
+          },
+          "minItems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["_rowId"],
+          "properties": {
+            "_rowId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "_seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "xds.form-section",
+      "version": 1,
+      "export": "@ensured/xds/components/FormSection",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
+    },
+    {
       "id": "xds.section-header",
       "version": 1,
       "export": "@ensured/xds/components/SectionHeader",
@@ -521,7 +611,7 @@
       "export": "@ensured/xds/components/ResultsPanel",
       "kind": "display",
       "fieldTypes": [],
-      "description": "Result container with loading, empty, unavailable and error states."
+      "description": "Result container with loading, empty, unavailable (with basis) and error states; the error state takes a support reference and collapsed admin details, and announce controls the live region."
     },
     {
       "id": "xds.result-metric-card",
@@ -530,6 +620,14 @@
       "kind": "display",
       "fieldTypes": [],
       "description": "Metric result with explicit comparison tone, evidence coverage and target progress."
+    },
+    {
+      "id": "xds.planned-list",
+      "version": 1,
+      "export": "@ensured/xds/components/PlannedList",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "Calm list of dashboard panels that are planned but have no data yet: panel, will show, appears once. No role, live region or Retry; rows stack at 768 px."
     },
     {
       "id": "xds.financial-value",

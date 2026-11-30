@@ -120,6 +120,7 @@ export * from './CurrencyInput.js';
 export * from './RequestedCoverageEditor.js';
 export * from './ResultsPanel.js';
 export * from './ResultMetricCard.js';
+export * from './PlannedList.js';
 export * from './FinancialValue.js';
 export * from './UnsupportedField.js';
 export * from './CalloutPanel.js';
@@ -165,3 +166,20 @@ export type {
   ScrollFilmBeat,
   ScrollFilmFrame,
 } from './ScrollFilm.js';
+export { default as RecordList, formatRecordItemLabel, recordListCountText } from './RecordList.js';
+export type {
+  RecordListProps,
+  RecordListRow,
+  RecordListRowStatus,
+  RecordListRemoveSummary,
+  RecordListSummaryColumn,
+  RecordListError,
+  RecordListDetached,
+  RecordListDepth,
+} from './RecordList.js';
+export { default as FormSection, formSectionHasStatus } from './FormSection.js';
+export type {
+  FormSectionProps,
+  FormSectionStatus,
+  FormSectionHeadingLevel,
+} from './FormSection.js';
