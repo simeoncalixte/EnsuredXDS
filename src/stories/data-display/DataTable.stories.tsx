@@ -956,7 +956,7 @@ export const PairSelectionNotSelectable: Story = {
   },
 };
 
-/** Loading: the skeleton draws the radio markers dashed. */
+/** Loading: the skeleton draws solid skeleton discs, never the dashed "not selectable" ring (Design 11522 D2). */
 export const PairSelectionLoading: Story = {
   name: 'Pair selection · loading skeleton · 1280 px',
   parameters: storyViewport(1280),
@@ -968,6 +968,14 @@ export const PairSelectionLoading: Story = {
     await expect(table.querySelectorAll('input')).toHaveLength(0);
     const firstRow = table.querySelector('tbody tr') as HTMLTableRowElement;
     await expect(firstRow.cells).toHaveLength(6);
+    // Each pair cell holds one skeleton disc: filled, with no dashed border.
+    const discs = firstRow.querySelectorAll<HTMLElement>('[data-xds-pair-skeleton]');
+    await expect(discs).toHaveLength(2);
+    for (const disc of Array.from(discs)) {
+      await expect(disc).toHaveAttribute('aria-hidden', 'true');
+      await expect(getComputedStyle(disc).borderTopStyle).not.toBe('dashed');
+      await expect(getComputedStyle(disc).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    }
   },
 };
 
@@ -985,11 +993,44 @@ const pairStacked = (theme: XdsThemeName, width: 375 | 768 | 1280): Story => ({
     await expect(target.width).toBeGreaterThanOrEqual(min);
     await expect(target.height).toBeGreaterThanOrEqual(min);
     // Stacked below 600 px; never widens the page.
-    const firstCell = canvasElement.querySelector('tbody td') as HTMLElement;
+    // The first data cell (the pair cells sit inline on the card's first line when stacked).
+    const firstCell = canvasElement.querySelector(
+      'tbody td:not([data-xds-pair-cell])',
+    ) as HTMLElement;
     await expect(getComputedStyle(firstCell).display).toBe(width < 600 ? 'block' : 'table-cell');
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     if (width < 600) {
-      await expect(from[0].closest('td')).toHaveAttribute('data-label', 'From');
+      // Design 11522 D1: "From ○   To ○" share the card's first line. Each label + radio is
+      // one 44 × 44 target, at least 8 px apart, and the version cell follows underneath.
+      const to = radios(canvasElement, 'to');
+      for (let i = 0; i < from.length; i += 1) {
+        const a = (
+          from[i].closest('[data-xds-pair-target]') as HTMLElement
+        ).getBoundingClientRect();
+        const b = (to[i].closest('[data-xds-pair-target]') as HTMLElement).getBoundingClientRect();
+        await expect(Math.abs(a.top - b.top)).toBeLessThan(1);
+        await expect(b.left - a.right).toBeGreaterThanOrEqual(8);
+        await expect(a.height).toBeGreaterThanOrEqual(44);
+        await expect(b.width).toBeGreaterThanOrEqual(44);
+        const versionCell = (from[i].closest('tr') as HTMLTableRowElement).cells[2];
+        await expect(versionCell.getBoundingClientRect().top).toBeGreaterThanOrEqual(a.bottom - 1);
+      }
+      // Visible labels, decorative to AT; the accessible names are unchanged.
+      const label = from[0].closest('label')?.querySelector('[data-xds-pair-label]') as HTMLElement;
+      await expect(label).toHaveTextContent('From');
+      await expect(label).toHaveAttribute('aria-hidden', 'true');
+      await expect(getComputedStyle(label).display).not.toBe('none');
+      await expect(from[0]).toHaveAccessibleName('Compare from v6');
+      // The abandoned v3 card keeps the same first line, with dashed markers.
+      const v3 = within(canvasElement)
+        .getByRole('cell', { name: 'v3' })
+        .closest('tr') as HTMLTableRowElement;
+      const markers = v3.querySelectorAll<HTMLElement>('[data-xds-pair-target]');
+      await expect(markers).toHaveLength(2);
+      const m0 = markers[0].getBoundingClientRect();
+      const m1 = markers[1].getBoundingClientRect();
+      await expect(Math.abs(m0.top - m1.top)).toBeLessThan(1);
+      await expect(m0.height).toBeGreaterThanOrEqual(44);
     }
   },
 });

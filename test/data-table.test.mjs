@@ -305,7 +305,7 @@ test('DataTable rowDividerBefore: one spanning, non-interactive row before the m
     const dividers = html.match(/<tr data-xds-row-divider="">.*?<\/tr>/g) ?? [];
     assert.equal(dividers.length, 1);
     // 2 pair columns + 2 data columns + actions = 5.
-    assert.match(dividers[0], /<td[^>]*colSpan="5"[^>]*>Form changed<\/td>/i);
+    assert.match(dividers[0], /<td[^>]*colSpan="5"[^>]*><span[^>]*>Form changed<\/span><\/td>/i);
     assert.doesNotMatch(dividers[0], /<input|<button|tabindex/);
     assert.ok(html.indexOf('Form changed') < html.indexOf('Compare from a'));
     assert.ok(html.indexOf('Form changed') > html.indexOf('Compare from b'));

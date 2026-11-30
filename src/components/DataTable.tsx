@@ -342,6 +342,28 @@ const GenericTable = styled(Table)<{ $stacked: boolean | 'always' }>`
           text-align: left;
         }
 
+        /* Pair selection (AIN-393 D1): From and To share the card's first line, each label and
+           radio one 44 × 44 target, ${spacing.sm}px apart. Labels are visible only here. */
+        & > tbody > tr > td[data-xds-pair-cell] {
+          display: inline-flex;
+          width: auto;
+          padding: 0 0 0 ${spacing.md}px;
+          vertical-align: top;
+        }
+
+        & > tbody > tr > td[data-xds-pair-cell='to'] {
+          padding-left: ${spacing.sm}px;
+        }
+
+        & [data-xds-pair-target] {
+          min-height: 44px;
+          min-width: 44px;
+        }
+
+        & [data-xds-pair-label] {
+          display: inline;
+        }
+
         & > tbody > tr > td[data-label]::before {
           content: attr(data-label);
           display: block;
@@ -442,12 +464,25 @@ const SkeletonBar = styled.span<{ $width: string }>`
 /** Group-break row (rowDividerBefore). Plain text, never interactive. */
 const DividerCell = styled.td`
   padding: ${spacing.sm}px 12px;
-  border-top: 1px solid ${colors.outlineVariant};
-  background: ${colors.surfaceContainerLow};
-  font-family: ${typography.fontFamily};
+`;
+
+/** Mono caps label followed by a dashed rule that fills the rest of the row (AIN-393 D3). */
+const DividerLine = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${spacing.sm}px;
+  font-family: ${typography.labelFamily};
   font-size: ${typography.sizes.xs}px;
-  font-weight: ${typography.weights.semibold};
+  font-weight: ${typography.weights.regular};
+  text-transform: uppercase;
   color: ${colors.onSurfaceVariant};
+
+  &::after {
+    content: '';
+    flex: 1 1 auto;
+    min-width: ${spacing.md}px;
+    border-top: 1px dashed ${colors.outlineVariant};
+  }
 `;
 
 const PairCell = styled.td`
@@ -471,6 +506,7 @@ const RadioTarget = styled.label`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: ${spacing.xs}px;
   min-width: 24px;
   min-height: 24px;
   cursor: pointer;
@@ -494,7 +530,30 @@ const RadioTarget = styled.label`
   }
 `;
 
-/** Non-selectable (or loading) marker: dashed, decorative, hidden from assistive technology. */
+/** Same box as RadioTarget for a non-selectable row, so stacked cards keep one rhythm. */
+const MarkerTarget = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: ${spacing.xs}px;
+  min-width: 24px;
+  min-height: 24px;
+
+  @media (pointer: coarse), (max-width: 1023.98px) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+`;
+
+/** Visible "From" / "To" text beside the radio, shown only in the stacked layout. */
+const PairInlineLabel = styled.span`
+  display: none;
+  font-family: ${typography.fontFamily};
+  font-size: ${typography.sizes.xs}px;
+  color: ${colors.onSurfaceVariant};
+`;
+
+/** Non-selectable marker: dashed, decorative, hidden from assistive technology. Never used for loading. */
 const PairMarker = styled.span`
   display: inline-block;
   box-sizing: border-box;
@@ -503,6 +562,21 @@ const PairMarker = styled.span`
   border: 1px dashed ${colors.outline};
   border-radius: 50%;
   vertical-align: middle;
+`;
+
+/** Loading placeholder for a radio (AIN-393 D2): a solid skeleton disc in the cell-skeleton tone. */
+const SkeletonDisc = styled.span`
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: ${colors.surfaceContainerHigh};
+  animation: ${pulse} 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const columnLabel = <T,>(col: DataTableColumn<T>) =>
@@ -621,10 +695,10 @@ function GenericDataTable<T>({
         {pair ? (
           <>
             <PairCell>
-              <PairMarker />
+              <SkeletonDisc aria-hidden="true" data-xds-pair-skeleton="" />
             </PairCell>
             <PairCell>
-              <PairMarker />
+              <SkeletonDisc aria-hidden="true" data-xds-pair-skeleton="" />
             </PairCell>
           </>
         ) : null}
@@ -672,15 +746,28 @@ function GenericDataTable<T>({
       const label = pair.rowLabel(row);
       const fromHeader = pair.fromLabel ?? 'From';
       const toHeader = pair.toLabel ?? 'To';
+      // The inline label is decorative: the radio's accessible name ("Compare from v2") contains it.
+      const inlineLabel = (text: React.ReactNode) =>
+        stacked ? (
+          <PairInlineLabel aria-hidden="true" data-xds-pair-label="">
+            {text}
+          </PairInlineLabel>
+        ) : null;
       if (selectable !== true) {
         return (
           <>
-            <PairCell {...role('cell')} {...(stacked ? { 'data-label': fromHeader } : {})}>
-              <PairMarker aria-hidden="true" />
+            <PairCell {...role('cell')} data-xds-pair-cell="from">
+              <MarkerTarget aria-hidden="true" data-xds-pair-target="">
+                {inlineLabel(fromHeader)}
+                <PairMarker />
+              </MarkerTarget>
               <VisuallyHidden>{`${label}: ${selectable.reason}`}</VisuallyHidden>
             </PairCell>
-            <PairCell {...role('cell')} {...(stacked ? { 'data-label': toHeader } : {})}>
-              <PairMarker aria-hidden="true" />
+            <PairCell {...role('cell')} data-xds-pair-cell="to">
+              <MarkerTarget aria-hidden="true" data-xds-pair-target="">
+                {inlineLabel(toHeader)}
+                <PairMarker />
+              </MarkerTarget>
             </PairCell>
           </>
         );
@@ -688,7 +775,8 @@ function GenericDataTable<T>({
       const radio = (side: 'from' | 'to') => {
         const checked = side === 'from' ? pair.fromId === id : pair.toId === id;
         return (
-          <RadioTarget>
+          <RadioTarget data-xds-pair-target="">
+            {inlineLabel(side === 'from' ? fromHeader : toHeader)}
             <input
               type="radio"
               name={`${pairName}-${side}`}
@@ -709,10 +797,10 @@ function GenericDataTable<T>({
       };
       return (
         <>
-          <PairCell {...role('cell')} {...(stacked ? { 'data-label': fromHeader } : {})}>
+          <PairCell {...role('cell')} data-xds-pair-cell="from">
             {radio('from')}
           </PairCell>
-          <PairCell {...role('cell')} {...(stacked ? { 'data-label': toHeader } : {})}>
+          <PairCell {...role('cell')} data-xds-pair-cell="to">
             {radio('to')}
           </PairCell>
         </>
@@ -752,7 +840,7 @@ function GenericDataTable<T>({
         <React.Fragment key={key}>
           <tr {...role('row')} data-xds-row-divider="">
             <DividerCell {...role('cell')} colSpan={columnCount}>
-              {divider}
+              <DividerLine>{divider}</DividerLine>
             </DividerCell>
           </tr>
           {dataRow}
