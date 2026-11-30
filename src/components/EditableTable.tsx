@@ -674,10 +674,35 @@ const NarrowFields = styled.div`
     min-height: 44px;
   }
 
-  /* G2: money reads like every other XDS amount: right-aligned tabular figures. */
-  input[data-money] {
+  /* G2: money reads like every other XDS amount: right-aligned tabular figures.
+     Design Review 2032f60e nit: integers and numbers read the same way. */
+  input[data-money],
+  input[data-numeric] {
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+`;
+
+const NarrowTotal = styled.div`
+  margin: 0 0 ${spacing.sm}px;
+  font-size: ${typography.sizes.sm}px;
+  line-height: 1.5;
+  color: ${colors.onSurfaceVariant};
+`;
+
+const NarrowTotalLabel = styled.p`
+  margin: 0;
+`;
+
+const NarrowTotalList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  li {
+    white-space: nowrap;
   }
 `;
 
@@ -1266,6 +1291,9 @@ export const EditableTable: React.FC<EditableTableProps> = ({
         type={col.type === 'date' ? 'date' : 'text'}
         inputMode={numeric ? (col.type === 'integer' ? 'numeric' : 'decimal') : undefined}
         data-money={money && !extra.inGrid ? '' : undefined}
+        data-numeric={
+          !extra.inGrid && (col.type === 'integer' || col.type === 'number') ? '' : undefined
+        }
         onFocus={extra.onFocus}
         value={value}
         onPaste={() => {
@@ -1543,20 +1571,25 @@ export const EditableTable: React.FC<EditableTableProps> = ({
           additive.map((col) => {
             const parts = totals.filter((t) => t.sums[col.key] !== undefined);
             if (parts.length === 0) return null;
+            const labelId = `${base}-narrow-total-${col.key}`;
+            /* Design Review 2032f60e: the column label sits on its own line, then one
+               right-aligned, non-breaking line per currency, so an amount never splits. */
             return (
-              <Note key={col.key} data-narrow-total={col.key}>
-                {col.label} totals ·{' '}
-                {parts
-                  .map((t) =>
-                    t.currency
-                      ? `${t.currency} ${formatDecimalString(
-                          t.sums[col.key],
-                          editableTableMinorUnits(t.currency, currencyMinorUnits),
-                        )} (${rowsText(t.rowCount)})`
-                      : `${formatDecimalString(t.sums[col.key])} (${rowsText(t.rowCount)})`,
-                  )
-                  .join(' · ')}
-              </Note>
+              <NarrowTotal key={col.key} data-narrow-total={col.key}>
+                <NarrowTotalLabel id={labelId}>{col.label} totals</NarrowTotalLabel>
+                <NarrowTotalList aria-labelledby={labelId}>
+                  {parts.map((t) => (
+                    <li key={t.currency ?? ''}>
+                      {t.currency
+                        ? `${t.currency} ${formatDecimalString(
+                            t.sums[col.key],
+                            editableTableMinorUnits(t.currency, currencyMinorUnits),
+                          )} · ${rowsText(t.rowCount)}`
+                        : `${formatDecimalString(t.sums[col.key])} · ${rowsText(t.rowCount)}`}
+                    </li>
+                  ))}
+                </NarrowTotalList>
+              </NarrowTotal>
             );
           })}
       </>

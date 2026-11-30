@@ -765,12 +765,25 @@ export const MixedCurrencyColumnCellSource: Story = {
  * column, per currency, never summed across currencies.
  */
 const expectNarrowTotals = async (canvas: ReturnType<typeof within>) => {
-  for (const line of [
-    'Building value totals · USD 30,250,000.00 (3 rows) · JPY 1,240,000,000 (1 row)',
-    'Contents value totals · USD 9,780,500.50 (3 rows) · JPY 310,000,000 (1 row)',
-    'Business interruption totals · USD 6,700,000.00 (3 rows) · JPY 95,500,000 (1 row)',
-  ]) {
-    await expect(canvas.getByText(line)).toBeVisible();
+  // Design Review 2032f60e: the column label on its own line, then one right-aligned,
+  // non-breaking line per currency, so no amount group splits at 375.
+  for (const [label, lines] of [
+    ['Building value totals', ['USD 30,250,000.00 · 3 rows', 'JPY 1,240,000,000 · 1 row']],
+    ['Contents value totals', ['USD 9,780,500.50 · 3 rows', 'JPY 310,000,000 · 1 row']],
+    ['Business interruption totals', ['USD 6,700,000.00 · 3 rows', 'JPY 95,500,000 · 1 row']],
+  ] as const) {
+    const list = canvas.getByRole('list', { name: label });
+    await expect(list).toBeVisible();
+    const items = within(list).getAllByRole('listitem');
+    await expect(items.map((li) => li.textContent)).toEqual([...lines]);
+    for (const li of items) {
+      await expect(getComputedStyle(li).whiteSpace).toBe('nowrap');
+      await expect(getComputedStyle(li).textAlign).toBe('right');
+      await expect(getComputedStyle(li).fontVariantNumeric).toContain('tabular-nums');
+      // One line each: nothing wraps and nothing spills past the list.
+      await expect(li.getClientRects().length).toBe(1);
+      await expect(li.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    }
   }
   await expect(canvas.queryByText(/^Totals ·/)).toBeNull();
 };
@@ -797,6 +810,9 @@ export const Narrow375: Story = {
     await expect(body).not.toBeNull();
     const field = within(body as HTMLElement).getByLabelText('Year built');
     await expect(field).toHaveValue('1998');
+    // Design Review 2032f60e nit: integers read right-aligned like money.
+    await expect(getComputedStyle(field).textAlign).toBe('right');
+    await expect(getComputedStyle(field).fontVariantNumeric).toContain('tabular-nums');
     await expect(toggle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     // G2 (Design 11525 / Design Review 11604): money fields are grouped, right-aligned
     // tabular figures at rest; the raw draft shows only while typing, and regroups on blur.
