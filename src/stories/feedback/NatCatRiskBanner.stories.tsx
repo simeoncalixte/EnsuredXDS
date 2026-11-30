@@ -16,6 +16,10 @@ const meta = {
     basis: 'Illustrative scenario · USD · Retained after quota share',
     onViewHazard: fn(),
     onRunStressTest: fn(),
+    // Explicit spy: the Overview play toggles details, which calls onExpandedChange.
+    // An implicit (argTypesRegex) action called during a play throws
+    // SB_PREVIEW_API_0002 (AIN-463).
+    onExpandedChange: fn(),
     details: (
       <p>
         Illustrative scenario detail. The application supplies hazard layers, model results and
@@ -36,6 +40,7 @@ export const Overview: Story = {
     const toggle = canvas.getByRole('button', { name: 'Show details' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
+    await expect(args.onExpandedChange).toHaveBeenCalledWith(true);
     await expect(canvas.getByRole('button', { name: 'Hide details' })).toHaveAttribute(
       'aria-expanded',
       'true',

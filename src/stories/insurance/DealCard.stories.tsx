@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect } from '@storybook/test';
 import DealCard from '../../components/DealCard.js';
+import { expectStoryViewport, storyViewport, storyViewports } from '../viewport.js';
 
 const meta: Meta<typeof DealCard> = {
   id: 'xds-dealcard',
   title: 'Insurance/DealCard',
   component: DealCard,
+  parameters: { viewport: { viewports: storyViewports } },
   args: {
     title: 'Gulf Coast Windstorm 24-B',
     subtitle: 'TX-FL | CAT 4+ THRESHOLD',
@@ -95,5 +97,34 @@ export const Invests: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'INVEST NOW' }));
     expect(count).toHaveTextContent('2');
+  },
+};
+
+// Reflow check at 375 px (WCAG 2.2 SC 1.4.10, AIN-463): the card sizes to its
+// container, so the title takes its own row, yield and capacity share the next,
+// and nothing scrolls sideways.
+export const Narrow375: Story = {
+  name: 'Narrow (375): card reflows',
+  parameters: storyViewport(375),
+  render: RiskLevels.render,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const canvas = within(canvasElement);
+    const title = canvas.getByText('Gulf Coast Windstorm 24-B');
+    const yieldText = canvas.getByText('14.2% APY');
+    const capacity = canvas.getByText('$45.0M / $50M');
+    // Yield sits below the title row and on the same row as capacity.
+    await expect(yieldText.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      title.getBoundingClientRect().bottom,
+    );
+    await expect(
+      Math.abs(yieldText.getBoundingClientRect().top - capacity.getBoundingClientRect().top),
+    ).toBeLessThan(4);
+    for (const button of canvas.getAllByRole('button', { name: 'INVEST NOW' })) {
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(375);
+    }
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
   },
 };
