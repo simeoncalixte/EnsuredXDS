@@ -297,8 +297,8 @@ const quoteStatusPresentations: Record<QuoteLifecycleStatus, QuoteStatusPresenta
   draft: { tone: 'neutral', emphasis: 'outline', label: 'Draft' },
   approved: { tone: 'info', emphasis: 'outline', label: 'Approved, not sent' },
   sending: { tone: 'info', emphasis: 'outline', label: 'Sending' },
-  sent: { tone: 'warning', emphasis: 'tint', icon: 'arrowUpRight', label: 'Sent' },
-  failed: { tone: 'danger', emphasis: 'tint', icon: 'cross', label: 'Delivery failed' },
+  sent: { tone: 'info', emphasis: 'tint', icon: 'arrowUpRight', label: 'Sent' },
+  failed: { tone: 'danger', emphasis: 'tint', label: 'Delivery failed' },
   accepted: { tone: 'success', emphasis: 'tint', icon: 'check', label: 'Accepted' },
   superseded: { tone: 'neutral', emphasis: 'outline', label: 'Superseded' },
   expired: { tone: 'neutral', emphasis: 'outline', label: 'Expired' },
@@ -312,10 +312,12 @@ export function isQuoteLifecycleStatus(status: unknown): boolean {
 /**
  * Badge presentation for a quote lifecycle status (AIN-478), the quote counterpart of
  * `statusPresentation()`. Accepted is success + tint + ✓, never the primary (accent) or
- * danger family used by destructive actions. Sent (with the broker) is warning + tint + ↗;
- * a delivery failure is danger + tint + ✕; working and closed states are outline with no
- * icon. Unknown and empty values → surface, outline, label "Status unavailable" (the raw
- * value is never shown). Tones other than accepted are a proposal pending Design Review.
+ * danger family used by destructive actions. Sent (with the broker) is a normal pending
+ * state: info + tint + ↗ (warning is reserved for "Submission changed" on the quote
+ * header). A delivery failure is danger + tint with no icon (✕ means rejected/declined in
+ * the product). Working and closed states are outline with no icon. Unknown and empty
+ * values → surface, outline, label "Status unavailable" (the raw value is never shown).
+ * Tones confirmed by Design Review (AIN-478 comment 11838).
  */
 export function quoteStatusPresentation(
   status: string | null | undefined,

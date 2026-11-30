@@ -398,8 +398,13 @@ const quoteStatuses = [...QUOTE_LIFECYCLE_STATUSES, UNKNOWN_QUOTE_STATUS];
 
 const expectedQuoteIcons: Record<string, string | null> = {
   sent: 'arrowUpRight',
-  failed: 'cross',
   accepted: 'check',
+};
+
+/** Design Review 11838: sent is info (not warning); failed is danger with no ✕. */
+const expectedQuoteTones: Record<string, string> = {
+  sent: 'info',
+  failed: 'danger',
 };
 
 const QuoteStatusList: React.FC = () => (
@@ -474,6 +479,8 @@ const quoteStatusPlay = async (canvasElement: HTMLElement) => {
     const badge = badgeFor(status);
     expect(badge).not.toBeNull();
     expect(badge.getAttribute('data-xds-variant')).toBe(p.tone);
+    if (expectedQuoteTones[status])
+      expect(badge.getAttribute('data-xds-variant')).toBe(expectedQuoteTones[status]);
     expect(badge.getAttribute('data-xds-emphasis')).toBe(p.emphasis);
     expect(badge).toHaveTextContent(`${p.label} · v3`);
     const icon = badge.querySelector('[data-xds-icon]');
