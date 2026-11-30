@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluateClip } from '../scripts/clip-check.mjs';
+import { ac1Outcome, evaluateClip } from '../scripts/clip-check.mjs';
 
 // Unit tests for the AIN-452 rules. The browser half (collectClipSnapshot) is exercised by
 // scripts/run-stories.mjs against real stories; these tests pin the decisions over its output.
@@ -41,7 +41,10 @@ test('AC1: overflow-x hidden that overflows fails and names the clipped text', (
 });
 
 test('AC1: overflow-x clip fails the same way', () => {
-  const { failures } = evaluateClip({ width: 375, containers: [container({ overflowX: 'clip' })] });
+  const { failures } = evaluateClip({
+    width: 375,
+    containers: [container({ overflowX: 'clip', text: ['Allocation Map'] })],
+  });
   assert.match(failures[0], /^AC1 hidden clip at 375px/);
 });
 
@@ -49,10 +52,75 @@ test('AC1: a hidden container fails even if it carries the scroll-region marker'
   const { failures } = evaluateClip({
     width: 1280,
     containers: [
-      container({ overflowX: 'hidden', declared: true, focusable: true, name: 'Schedule' }),
+      container({
+        overflowX: 'hidden',
+        declared: true,
+        focusable: true,
+        name: 'Schedule',
+        text: ['Total insured value'],
+      }),
     ],
   });
   assert.equal(failures.length, 1);
+});
+
+// PM decision 11766 (AC1 clarification, shared with the EnsuredUI runner).
+const iconButton = (overrides = {}) => ({
+  kind: 'action',
+  selector: 'button[aria-label="More actions"]',
+  text: 'More actions',
+  sticky: false,
+  fullyHidden: false,
+  rowOnlyAction: false,
+  row: null,
+  ...overrides,
+});
+
+test('AC1 (b): an icon-only control outside a hidden box fails even with no text outside', () => {
+  const { failures, warnings } = evaluateClip({
+    width: 375,
+    containers: [container({ overflowX: 'hidden', outside: [iconButton()] })],
+  });
+  assert.equal(failures.length, 2, 'AC1 plus the AC3 entry for the control');
+  assert.match(failures[0], /^AC1 hidden clip at 375px: div\.region/);
+  assert.match(
+    failures[0],
+    /controls outside: "button\[aria-label="More actions"\] "More actions""/,
+  );
+  assert.match(failures[1], /^AC3 action outside its clipping box/);
+  assert.deepEqual(warnings, []);
+});
+
+test('AC1: box-only overflow (no text or control outside) is a warning, not a failure', () => {
+  for (const overflowX of ['hidden', 'clip']) {
+    const { failures, warnings } = evaluateClip({
+      width: 1280,
+      containers: [container({ overflowX })],
+    });
+    assert.deepEqual(failures, [], overflowX);
+    assert.equal(warnings.length, 1, overflowX);
+    assert.match(warnings[0], /^AC1 warning \(box-only overflow\) at 1280px: div\.region/);
+  }
+});
+
+test('AC1: box-only overflow is still listed when a non-interactive money cell is outside', () => {
+  // Money outside a hidden box is AC3's failure; AC1 itself only looks at text and controls.
+  const { failures, warnings } = evaluateClip({
+    width: 1280,
+    containers: [container({ overflowX: 'hidden', outside: [money()] })],
+  });
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /^AC3 money outside/);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /^AC1 warning/);
+});
+
+test('ac1Outcome: text or a non-sticky control fails; sticky controls and empty lists do not', () => {
+  assert.equal(ac1Outcome({ text: ['General Info'], outside: [] }).fail, true);
+  assert.equal(ac1Outcome({ text: [], outside: [iconButton()] }).fail, true);
+  assert.equal(ac1Outcome({ text: [], outside: [iconButton({ sticky: true })] }).fail, false);
+  assert.equal(ac1Outcome({ text: [], outside: [money()] }).fail, false);
+  assert.equal(ac1Outcome({ text: [], outside: [] }).fail, false);
 });
 
 test('AC2: an overflowing scroll container without marker, focus or name fails and says why', () => {
@@ -105,8 +173,7 @@ test('AC3: a story-declared sticky element is exempt', () => {
     width: 375,
     containers: [container({ overflowX: 'hidden', outside: [money({ sticky: true })] })],
   });
-  assert.equal(failures.length, 1, 'the container still fails AC1, the sticky cell does not');
-  assert.doesNotMatch(failures[0], /AC3/);
+  assert.deepEqual(failures, [], 'the sticky cell is exempt and nothing else is outside');
 });
 
 test('AC3: a row whose only action is fully outside the box warns but does not fail', () => {

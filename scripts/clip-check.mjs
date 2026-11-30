@@ -11,9 +11,19 @@
 // - `evaluateClip` is a pure function over that data. It applies the AIN-452 acceptance criteria
 //   and is unit-tested in test/clip-check.test.mjs without a browser.
 //
-// Rules (AIN-452 PM decision, comment 11651):
-// - AC1: an element with computed overflow-x `hidden` or `clip` whose scrollWidth exceeds its
-//   clientWidth by more than 1px fails. The output names it and what falls outside its box.
+// Rules (AIN-452 PM decision, comment 11651; AC1 as clarified in PM decision 11766):
+// - AC1: inside a clipping container that is not a marked scroll region (computed overflow-x
+//   `hidden` or `clip`), the story fails when
+//     (a) a rendered, visible text node lies >= 1px outside the container's visible box, or
+//     (b) an interactive or focusable element (link, button, input, tab, ... including icon-only
+//         buttons) lies >= 1px outside it.
+//   Icon-font ligature text (Material Symbols/Icons class or font, or inside an aria-hidden
+//   element) is not "text" under (a); an icon-only control still counts under (b). Box-only
+//   overflow, with no text or control outside, is a WARNING listed in the output, not a failure.
+//   Each text node and control is judged only against its nearest clipping ancestor. The
+//   predicate is `ac1Outcome` (pure) over `container.text` / `container.outside` (kind
+//   'action'), both collected by `collectClipSnapshot` using `isOutsideBox`.
+//   Overflowing `auto | scroll` containers are covered by AC2, unchanged.
 // - AC2: an overflowing `overflow-x: auto | scroll` container fails unless it declares a scroll
 //   affordance (`data-xds-scroll-region="overflowing"` or `data-xds-scroll-shadow`), is keyboard
 //   focusable (tabindex >= 0, or holds a focusable descendant that scrolls it) and has an
@@ -106,8 +116,34 @@ export function collectClipSnapshot(options) {
 
   const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+  // Interactive or focusable controls (AC1 b, AC3). Includes disabled controls: a clipped
+  // disabled button is still a clipped control.
   const ACTION =
-    'a[href], button, [role="button"], [role="link"], [role="menuitem"], [aria-haspopup]:not([aria-haspopup="false"]), input[type="button"], input[type="submit"]';
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="combobox"], [role="slider"], [role="spinbutton"], [role="textbox"], [aria-haspopup]:not([aria-haspopup="false"]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+  // AC1 (a): icon-font ligature text ("chevron_right") is not text.
+  const ICON_CLASS = /(^|\s)material-(symbols|icons)[\w-]*/;
+  const ICON_FONT = /Material (Symbols|Icons)/i;
+  function isIconText(parent) {
+    if (parent.closest('[aria-hidden="true"]')) return true;
+    for (let node = parent; node && node.nodeType === 1; node = node.parentElement) {
+      if (ICON_CLASS.test(typeof node.className === 'string' ? node.className : '')) return true;
+      if (node === parent && ICON_FONT.test(getComputedStyle(node).fontFamily || '')) return true;
+    }
+    return false;
+  }
+
+  // >= tolerance px outside the visible box on either side (AC1 "≥ 1 px").
+  function isOutsideBox(r, box) {
+    return r.right - box.right >= tolerance || box.left - r.left >= tolerance;
+  }
+
+  function nearestClippingAncestor(node, container) {
+    let ancestor = node;
+    while (ancestor && ancestor !== container && getComputedStyle(ancestor).overflowX === 'visible')
+      ancestor = ancestor.parentElement;
+    return ancestor;
+  }
 
   // An amount, count or rate, optionally with an ISO currency code: "USD 6,700,000.00", "(1,200)", "12.5%".
   const NUMERIC_TEXT = /^(?:[A-Z]{3}\s?)?[-\u2212+(]?\d[\d,.\s]*\)?%?$/;
@@ -142,12 +178,13 @@ export function collectClipSnapshot(options) {
       const text = node.textContent.replace(/\s+/g, ' ').trim();
       if (!text) continue;
       const parent = node.parentElement;
-      if (!parent || !isRendered(parent)) continue;
+      if (!parent || !isRendered(parent) || isIconText(parent)) continue;
+      // Judge text only against its nearest clipping ancestor (a nested clip reports itself).
+      if (nearestClippingAncestor(parent, container) !== container) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
-      const rects = Array.from(range.getClientRects());
-      if (rects.some((r) => r.right > box.right + tolerance || r.left < box.left - tolerance))
-        found.push(text.slice(0, 80));
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+      if (rects.some((r) => isOutsideBox(r, box))) found.push(text.slice(0, 80));
     }
     return found;
   }
@@ -173,12 +210,9 @@ export function collectClipSnapshot(options) {
       const kind = kindOf(child, childStyle);
       if (!kind || !isRendered(child)) continue;
       // Only judge an element against its nearest clipping ancestor.
-      let ancestor = child.parentElement;
-      while (ancestor && ancestor !== el && getComputedStyle(ancestor).overflowX === 'visible')
-        ancestor = ancestor.parentElement;
-      if (ancestor !== el) continue;
+      if (nearestClippingAncestor(child.parentElement, el) !== el) continue;
       const r = child.getBoundingClientRect();
-      if (r.right > box.right + tolerance || r.left < box.left - tolerance) {
+      if (isOutsideBox(r, box)) {
         const hidden = r.left >= box.right - tolerance || r.right <= box.left + tolerance;
         outside.push({
           kind,
@@ -260,14 +294,19 @@ export function evaluateClip(snapshot, parameters = {}) {
     const declaredRegion = !hidden && c.declared && c.focusable && Boolean(c.name);
 
     if (hidden) {
+      const outcome = ac1Outcome(c);
       const what = [];
-      if (c.text.length) what.push(`text outside: ${list(c.text)}`);
-      const interactive = c.outside.filter((o) => o.kind === 'action');
-      if (interactive.length) what.push(`actions outside: ${list(interactive.map(label))}`);
-      failures.push(
-        `AC1 hidden clip at ${snapshot.width}px: ${c.selector} (overflow-x: ${c.overflowX}, ${size})` +
-          (what.length ? `; ${what.join('; ')}` : ''),
-      );
+      if (outcome.text.length) what.push(`text outside: ${list(outcome.text)}`);
+      if (outcome.interactive.length)
+        what.push(`controls outside: ${list(outcome.interactive.map(label))}`);
+      if (outcome.fail)
+        failures.push(
+          `AC1 hidden clip at ${snapshot.width}px: ${c.selector} (overflow-x: ${c.overflowX}, ${size}); ${what.join('; ')}`,
+        );
+      else
+        warnings.push(
+          `AC1 warning (box-only overflow) at ${snapshot.width}px: ${c.selector} (overflow-x: ${c.overflowX}, ${size}); no text or control outside its visible box`,
+        );
     } else if (!declaredRegion) {
       const missing = [];
       if (!c.declared)
@@ -292,6 +331,18 @@ export function evaluateClip(snapshot, parameters = {}) {
     }
   }
   return { failures, warnings };
+}
+
+/**
+ * AC1 predicate (PM decision 11766) for one `hidden | clip` container from the snapshot. Fails
+ * when visible non-icon text (a) or an interactive/focusable control (b) lies >= 1px outside the
+ * visible box; anything else is box-only overflow (warning). Sticky controls are exempt.
+ * @param {{ text: string[], outside: Array<{ kind: string, sticky?: boolean }> }} container
+ */
+export function ac1Outcome(container) {
+  const text = container.text || [];
+  const interactive = (container.outside || []).filter((o) => o.kind === 'action' && !o.sticky);
+  return { fail: text.length > 0 || interactive.length > 0, text, interactive };
 }
 
 function label(o) {
