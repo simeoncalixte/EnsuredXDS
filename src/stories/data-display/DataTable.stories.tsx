@@ -790,11 +790,16 @@ const premiumLedgerGroups = [
   },
 ];
 
-const PremiumLedger = (props: Partial<DataTableGenericProps<PremiumLedgerRow>>) => (
+const PremiumLedger = ({
+  statusLine = true,
+  ...props
+}: Partial<DataTableGenericProps<PremiumLedgerRow>> & { statusLine?: boolean }) => (
   <div>
-    <p role="status" style={{ margin: '0 0 8px', fontSize: 14 }}>
-      EUR updated: SUB-10477 was declined and left the pipeline premium.
-    </p>
+    {statusLine ? (
+      <p role="status" style={{ margin: '0 0 8px', fontSize: 14 }}>
+        EUR updated: SUB-10477 was declined and left the pipeline premium.
+      </p>
+    ) : null}
     <DataTable<PremiumLedgerRow>
       columns={premiumLedgerColumns}
       columnGroups={premiumLedgerGroups}
@@ -870,6 +875,48 @@ async function expectLedgerStructure(table: HTMLTableElement) {
   ]);
 }
 
+/**
+ * Design Review 11684 must-fix 1: the first cell of every group after the first carries a
+ * 1 px rule on its inline start, in every row (group head, column heads, body, footer,
+ * skeleton). In the stacked layout the rule is off. Returns the number of rows checked.
+ */
+async function expectGroupRule(
+  table: HTMLTableElement,
+  boundaryColumn: number,
+  stackedNow: boolean,
+) {
+  const rows = Array.from(
+    table.querySelectorAll('thead tr, tbody tr, tfoot tr'),
+  ) as HTMLTableRowElement[];
+  let checked = 0;
+  for (const row of rows) {
+    if (row.cells.length === 1) continue; // full-width state row (empty text, loading line)
+    let column = 0;
+    for (const cell of Array.from(row.cells)) {
+      if (column === boundaryColumn) {
+        await expect(cell).toHaveAttribute('data-xds-group-start');
+        await expect(getComputedStyle(cell).borderInlineStartWidth).toBe(
+          stackedNow ? '0px' : '1px',
+        );
+        checked += 1;
+      } else {
+        await expect(cell).not.toHaveAttribute('data-xds-group-start');
+      }
+      column += cell.colSpan;
+    }
+  }
+  return checked;
+}
+
+/** Design Review 11684 must-fix 2: group heads and footers align with their figures. */
+async function expectGroupAlign(table: HTMLTableElement, align: 'left' | 'right') {
+  const cells = [
+    ...Array.from(table.querySelectorAll('thead th[scope="colgroup"]')),
+    ...Array.from(table.querySelectorAll('tfoot td')).filter((td) => (td.textContent ?? '').trim()),
+  ];
+  for (const cell of cells) await expect(getComputedStyle(cell).textAlign).toBe(align);
+}
+
 const premiumLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
   name: `Premium ledger (grouped) · ${theme} · ${width} px`,
   decorators: themed(theme),
@@ -889,6 +936,11 @@ const premiumLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
       const gbp = table.querySelectorAll('tbody tr')[2] as HTMLTableRowElement;
       await expect(gbp.cells[gbp.cells.length - 1]).toHaveAttribute('data-label', 'Priced');
     }
+    // Rule at column 3 (first Priced column) in 2 head rows, 3 body rows and the footer.
+    await expect(await expectGroupRule(table, 3, width < 600)).toBe(6);
+    // Every grouped column is right-aligned, so heads and footers default to right;
+    // the stacked layout reads left to right.
+    await expectGroupAlign(table, width < 600 ? 'left' : 'right');
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   },
 });
@@ -904,7 +956,13 @@ export const PremiumLedgerLoading: Story = {
   decorators: themed('dark'),
   parameters: storyViewport(1280),
   render: () => (
-    <PremiumLedger data={[]} loading skeletonRows={3} loadingLabel="Loading pipeline premium" />
+    <PremiumLedger
+      data={[]}
+      loading
+      skeletonRows={3}
+      loadingLabel="Loading pipeline premium"
+      statusLine={false}
+    />
   ),
   play: async ({ canvasElement }) => {
     expectStoryViewport(1280);
@@ -913,6 +971,10 @@ export const PremiumLedgerLoading: Story = {
     await expect(table.querySelectorAll('tbody tr')).toHaveLength(3);
     await expect(table.querySelectorAll('thead th[scope="colgroup"]')).toHaveLength(2);
     await expect(table.querySelector('tfoot')).toBeNull();
+    // No "what changed" line while loading (Design Review 11684 nit).
+    await expect(canvasElement.querySelector('[role="status"]')).toBeNull();
+    // The group rule runs through the skeleton rows too: 2 head rows + 3 skeleton rows.
+    await expect(await expectGroupRule(table, 3, false)).toBe(5);
   },
 };
 
@@ -921,7 +983,9 @@ export const PremiumLedgerEmpty: Story = {
   name: 'Premium ledger (grouped) · empty',
   decorators: themed('light'),
   parameters: storyViewport(1280),
-  render: () => <PremiumLedger data={[]} emptyText="No open submissions in any currency" />,
+  render: () => (
+    <PremiumLedger data={[]} emptyText="No open submissions in any currency" statusLine={false} />
+  ),
   play: async ({ canvasElement }) => {
     expectStoryViewport(1280);
     const table = canvasElement.querySelector('table') as HTMLTableElement;
@@ -929,5 +993,117 @@ export const PremiumLedgerEmpty: Story = {
     await expect(cell).toHaveTextContent('No open submissions in any currency');
     await expect(cell.colSpan).toBe(5);
     await expect(table.querySelectorAll('thead th[scope="colgroup"]')).toHaveLength(2);
+    // No "what changed" line when nothing is open (Design Review 11684 nit).
+    await expect(canvasElement.querySelector('[role="status"]')).toBeNull();
   },
 };
+
+/* ---------------------------------------------------------------------------
+ * AIN-451 (Design Review 11684 must-fix 2): the approved AIN-345 composition.
+ * One right-aligned cell per basis: the amount with its ISO code, and the count
+ * on a second line. Absent cells use the AIN-345 README wording. The group head
+ * and footer default to right-aligned because every column in each group is.
+ * Illustrative fixtures only; amounts are exact strings formatted upstream.
+ * ------------------------------------------------------------------------- */
+
+type BasisCell = { premium: string; count: number };
+type ComposedLedgerRow = { currency: string; submitted?: BasisCell; priced?: BasisCell };
+
+const composedLedgerRows: ComposedLedgerRow[] = [
+  {
+    currency: 'USD',
+    priced: { premium: 'USD 12,750,000.00', count: 2 },
+  },
+  {
+    currency: 'EUR',
+    submitted: { premium: 'EUR 1,240,000.00', count: 1 },
+  },
+  {
+    currency: 'GBP',
+    submitted: { premium: 'GBP 310,250.00', count: 1 },
+    priced: { premium: 'GBP 986,512.40', count: 3 },
+  },
+];
+
+const submissionCount = (n: number) => `${n} ${n === 1 ? 'submission' : 'submissions'}`;
+
+const composedLedgerColumns: DataTableColumn<ComposedLedgerRow>[] = [
+  { key: 'currency', header: 'Currency', rowHeader: true, skeletonWidth: '40%' },
+  {
+    key: 'submitted',
+    header: 'Premium',
+    align: 'right',
+    render: (row) => row.submitted?.premium ?? `No ${row.currency} awaiting pricing`,
+    secondary: (row) => (row.submitted ? submissionCount(row.submitted.count) : undefined),
+  },
+  {
+    key: 'priced',
+    header: 'Premium',
+    align: 'right',
+    render: (row) => row.priced?.premium ?? `No ${row.currency} priced yet`,
+    secondary: (row) => (row.priced ? submissionCount(row.priced.count) : undefined),
+  },
+];
+
+const composedLedgerGroups = [
+  {
+    key: 'submitted',
+    header: "Not priced yet · broker's submitted figure",
+    label: 'Not priced yet',
+    columns: ['submitted'],
+    footer: 'Excludes 1 closed: 1 approved',
+  },
+  {
+    key: 'priced',
+    header: 'Priced · our latest pricing version',
+    label: 'Priced',
+    columns: ['priced'],
+    footer: 'Excludes 1 closed: 1 declined',
+  },
+];
+
+const composedLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
+  name: `Premium ledger (AIN-345 composition) · ${theme} · ${width} px`,
+  decorators: themed(theme),
+  parameters: storyViewport(width),
+  render: () => (
+    <DataTable<ComposedLedgerRow>
+      columns={composedLedgerColumns}
+      columnGroups={composedLedgerGroups}
+      data={composedLedgerRows}
+      caption="Open pipeline premium by currency and basis"
+      rowKey={(row) => row.currency}
+      stacked
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(width);
+    const table = within(canvasElement).getByRole('table', {
+      name: 'Open pipeline premium by currency and basis',
+    }) as HTMLTableElement;
+    const colgroups = Array.from(table.querySelectorAll(':scope > colgroup'));
+    await expect(colgroups.map((c) => (c as HTMLTableColElement).span)).toEqual([1, 1, 1]);
+    // Absent cells use the README wording, never a dash or a zero.
+    await expect(table).toHaveTextContent('No USD awaiting pricing');
+    await expect(table).toHaveTextContent('No EUR priced yet');
+    await expect(table).not.toHaveTextContent('—');
+    // Rule before the Priced basis in both head rows, 3 body rows and the footer.
+    await expect(await expectGroupRule(table, 2, width < 600)).toBe(6);
+    await expectGroupAlign(table, width < 600 ? 'left' : 'right');
+    if (width >= 600) {
+      // Each group head ends at its amounts' right edge (Gestalt proximity).
+      const head = table.querySelectorAll('thead th[scope="colgroup"]')[1] as HTMLElement;
+      const amount = table.querySelector('tbody tr td:last-child') as HTMLElement;
+      const gap = Math.abs(
+        head.getBoundingClientRect().right - amount.getBoundingClientRect().right,
+      );
+      await expect(gap).toBeLessThanOrEqual(1);
+    }
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  },
+});
+
+export const PremiumLedgerCompositionDark1280 = composedLedgerAt('dark', 1280);
+export const PremiumLedgerCompositionLight1280 = composedLedgerAt('light', 1280);
+export const PremiumLedgerCompositionDark375 = composedLedgerAt('dark', 375);
+export const PremiumLedgerCompositionLight375 = composedLedgerAt('light', 375);

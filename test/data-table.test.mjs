@@ -350,3 +350,41 @@ test('highlight row tone: text and its outline edge contrast on surface-containe
     assert.ok(edge >= 3, `${name}: outline edge ${edge.toFixed(2)}:1`);
   }
 });
+
+// AIN-451, Design Review 11684 must-fix 1–2: the rule between groups and group alignment.
+test('DataTable columnGroups: group-start marker on every row after the first group; heads and footers align', () =>
+  withDataTable(({ DataTable }) => {
+    const render = (groups, extra = {}) =>
+      renderToStaticMarkup(
+        React.createElement(DataTable, {
+          columns: ledgerColumns,
+          columnGroups: groups,
+          data: ledgerRows,
+          caption: 'Open pipeline premium',
+          rowKey: (row) => row.currency,
+          ...extra,
+        }),
+      );
+    const withFooters = ledgerGroups.map((g) => ({ ...g, footer: `${g.header} footer` }));
+    const html = render(withFooters);
+    // Group head row, column head row, 2 body rows and the footer row: one marker each,
+    // all on the first cell of the second group (never on the first group).
+    assert.equal(html.match(/data-xds-group-start=""/g).length, 5);
+    assert.match(html, /<th[^>]*scope="colgroup"[^>]*data-xds-group-start=""[^>]*>Priced<\/th>/);
+    assert.doesNotMatch(
+      html,
+      /<th[^>]*scope="colgroup"[^>]*data-xds-group-start=""[^>]*>Not priced yet<\/th>/,
+    );
+    // The GBP cell spanning the Priced basis still starts the group.
+    assert.match(html, /<td[^>]*colSpan="2"[^>]*data-xds-group-start=""[^>]*>No open submissions/);
+    // Skeleton rows carry the marker too.
+    const skeleton = render(withFooters, { data: [], loading: true, skeletonRows: 2 });
+    assert.equal(skeleton.match(/data-xds-group-start=""/g).length, 4);
+    // Without groups there is no marker.
+    assert.doesNotMatch(
+      renderToStaticMarkup(
+        React.createElement(DataTable, { columns: ledgerColumns, data: ledgerRows }),
+      ),
+      /data-xds-group-start/,
+    );
+  }));

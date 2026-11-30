@@ -74,6 +74,12 @@ export type DataTableColumnGroup = {
   label?: string;
   /** Footer under this group, rendered in `<tfoot>`, e.g. "Excludes 3 closed: 2 declined, 1 approved". */
   footer?: React.ReactNode;
+  /**
+   * Alignment of the group head and its footer, so they sit over the figures they label.
+   * Defaults to `right` when every column in the group is right-aligned, else `left`.
+   * The stacked layout always reads left to right.
+   */
+  align?: 'left' | 'right';
 };
 
 /**
@@ -302,6 +308,12 @@ const VisuallyHidden = styled.span`
 const STACK_QUERY = '@media (max-width: 599.98px)';
 
 const GenericTable = styled(Table)<{ $stacked: boolean | 'always' }>`
+  /* AIN-451 (Design Review 11684 must-fix 1): a 1 px rule on the inline start of every
+     column group after the first, in every row, so two bases read as never summed. */
+  & [data-xds-group-start] {
+    border-inline-start: 1px solid ${colors.outlineVariant};
+  }
+
   ${({ $stacked }) =>
     $stacked &&
     css`
@@ -333,6 +345,10 @@ const GenericTable = styled(Table)<{ $stacked: boolean | 'always' }>`
         & > colgroup,
         & > tfoot > tr > td:empty {
           display: none;
+        }
+
+        & [data-xds-group-start] {
+          border-inline-start: 0;
         }
 
         & > tbody > tr {
@@ -402,13 +418,13 @@ const RowHeaderCell = styled.th<{ $align?: Align }>`
 `;
 
 /** Grouped header cell (`th scope="colgroup"`) over a group of columns. */
-const GroupHeaderCell = styled.th`
+const GroupHeaderCell = styled.th<{ $align: 'left' | 'right' }>`
   padding: ${spacing.sm}px 12px;
   font-family: ${typography.fontFamily};
   font-size: ${typography.sizes.xs}px;
   font-weight: ${typography.weights.semibold};
   color: ${colors.onSurface};
-  text-align: left;
+  text-align: ${({ $align }) => $align};
   border-bottom: 1px solid ${colors.outlineVariant};
 `;
 
@@ -417,12 +433,12 @@ const GroupSpacerCell = styled.td`
   padding: 0;
 `;
 
-const FooterCell = styled.td`
+const FooterCell = styled.td<{ $align: 'left' | 'right' }>`
   padding: ${spacing.sm}px 12px;
   font-family: ${typography.fontFamily};
   font-size: ${typography.sizes.xs}px;
   color: ${colors.onSurfaceVariant};
-  text-align: left;
+  text-align: ${({ $align }) => $align};
   border-top: 1px solid ${colors.outlineVariant};
 `;
 
@@ -615,6 +631,22 @@ function GenericDataTable<T>({
     if (span > 1 && span >= group!.columns.length) return groupName;
     return name ? `${groupName} · ${name}` : groupName;
   };
+  // Column indexes that start a group after the first group: they carry the group rule.
+  const groupStarts = new Set<number>();
+  let groupsSeen = 0;
+  for (const segment of segments)
+    if (segment.group) {
+      if (groupsSeen > 0) groupStarts.add(segment.start);
+      groupsSeen += 1;
+    }
+  const groupStartAttr = (index: number) =>
+    groupStarts.has(index) ? { 'data-xds-group-start': '' } : {};
+  const groupAlign = (group: DataTableColumnGroup): 'left' | 'right' => {
+    if (group.align) return group.align;
+    const keys = new Set(group.columns);
+    const members = columns.filter((col) => keys.has(col.key));
+    return members.length > 0 && members.every((col) => col.align === 'right') ? 'right' : 'left';
+  };
   const skeleton = Boolean(loading && skeletonRows && skeletonRows > 0);
   // The stacked layout changes table display, which drops table semantics in some
   // browsers, so explicit roles keep rows and cells announced.
@@ -652,8 +684,8 @@ function GenericDataTable<T>({
   if (skeleton) {
     body = Array.from({ length: skeletonRows as number }, (_, rowIndex) => (
       <GenericRow key={rowIndex} $muted={false} aria-hidden="true">
-        {columns.map((col) => (
-          <BodyCell key={col.key} $align={col.align}>
+        {columns.map((col, index) => (
+          <BodyCell key={col.key} $align={col.align} {...groupStartAttr(index)}>
             <SkeletonBar $width={col.skeletonWidth ?? '70%'} />
           </BodyCell>
         ))}
@@ -696,6 +728,7 @@ function GenericDataTable<T>({
           $align: col.align,
           ...(span > 1 ? { colSpan: span } : {}),
           ...(label ? { 'data-label': label } : {}),
+          ...groupStartAttr(index),
         };
         cells.push(
           col.rowHeader ? (
@@ -765,18 +798,24 @@ function GenericDataTable<T>({
                   key={`${segment.group.key}-${segment.start}`}
                   scope="colgroup"
                   colSpan={segment.span}
+                  $align={groupAlign(segment.group)}
+                  {...groupStartAttr(segment.start)}
                 >
                   {segment.group.header}
                 </GroupHeaderCell>
               ) : (
-                <GroupSpacerCell key={`spacer-${segment.start}`} colSpan={segment.span} />
+                <GroupSpacerCell
+                  key={`spacer-${segment.start}`}
+                  colSpan={segment.span}
+                  {...groupStartAttr(segment.start)}
+                />
               ),
             )}
             {rowActions ? <GroupSpacerCell /> : null}
           </HeaderRow>
         ) : null}
         <HeaderRow {...role('row')}>
-          {columns.map((col) => {
+          {columns.map((col, index) => {
             const glyph = sortGlyph(col.sort);
             return (
               <HeaderCell
@@ -784,6 +823,7 @@ function GenericDataTable<T>({
                 key={col.key}
                 $align={col.align}
                 scope="col"
+                {...groupStartAttr(index)}
                 {...(col.sort ? { 'aria-sort': col.sort } : {})}
               >
                 {col.onSort ? (
@@ -817,6 +857,8 @@ function GenericDataTable<T>({
                   {...role('cell')}
                   key={`${segment.group.key}-${segment.start}`}
                   colSpan={segment.span}
+                  $align={groupAlign(segment.group)}
+                  {...groupStartAttr(segment.start)}
                   {...(stacked && groupLabel(segment.group)
                     ? { 'data-label': groupLabel(segment.group) }
                     : {})}
@@ -824,7 +866,11 @@ function GenericDataTable<T>({
                   {segment.group.footer}
                 </FooterCell>
               ) : (
-                <GroupSpacerCell key={`spacer-${segment.start}`} colSpan={segment.span} />
+                <GroupSpacerCell
+                  key={`spacer-${segment.start}`}
+                  colSpan={segment.span}
+                  {...groupStartAttr(segment.start)}
+                />
               ),
             )}
             {rowActions ? <GroupSpacerCell /> : null}
