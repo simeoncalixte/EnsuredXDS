@@ -31,6 +31,7 @@ export * from './components/IconGrid.js';
 export * from './components/InfoCard.js';
 export * from './components/Input.js';
 export * from './components/KanbanBoard.js';
+export * from './components/EditableTable.js';
 export * from './components/KeyValueList.js';
 export * from './components/MaskedSecretInput.js';
 export * from './components/MetricCard.js';

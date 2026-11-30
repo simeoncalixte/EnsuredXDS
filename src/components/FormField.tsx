@@ -5,6 +5,10 @@ import { spacing, typography } from '../tokens.js';
 import ValidationMessage from './ValidationMessage.js';
 
 // Local field-specific shades kept to preserve the exact existing visuals.
+// The label uses onSurfaceVariant, not outline: outline is below WCAG 2.2 AA
+// (4.5:1) on the light container surfaces (4.04:1 on surfaceContainer), while
+// onSurfaceVariant is >= 6.27:1 on every surface in both themes (AIN-414).
+const FIELD_LABEL = colors.onSurfaceVariant;
 const FIELD_MUTED = colors.outline;
 const FIELD_BORDER = colors.border;
 const FIELD_BORDER_ERROR = colors.dangerBright;
@@ -18,7 +22,7 @@ const FieldWrapper = styled.div`
 const FieldLabel = styled.label`
   display: block;
   font-size: ${typography.sizes.xs}px;
-  color: ${FIELD_MUTED};
+  color: ${FIELD_LABEL};
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-family: 'JetBrains Mono', monospace;
