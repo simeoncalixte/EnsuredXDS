@@ -335,7 +335,7 @@ export const Default: Story = {
     await expect(buildings).toHaveAttribute('aria-expanded', 'true');
     const tiv = item(canvasElement, 'Total insured value');
     await expect(tiv).toHaveAttribute('aria-level', '3');
-    await expect(tiv).toHaveAccessibleDescription('Currency Locked: rating');
+    await expect(tiv).toHaveAccessibleDescription('Currency Locked: Rating');
     await expect(item(canvasElement, 'Sprinklered')).toHaveAccessibleDescription(
       'Yes / No AI proposed',
     );
@@ -367,6 +367,29 @@ export const Default: Story = {
     await expect(
       within(canvasElement).getByRole('button', { name: 'Move…' }),
     ).toHaveAccessibleDescription('Select a node first.');
+    // E1: tags are Inter 11.5 px / 600 in sentence case, not mono caps.
+    const kindTag = item(canvasElement, 'Total insured value').querySelector(
+      '[data-part="tags"] > span:not([data-part])',
+    ) as HTMLElement;
+    const tagStyle = getComputedStyle(kindTag);
+    await expect(tagStyle.fontFamily).toMatch(/^Inter/);
+    await expect(tagStyle.fontSize).toBe('11.5px');
+    await expect(tagStyle.fontWeight).toBe('600');
+    await expect(tagStyle.textTransform).toBe('none');
+    await expect(kindTag).toHaveTextContent('Currency');
+    await expect(
+      item(canvasElement, 'Total insured value').querySelector('[data-part="locked-tag"]'),
+    ).toHaveTextContent('Locked: Rating');
+    // E2: AI and New markers sit in the trailing tag column, not after the label.
+    for (const [name, text] of [
+      ['Sprinklered', 'AI · new'],
+      ['Loss history', 'New'],
+    ] as const) {
+      const row = item(canvasElement, name).querySelector('[data-part="row"]')!;
+      const markers = row.querySelector('[data-part="markers"]')!;
+      await expect(markers.closest('[data-part="tags"]')).not.toBeNull();
+      await expect(markers.textContent).toContain(text);
+    }
   },
 };
 
@@ -696,7 +719,7 @@ export const Loading: Story = {
   },
 };
 
-/** 375 px: labels and tags wrap, indentation is capped, and nothing scrolls sideways. */
+/** 375 px: 44 px rows, labels wrap to two lines, tags stay on line 1, nothing scrolls sideways. */
 export const Narrow: Story = {
   name: 'Narrow · 375 px',
   decorators: themed('dark'),
@@ -705,5 +728,27 @@ export const Narrow: Story = {
     expectStoryViewport(375);
     await expect(tree(canvasElement)).toBeInTheDocument();
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    // E3: below 480 px every row is at least 44 px tall.
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('[data-part="row"]')];
+    for (const row of rows)
+      await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // Labels wrap (no ellipsis) to at most two lines, and tags stay on the label's first line.
+    const label = item(canvasElement, 'Total insured value').querySelector(
+      '[id$="-label"]',
+    ) as HTMLElement;
+    const style = getComputedStyle(label);
+    await expect(style.whiteSpace).toBe('normal');
+    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+    await expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight * 2 + 1);
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    const tags = item(canvasElement, 'Sprinklered').querySelector(
+      '[data-part="tags"]',
+    ) as HTMLElement;
+    const sprinkLabel = item(canvasElement, 'Sprinklered').querySelector(
+      '[id$="-label"]',
+    ) as HTMLElement;
+    await expect(
+      Math.abs(tags.getBoundingClientRect().top - sprinkLabel.getBoundingClientRect().top),
+    ).toBeLessThan(8);
   },
 };

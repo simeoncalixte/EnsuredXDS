@@ -312,6 +312,14 @@ const indentGuidePositions = (level: number) => {
   return [...offsets].map((x) => `${x}px 0`).join(', ') || '0 0';
 };
 
+/** Narrow layout breakpoint (E3, Design 11523): below 480 px. */
+const NARROW_MAX = 479.98;
+/**
+ * Tag type size from AIN-253 Rev 1.1 SF7 (Inter 11.5 px / 600). Kept local: no shared type token
+ * sits at 11.5 px, and this is the only consumer, so no global token is added (decision AIN-263 E1).
+ */
+const TAG_FONT_SIZE = 11.5;
+
 const Row = styled.div<{ $level: number }>`
   display: grid;
   grid-template-columns: ${TWISTY_SIZE}px minmax(0, 1fr) auto;
@@ -348,6 +356,13 @@ const Row = styled.div<{ $level: number }>`
   @media (pointer: coarse) {
     min-height: 44px;
   }
+
+  /* E3 (Design 11523): below 480 px every row is a 44 px target. */
+  @media (max-width: ${NARROW_MAX}px) {
+    min-height: 44px;
+    padding-top: ${spacing.sm}px;
+    padding-bottom: ${spacing.sm}px;
+  }
 `;
 
 const Twisty = styled.span`
@@ -365,7 +380,7 @@ const Twisty = styled.span`
   }
 `;
 
-/** Leading cell: the label, then any AI / New markers. */
+/** Leading cell: the label (or the rename input). */
 const RowMain = styled.span`
   display: flex;
   flex-wrap: wrap;
@@ -374,16 +389,30 @@ const RowMain = styled.span`
   min-width: 0;
 `;
 
-/** Label truncates on one line; the full text stays in `title` and the accessible name. */
+/**
+ * Label truncates on one line; the full text stays in `title` and the accessible name.
+ * Below 480 px it wraps to at most two lines instead (E3, Design 11523).
+ */
 const Label = styled.span`
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  @media (max-width: ${NARROW_MAX}px) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 `;
 
-/** Trailing cell: kind and lock tags, right-aligned so they scan as one column at any depth. */
+/**
+ * Trailing cell: AI / New markers, then kind and lock tags, right-aligned so they scan as one
+ * column at any depth and stay on the label's first line (E2, Design 11523).
+ */
 const RowTags = styled.span`
   display: flex;
   flex-wrap: wrap;
@@ -401,12 +430,10 @@ const Tag = styled.span`
   border: 1px solid ${colors.outlineVariant};
   border-radius: ${radii.sm}px;
   color: ${colors.onSurfaceVariant};
-  font-family: ${typography.labelFamily};
-  font-size: ${typography.sizes.xs}px;
-  font-weight: ${typography.weights.regular};
-  letter-spacing: 0.08em;
+  font-family: ${typography.fontFamily};
+  font-size: ${TAG_FONT_SIZE}px;
+  font-weight: ${typography.weights.semibold};
   line-height: 1.4;
-  text-transform: uppercase;
   white-space: nowrap;
 
   svg {
@@ -416,10 +443,8 @@ const Tag = styled.span`
   }
 `;
 
-const Markers = styled.span`
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: ${spacing.xs}px;
+const MarkerGroup = styled.span`
+  display: contents;
 `;
 
 const MarkerTag = styled(Tag)`
@@ -560,7 +585,14 @@ const LockIcon = () => (
   </svg>
 );
 
-const MARKER_TEXT: Record<StructureTreeMarker, string> = { ai: 'AI proposed', new: 'New' };
+/** Visible marker text (AIN-253 Rev 1.1) and the fuller accessible text read in the description. */
+const MARKER_TEXT: Record<StructureTreeMarker, { visible: string; spoken: string }> = {
+  ai: { visible: 'AI · new', spoken: 'AI proposed' },
+  new: { visible: 'New', spoken: 'New' },
+};
+
+/** Tags are sentence case (AIN-253 Rev 1.1 SF7): "rating" shows as "Rating". */
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Structure tree (WAI-ARIA tree pattern) for a submission shape or risk-class template:
@@ -975,22 +1007,25 @@ export function StructureTree({
                 {node.label}
               </Label>
             )}
-            {node.markers?.length ? (
-              <Markers id={`${id}-markers`}>
-                {node.markers.map((marker) => (
-                  <MarkerTag key={marker}>{MARKER_TEXT[marker]}</MarkerTag>
-                ))}
-              </Markers>
-            ) : null}
           </RowMain>
-          {kindText || node.locked ? (
+          {kindText || node.locked || node.markers?.length ? (
             <RowTags data-part="tags">
-              {kindText ? <Tag id={`${id}-kind`}>{kindText}</Tag> : null}
+              {node.markers?.length ? (
+                <MarkerGroup id={`${id}-markers`} data-part="markers">
+                  {node.markers.map((marker) => (
+                    <MarkerTag key={marker}>
+                      <span aria-hidden="true">{MARKER_TEXT[marker].visible}</span>
+                      <VisuallyHidden>{MARKER_TEXT[marker].spoken}</VisuallyHidden>
+                    </MarkerTag>
+                  ))}
+                </MarkerGroup>
+              ) : null}
+              {kindText ? <Tag id={`${id}-kind`}>{sentenceCase(kindText)}</Tag> : null}
               {node.locked ? (
                 <Tag id={`${id}-locked`} data-part="locked-tag">
                   <LockIcon />
                   <VisuallyHidden>Locked: </VisuallyHidden>
-                  {node.locked.reason}
+                  {sentenceCase(node.locked.reason)}
                 </Tag>
               ) : null}
             </RowTags>

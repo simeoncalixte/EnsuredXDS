@@ -84,10 +84,13 @@ test('locked, repeatable and marker states are text, not colour alone', async ()
     const html = renderToStaticMarkup(
       React.createElement(StructureTree, { label: 'Property shape', nodes, ...editable }),
     );
-    // Lock tag: visible reason, with "Locked: " kept in the accessible text.
-    assert.match(html, /Locked: <\/span>rating</);
+    // Lock tag: visible reason in sentence case (E1), with "Locked: " kept in the accessible text.
+    assert.match(html, /Locked: <\/span>Rating</);
     // Kind and lock tags sit in the trailing cell, after the label cell.
     assert.match(html, /data-part="tags"[^>]*><span[^>]*>Table</);
+    // E2: markers sit in the trailing tag cell; "AI · new" is visible, "AI proposed" is spoken.
+    assert.match(html, /data-part="tags"[^>]*><span[^>]*data-part="markers"/);
+    assert.match(html, /aria-hidden="true">AI · new</);
     assert.match(html, />AI proposed</);
     assert.match(html, />New</);
     assert.match(html, />List 1–50</);
