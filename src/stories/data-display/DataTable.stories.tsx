@@ -908,13 +908,20 @@ async function expectGroupRule(
   return checked;
 }
 
-/** Design Review 11684 must-fix 2: group heads and footers align with their figures. */
-async function expectGroupAlign(table: HTMLTableElement, align: 'left' | 'right') {
-  const cells = [
-    ...Array.from(table.querySelectorAll('thead th[scope="colgroup"]')),
-    ...Array.from(table.querySelectorAll('tfoot td')).filter((td) => (td.textContent ?? '').trim()),
-  ];
-  for (const cell of cells) await expect(getComputedStyle(cell).textAlign).toBe(align);
+/**
+ * Design Review 11684 must-fix 2: group heads and footers align with their figures. When
+ * stacked, the head row is visually hidden and the visible footers read left to right.
+ */
+async function expectGroupAlign(table: HTMLTableElement, stackedNow: boolean) {
+  const footers = Array.from(table.querySelectorAll('tfoot td')).filter((td) =>
+    (td.textContent ?? '').trim(),
+  );
+  await expect(footers.length).toBeGreaterThan(0);
+  for (const cell of footers)
+    await expect(getComputedStyle(cell).textAlign).toBe(stackedNow ? 'left' : 'right');
+  if (stackedNow) return;
+  for (const head of Array.from(table.querySelectorAll('thead th[scope="colgroup"]')))
+    await expect(getComputedStyle(head).textAlign).toBe('right');
 }
 
 const premiumLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
@@ -940,7 +947,7 @@ const premiumLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
     await expect(await expectGroupRule(table, 3, width < 600)).toBe(6);
     // Every grouped column is right-aligned, so heads and footers default to right;
     // the stacked layout reads left to right.
-    await expectGroupAlign(table, width < 600 ? 'left' : 'right');
+    await expectGroupAlign(table, width < 600);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   },
 });
@@ -1089,7 +1096,7 @@ const composedLedgerAt = (theme: XdsThemeName, width: 1280 | 375): Story => ({
     await expect(table).not.toHaveTextContent('—');
     // Rule before the Priced basis in both head rows, 3 body rows and the footer.
     await expect(await expectGroupRule(table, 2, width < 600)).toBe(6);
-    await expectGroupAlign(table, width < 600 ? 'left' : 'right');
+    await expectGroupAlign(table, width < 600);
     if (width >= 600) {
       // Each group head ends at its amounts' right edge (Gestalt proximity).
       const head = table.querySelectorAll('thead th[scope="colgroup"]')[1] as HTMLElement;
