@@ -2,6 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect } from '@storybook/test';
 import { FormField } from '../../components/FormField.js';
+import { cssVariables, xdsThemes, type XdsThemeName } from '../../palette.js';
 
 const meta: Meta<typeof FormField> = {
   id: 'xds-formfield',
@@ -96,5 +97,98 @@ export const ErrorAriaInteraction: Story = {
 
     const message = canvasElement.querySelector(`#${describedBy}`);
     await expect(message).toHaveTextContent('Port must be a number');
+  },
+};
+
+// AIN-414: the label must reach WCAG 2.2 AA (4.5:1) on every surface level it
+// can sit on, in both themes. Each tile below renders FormField on one surface
+// token inside a themed frame; the play reads the computed label colour and the
+// tile background and fails if any pair is below 4.5:1.
+const SURFACE_LEVELS = [
+  'background',
+  'surface',
+  'surfaceContainerLow',
+  'surfaceContainer',
+  'surfaceContainerHigh',
+  'surfaceContainerHighest',
+  'surfaceRaised',
+] as const;
+
+const parseRgb = (value: string): [number, number, number] => {
+  const match = value.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if (!match) throw new Error(`Unparseable colour: ${value}`);
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+};
+
+const luminance = ([r, g, b]: [number, number, number]) => {
+  const channel = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+};
+
+const contrastRatio = (fg: string, bg: string) => {
+  const a = luminance(parseRgb(fg));
+  const b = luminance(parseRgb(bg));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+
+function SurfaceMatrix({ theme }: { theme: XdsThemeName }) {
+  const palette = xdsThemes[theme];
+  return (
+    <div
+      data-theme={theme}
+      style={{
+        ...(cssVariables(palette) as React.CSSProperties),
+        background: palette.colors.background,
+        padding: 16,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+        gap: 12,
+      }}
+    >
+      {SURFACE_LEVELS.map((level) => (
+        <section
+          key={level}
+          data-surface={level}
+          aria-label={`${theme} ${level}`}
+          style={{ background: palette.colors[level], padding: 16 }}
+        >
+          <FormField
+            id={`ain414-${theme}-${level}`}
+            label="Deductible per occurrence (USD)"
+            placeholder="e.g. 25,000.00"
+            inputMode="decimal"
+          />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export const LabelContrastOnSurfaces: Story = {
+  name: 'Label contrast on every surface (light + dark)',
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <SurfaceMatrix theme="light" />
+      <SurfaceMatrix theme="dark" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const tiles = Array.from(canvasElement.querySelectorAll<HTMLElement>('[data-surface]'));
+    await expect(tiles).toHaveLength(SURFACE_LEVELS.length * 2);
+    const failures: string[] = [];
+    for (const tile of tiles) {
+      const label = tile.querySelector('label');
+      if (!label) throw new Error(`No label in ${tile.getAttribute('aria-label')}`);
+      const ratio = contrastRatio(
+        getComputedStyle(label).color,
+        getComputedStyle(tile).backgroundColor,
+      );
+      tile.dataset.labelContrast = ratio.toFixed(2);
+      if (ratio < 4.5) failures.push(`${tile.getAttribute('aria-label')}: ${ratio.toFixed(2)}:1`);
+    }
+    await expect(failures).toEqual([]);
   },
 };
