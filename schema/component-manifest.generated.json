@@ -18735,6 +18735,433 @@
       ]
     },
     {
+      "id": "xds.record-list",
+      "version": 1,
+      "export": "@ensured/xds/components/RecordList",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ],
+            "description": "1, 2 or 3. Sets the heading level (depth + 2), the rail and the level tag."
+          },
+          "detached": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "\"Location 4 · 9 Quay Lane\""
+                },
+                "fromVersion": {
+                  "type": "string",
+                  "description": "Version the values come from, e.g. \"v3\"."
+                },
+                "removedIn": {
+                  "type": "string",
+                  "description": "Version the row was removed in, e.g. \"v4\"."
+                },
+                "historyHref": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "fromVersion",
+                "historyHref"
+              ]
+            }
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pathLabel": {
+                  "type": "string",
+                  "description": "\"Location 2 › Building 1 › Protection 2\""
+                },
+                "message": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Row ids from this list down, then the field id; passed to `onErrorActivate`."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pathLabel",
+                "message",
+                "target"
+              ]
+            },
+            "description": "Validation summary entries, shown after Save."
+          },
+          "expandedRowIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Controlled: ids of the open rows."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable id, e.g. the shape path `locations`. Prefixes every inner id."
+          },
+          "itemNoun": {
+            "type": "string",
+            "description": "Singular noun, lower case: \"location\" → \"Add location\", \"Keep location\"."
+          },
+          "itemNounPlural": {
+            "type": "string",
+            "description": "Plural noun. Defaults to `itemNoun` + \"s\"."
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "type": "number"
+          },
+          "minItems": {
+            "type": "number"
+          },
+          "minItemsError": {
+            "type": "string",
+            "description": "Shown beside Add when the list is below `minItems` after Save, e.g. \"Add at least 1 location to save v4.\""
+          },
+          "parentLabel": {
+            "type": "string",
+            "description": "Label of the parent row, e.g. \"Location 2\" → \"Add building to Location 2\"."
+          },
+          "path": {
+            "type": "string",
+            "description": "Where a nested list sits, e.g. \"Location 2 › Buildings\". Shown at depth ≥ 2."
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": "string",
+            "description": "Why the list is read-only and the way forward."
+          },
+          "summaryColumns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Column label, e.g. \"TIV\" or \"Construction\"."
+                },
+                "align": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "start"
+                    },
+                    {
+                      "type": "string",
+                      "const": "end"
+                    }
+                  ],
+                  "description": "`end` for money and counts (tabular figures). Defaults to `start`."
+                },
+                "width": {
+                  "type": "number",
+                  "description": "Column width in px at wide container widths. Defaults to 160."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "title": {
+            "type": "string",
+            "description": "\"Locations\""
+          },
+          "toastPosition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "inline"
+              },
+              {
+                "type": "string",
+                "const": "fixed"
+              }
+            ],
+            "description": "Where the Undo toast renders. Defaults to `fixed`."
+          }
+        },
+        "required": [
+          "expandedRowIds",
+          "id",
+          "itemNoun",
+          "title"
+        ],
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "itemNoun": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "itemNounPlural": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "itemLabel": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "Stable label template, e.g. \"Location {seq}\" or \"Loc {locationNumber}\". {seq} is a per-list counter assigned once at creation, never the index."
+              },
+              "summaryColumns": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "align": {
+                      "enum": [
+                        "start",
+                        "end"
+                      ]
+                    }
+                  }
+                }
+              },
+              "minItems": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxItems": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            }
+          }
+        ]
+      },
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "_rowId"
+          ],
+          "properties": {
+            "_rowId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "_seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "emptyText",
+          "required": false,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "onAdd",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onErrorActivate",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onToggleRow",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onUndoRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "renderRow",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "rows",
+          "required": true,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "totals",
+          "required": false,
+          "reason": "Non-JSON type"
+        }
+      ]
+    },
+    {
+      "id": "xds.form-section",
+      "version": 1,
+      "export": "@ensured/xds/components/FormSection",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "collapsed": {
+            "type": "boolean",
+            "description": "Controlled open state. A collapsed section still shows its title and status."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional line under the title that says what the section holds."
+          },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ],
+            "description": "Heading level, taken from the section's depth in the form: 2 at the top, 3 for a\nsub-section, 4 below that. Choose it so headings never skip a level."
+          },
+          "id": {
+            "type": "string",
+            "description": "Stable id of the section, e.g. the shape path `occupancy`. It's set on the group\nelement and prefixes the heading, status and body ids, so a validation-summary link\ncan expand the section and focus a field inside it."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "complete"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "type": "number"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "Completion status; leave it out while the section has no status to report."
+          },
+          "title": {
+            "type": "string",
+            "description": "Visible section name, e.g. \"Occupancy\" or \"Loss history\"."
+          }
+        },
+        "required": [
+          "collapsed",
+          "headingLevel",
+          "id",
+          "title"
+        ]
+      },
+      "excludedProps": [
+        {
+          "name": "children",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
+          "name": "onToggle",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        }
+      ]
+    },
+    {
       "id": "xds.section-header",
       "version": 1,
       "export": "@ensured/xds/components/SectionHeader",
@@ -34144,20 +34571,49 @@
       "export": "@ensured/xds/components/ResultsPanel",
       "kind": "display",
       "fieldTypes": [],
-      "description": "Result container with loading, empty, unavailable and error states.",
+      "description": "Result container with loading, empty, unavailable (with basis) and error states; the error state takes a support reference and collapsed admin details, and announce controls the live region.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "announce": {
+            "type": "boolean",
+            "description": "Whether the state notice is a live region (role=alert for error, role=status otherwise).\nDefaults to true, except for unavailable, which is a settled state and stays silent."
+          },
+          "basis": {
+            "type": "string",
+            "description": "Why the data is missing (period, valuation basis, \"not measured yet\"). Shown under the\nmessage in the unavailable and empty states."
+          },
           "className": {
             "type": "string"
           },
           "description": {
             "type": "string"
           },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ],
+            "description": "Heading level of the panel title. Defaults to 2."
+          },
           "message": {
             "type": "string",
             "description": "Explain missing evidence or a failed request in user-facing language."
+          },
+          "reference": {
+            "type": "string",
+            "description": "Support reference for the error state: the request correlation id. Never a quote,\nsubmission or policy number."
           },
           "state": {
             "anyOf": [
@@ -34198,6 +34654,11 @@
           "reason": "Non-JSON type"
         },
         {
+          "name": "adminDetails",
+          "required": false,
+          "reason": "Non-JSON type"
+        },
+        {
           "name": "children",
           "required": false,
           "reason": "Owned by the UI renderer/data binding"
@@ -34220,6 +34681,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "announce": {
+            "type": "boolean",
+            "description": "See ResultsPanelProps.announce."
+          },
           "basis": {
             "type": "string",
             "description": "Period, valuation basis, or revision information relevant to interpreting the result."
@@ -34291,11 +34756,31 @@
               "total"
             ]
           },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ]
+          },
           "label": {
             "type": "string"
           },
           "message": {
             "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Error state: support reference (request correlation id)."
           },
           "state": {
             "anyOf": [
@@ -34404,6 +34889,11 @@
       },
       "excludedProps": [
         {
+          "name": "adminDetails",
+          "required": false,
+          "reason": "Non-JSON type"
+        },
+        {
           "name": "onRetry",
           "required": false,
           "reason": "Function or constructor supplied by the UI"
@@ -34414,6 +34904,95 @@
           "reason": "Owned by the UI renderer/data binding"
         }
       ]
+    },
+    {
+      "id": "xds.planned-list",
+      "version": 1,
+      "export": "@ensured/xds/components/PlannedList",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "Calm list of dashboard panels that are planned but have no data yet: panel, will show, appears once. No role, live region or Retry; rows stack at 768 px.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "emptyMessage": {
+            "type": "string",
+            "description": "Shown instead of the list when there are no items. Without it, nothing renders."
+          },
+          "heading": {
+            "type": "string",
+            "description": "List heading. The item count is appended as \"(N)\"."
+          },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ],
+            "description": "Heading level inside the page outline. Defaults to 2."
+          },
+          "intro": {
+            "type": "string",
+            "description": "Optional sentence under the heading."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Stable key. Defaults to the title."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "The panel name, e.g. \"Bound premium by line of business\"."
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What the panel will show once it exists (\"Will show\")."
+                },
+                "when": {
+                  "type": "string",
+                  "description": "The condition that makes it appear, e.g. \"Binding is enabled for your organization\"."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "summary",
+                "when"
+              ]
+            }
+          },
+          "summaryLabel": {
+            "type": "string",
+            "description": "Visible label for the \"will show\" value."
+          },
+          "whenLabel": {
+            "type": "string",
+            "description": "Visible label for the \"appears once\" value (always visible when rows stack)."
+          }
+        },
+        "required": [
+          "heading",
+          "items"
+        ]
+      },
+      "excludedProps": []
     },
     {
       "id": "xds.financial-value",
@@ -39521,6 +40100,512 @@
           "name": "to",
           "required": false,
           "reason": "Non-JSON type"
+        }
+      ]
+    },
+    {
+      "id": "xds.editable-table",
+      "version": 1,
+      "export": "@ensured/xds/components/EditableTable",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cellErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowId": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rowId",
+                "key",
+                "message"
+              ]
+            },
+            "description": "Errors on committed cells; each is drawn on its cell and in a row-error line."
+          },
+          "className": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Column label in the user's terms, e.g. \"Building value\". Never a field type."
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "boolean"
+                    },
+                    {
+                      "type": "string",
+                      "const": "select"
+                    },
+                    {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    {
+                      "type": "string",
+                      "const": "date"
+                    },
+                    {
+                      "type": "string",
+                      "const": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "const": "percentage"
+                    },
+                    {
+                      "type": "string",
+                      "const": "currency"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "A unit shown under the label, e.g. \"12 months\"."
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "value",
+                      "label"
+                    ]
+                  }
+                },
+                "width": {
+                  "type": "number",
+                  "description": "Width in px."
+                },
+                "additive": {
+                  "type": "boolean",
+                  "description": "Show a footer total for this column (PM 11324). Default false: a non-additive\ncolumn, such as per-peril sums insured, never gets a total. Currency columns get\none subtotal per ISO currency and never a cross-currency figure."
+                },
+                "componentRef": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "description": "The simple XDS field the shape maps this column to (informational)."
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "label",
+                "type"
+              ]
+            }
+          },
+          "currencyMinorUnits": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Minor-unit overrides by ISO code. Defaults come from Intl (USD 2, JPY 0, BHD 3)."
+          },
+          "currencyOptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ISO codes offered by the picker when `currencySource` is `cell`."
+          },
+          "currencySource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "cell"
+              },
+              {
+                "type": "string",
+                "const": "row"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "field"
+                ]
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "What the table is for, e.g. \"One row per building at this location.\""
+          },
+          "headingLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ],
+            "description": "h2–h4. Defaults to 3."
+          },
+          "id": {
+            "type": "string"
+          },
+          "itemNoun": {
+            "type": "string",
+            "description": "Singular noun for a row. Defaults to \"row\"."
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "type": "number"
+          },
+          "minItems": {
+            "type": "number"
+          },
+          "narrowBelow": {
+            "type": "number",
+            "description": "Container width in px below which rows render as a list. Defaults to 640."
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": "string",
+            "description": "Why the table is read-only and the way forward."
+          },
+          "showTotals": {
+            "type": "boolean",
+            "description": "Show the footer totals of `additive` columns. Defaults to true."
+          },
+          "title": {
+            "type": "string"
+          },
+          "toastPosition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "inline"
+              },
+              {
+                "type": "string",
+                "const": "fixed"
+              }
+            ],
+            "description": "Where the Undo toast renders. Defaults to `fixed`."
+          }
+        },
+        "required": [
+          "columns",
+          "id",
+          "title"
+        ],
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "itemNoun": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label",
+                    "type"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "type": {
+                      "enum": [
+                        "text",
+                        "integer",
+                        "number",
+                        "percentage",
+                        "currency",
+                        "select",
+                        "boolean",
+                        "date"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "additive": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Show a footer total for this column. Default false: a non-additive column (e.g. per-peril sums insured) never gets a total. Currency columns total per ISO currency."
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "value",
+                          "label"
+                        ],
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 40,
+                      "maximum": 600
+                    },
+                    "componentRef": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "version"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "currencySource": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "row",
+                      "cell"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ],
+                "default": "row"
+              },
+              "minItems": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxItems": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "showTotals": {
+                "type": "boolean",
+                "default": true
+              },
+              "narrowBelow": {
+                "type": "integer",
+                "minimum": 320,
+                "maximum": 1200
+              }
+            }
+          }
+        ]
+      },
+      "dataSchema": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "required": [
+            "_rowId"
+          ],
+          "properties": {
+            "_rowId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "_seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "emptyText",
+          "required": true,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "onAddRow",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onCellCommit",
+          "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onMoveRow",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRemoveRow",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onUndoRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "rows",
+          "required": true,
+          "reason": "Unresolved, unconstrained, or unsupported type"
         }
       ]
     }
