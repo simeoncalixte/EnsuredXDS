@@ -58,6 +58,25 @@ Tests run sequentially because some npm versions rebuild during packing.
 
 The package test installs the actual packed artifact into an isolated consumer and builds an application through the exported API. It also rejects source dependencies that escape the library directory. It uses the local npm cache; run `npm ci` first.
 
+### Story runner and clipped-content check
+
+`scripts/run-stories.mjs` runs every story's play function in headless Chromium and reports to `output/storybook-<date>/results.json`. Playwright isn't a dependency: set `PLAYWRIGHT_MODULE` to a Playwright `index.js` if `import('playwright')` doesn't resolve.
+
+```sh
+npm run build-storybook
+node scripts/run-stories.mjs                      # every story at 1280 and 375
+node scripts/run-stories.mjs --id xds-datatable   # one component
+```
+
+A story that declares `storyViewport(width)` runs at that width only. After each play the runner fails on horizontal page overflow and, since AIN-452, on content clipped inside a container (`scripts/clip-check.mjs`):
+
+- **Hidden clip.** An element with `overflow-x: hidden` or `clip` whose content is wider than its box fails, naming the element and the text or actions outside it.
+- **Undeclared scroll.** An overflowing `overflow-x: auto | scroll` container fails unless it has `data-xds-scroll-region="overflowing"` (DataTable sets this) or `data-xds-scroll-shadow`, is keyboard-focusable and has an accessible name.
+- **Money and actions.** `[data-money]`, tabular numeric cells and buttons, links and menu triggers outside a clipping box fail, unless they are inside a declared scroll region (WCAG 2.2 SC 1.4.10 exempts two-dimensional data tables) or match a story's `parameters.xds.sticky` selectors. A table row whose only action is entirely out of view is reported as a warning.
+- **Opt-out.** `parameters.allowClip: '<reason>'` skips the clip check for that story. An empty reason fails. Opt-outs are listed in `results.json`.
+
+`--no-clip-check` turns the clip check off for comparison runs. The rules are unit-tested in `test/clip-check.test.mjs`.
+
 Typography uses Inter, Manrope and Material Symbols where available. The host owns font loading (or self-hosting); the library does not fetch fonts. Standalone Storybook loads them through its preview head.
 
 ### Schema component registry
