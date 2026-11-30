@@ -246,3 +246,53 @@ test('Badge emphasis and icon props render; omitting them keeps the default mark
     );
     assert.doesNotMatch(render({ variant: 'archived', icon: 'check' }), /data-xds-icon/);
   }));
+
+test('quoteStatusPresentation maps every quote lifecycle status; accepted is success, never accent or error', () =>
+  withBadge(
+    ({
+      quoteStatusPresentation,
+      isQuoteLifecycleStatus,
+      QUOTE_LIFECYCLE_STATUSES,
+      QUOTE_STATUS_UNAVAILABLE_LABEL,
+    }) => {
+      assert.deepEqual(
+        Object.fromEntries(QUOTE_LIFECYCLE_STATUSES.map((s) => [s, quoteStatusPresentation(s)])),
+        {
+          draft: { tone: 'neutral', emphasis: 'outline', label: 'Draft' },
+          approved: { tone: 'info', emphasis: 'outline', label: 'Approved, not sent' },
+          sending: { tone: 'info', emphasis: 'outline', label: 'Sending' },
+          sent: { tone: 'warning', emphasis: 'tint', icon: 'arrowUpRight', label: 'Sent' },
+          failed: { tone: 'danger', emphasis: 'tint', icon: 'cross', label: 'Delivery failed' },
+          accepted: { tone: 'success', emphasis: 'tint', icon: 'check', label: 'Accepted' },
+          superseded: { tone: 'neutral', emphasis: 'outline', label: 'Superseded' },
+          expired: { tone: 'neutral', emphasis: 'outline', label: 'Expired' },
+        },
+      );
+      assert.notEqual(quoteStatusPresentation('accepted').tone, 'primary');
+      assert.notEqual(quoteStatusPresentation('accepted').tone, 'danger');
+      assert.deepEqual(quoteStatusPresentation(' ACCEPTED '), quoteStatusPresentation('accepted'));
+      for (const other of ['pending_broker_ack', '', null, undefined, '__proto__', 'toString'])
+        assert.deepEqual(
+          quoteStatusPresentation(other),
+          { tone: 'surface', emphasis: 'outline', label: QUOTE_STATUS_UNAVAILABLE_LABEL },
+          String(other),
+        );
+      assert.equal(QUOTE_STATUS_UNAVAILABLE_LABEL, 'Status unavailable');
+      // Returned objects are copies: callers can't mutate the shared table.
+      quoteStatusPresentation('accepted').tone = 'danger';
+      assert.equal(quoteStatusPresentation('accepted').tone, 'success');
+      assert.equal(isQuoteLifecycleStatus('Superseded'), true);
+      assert.equal(isQuoteLifecycleStatus('bound'), false);
+      assert.equal(isQuoteLifecycleStatus(7), false);
+    },
+  ));
+
+test('accepted quote badge (success tint) meets 4.5:1 over surfaceLow in light and dark', () => {
+  for (const theme of Object.values(xdsThemes)) {
+    const c = theme.colors;
+    const bg = rgb(c.surfaceLow);
+    const fg = rgb(c.success);
+    const ratio = contrast(fg, tint(fg, bg, 0.12));
+    assert.ok(ratio >= 4.5, `success on its tint over surfaceLow: ${ratio.toFixed(2)}`);
+  }
+});
