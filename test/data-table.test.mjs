@@ -246,3 +246,107 @@ test('DataTable wraps non-stacked tables in a named scroll region (AIN-372)', ()
     );
     assert.match(legacyNamed, /aria-label="Tranches"/);
   }));
+
+// AIN-451: column groups, row headers, cell colSpan, group footers and the highlight tone.
+const ledgerRows = [
+  { currency: 'USD', sc: 4, sp: '1,240,000.00', pc: 3, pp: '986,512.40' },
+  { currency: 'GBP', sc: 1, sp: '75,000.00', changed: true },
+];
+const ledgerColumns = [
+  { key: 'currency', header: 'Currency', rowHeader: true },
+  { key: 'sc', header: 'Submissions', align: 'right' },
+  { key: 'sp', header: 'Premium', align: 'right' },
+  {
+    key: 'pc',
+    header: 'Submissions',
+    align: 'right',
+    render: (row) => row.pc ?? 'No open submissions',
+    colSpan: (row) => (row.pc === undefined ? 2 : undefined),
+  },
+  { key: 'pp', header: 'Premium', align: 'right' },
+];
+const ledgerGroups = [
+  { key: 's', header: 'Not priced yet', columns: ['sc', 'sp'], footer: 'Excludes 2 closed' },
+  { key: 'p', header: 'Priced', columns: ['pc', 'pp'] },
+];
+
+test('DataTable columnGroups: colgroups, scope=colgroup headers, row headers, colSpan, tfoot', () =>
+  withDataTable(({ DataTable }) => {
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: ledgerColumns,
+        columnGroups: ledgerGroups,
+        data: ledgerRows,
+        caption: 'Open pipeline premium',
+        rowKey: (row) => row.currency,
+        rowTone: (row) => (row.changed ? 'highlight' : 'default'),
+      }),
+    );
+    // One <colgroup> per run of columns, in column order.
+    assert.deepEqual(
+      [...html.matchAll(/<colgroup span="(\d+)"/g)].map((m) => m[1]),
+      ['1', '2', '2'],
+    );
+    assert.match(
+      html,
+      /<td colSpan="1"[^>]*><\/td><th[^>]*scope="colgroup" colSpan="2"[^>]*>Not priced yet<\/th>/,
+    );
+    assert.match(html, /<th[^>]*scope="colgroup" colSpan="2"[^>]*>Priced<\/th>/);
+    // Column headers stay in their own row.
+    assert.equal(html.match(/scope="col"/g).length, 5);
+    // Currency cells are row headers.
+    assert.match(html, /<th[^>]*scope="row"[^>]*>USD<\/th>/);
+    assert.match(html, /<th[^>]*scope="row"[^>]*>GBP<\/th>/);
+    // GBP has no priced business: one cell spans the basis, and the next column is skipped.
+    assert.match(html, /<td[^>]*colSpan="2"[^>]*>No open submissions<\/td><\/tr>/);
+    const gbpRow = html.split('data-xds-row-tone="highlight"')[1].split('</tr>')[0];
+    assert.equal(gbpRow.match(/<t[dh][ >]/g).length, 4);
+    // Footer row in tfoot, under its group only.
+    assert.match(html, /<tfoot>.*<td colSpan="2"[^>]*>Excludes 2 closed<\/td>.*<\/tfoot>/);
+  }));
+
+test('DataTable columnGroups: stacked labels are "group · column"; no footer while loading', () =>
+  withDataTable(({ DataTable }) => {
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: ledgerColumns,
+        columnGroups: ledgerGroups,
+        data: ledgerRows,
+        stacked: true,
+      }),
+    );
+    assert.match(html, /data-label="Not priced yet · Submissions"/);
+    assert.match(html, /role="rowheader"[^>]*scope="row"/);
+    // A cell spanning the whole group is labelled by the group alone.
+    assert.match(html, /colSpan="2" data-label="Priced"/);
+    const loading = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: ledgerColumns,
+        columnGroups: ledgerGroups,
+        data: [],
+        loading: true,
+        skeletonRows: 2,
+      }),
+    );
+    assert.doesNotMatch(loading, /<tfoot/);
+    assert.match(loading, /scope="colgroup"/);
+  }));
+
+test('DataTable without columnGroups renders no colgroup, group row or tfoot', () =>
+  withDataTable(({ DataTable }) => {
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, { columns: ledgerColumns.slice(0, 3), data: ledgerRows }),
+    );
+    assert.doesNotMatch(html, /<colgroup|scope="colgroup"|<tfoot/);
+  }));
+
+test('highlight row tone: text and its outline edge contrast on surface-container-high', () => {
+  for (const [name, theme] of Object.entries(xdsThemes)) {
+    const c = theme.colors;
+    const fill = rgb(c.surfaceContainerHigh);
+    const text = contrast(rgb(c.textPrimary), fill);
+    const edge = contrast(rgb(c.outline), fill);
+    assert.ok(text >= 4.5, `${name}: text ${text.toFixed(2)}:1`);
+    assert.ok(edge >= 3, `${name}: outline edge ${edge.toFixed(2)}:1`);
+  }
+});
