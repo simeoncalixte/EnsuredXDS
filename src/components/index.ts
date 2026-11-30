@@ -165,3 +165,9 @@ export type {
   ScrollFilmBeat,
   ScrollFilmFrame,
 } from './ScrollFilm.js';
+export { default as FormSection, formSectionHasStatus } from './FormSection.js';
+export type {
+  FormSectionProps,
+  FormSectionStatus,
+  FormSectionHeadingLevel,
+} from './FormSection.js';
