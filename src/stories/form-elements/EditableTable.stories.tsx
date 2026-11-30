@@ -311,6 +311,57 @@ export const Light: Story = {
   },
 };
 
+/** Is `el` fully inside `frame` horizontally (not clipped by the scroll frame)? */
+const inFrame = (el: Element, frame: Element) => {
+  const a = el.getBoundingClientRect();
+  const f = frame.getBoundingClientRect();
+  return a.left >= f.left - 0.5 && a.right <= f.right + 0.5;
+};
+
+export const OverflowColumns: Story = {
+  name: 'Overflow: columns wider than the frame (scroll shadows, sticky row menu)',
+  // Design 11525 G1 / Design Review 11604: a 900 px container makes the columns overflow.
+  decorators: themed('dark', 900),
+  parameters: storyViewport(1280),
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    const grid = canvas.getByRole('grid', { name: 'Buildings schedule' });
+    const frame = grid.parentElement as HTMLElement;
+    await expect(frame.scrollWidth).toBeGreaterThan(frame.clientWidth);
+    // The clipped right edge is announced visually by a shadow on the sticky menu column.
+    await waitFor(() => expect(grid).toHaveAttribute('data-overflow-end'));
+    await expect(grid).not.toHaveAttribute('data-overflow-start');
+    const menuCell = document.getElementById(
+      canvas.getByRole('button', { name: 'Actions for row 1' }).closest('td')?.id ?? '',
+    ) as HTMLElement;
+    await expect(getComputedStyle(menuCell).boxShadow).not.toBe('none');
+    // Every row's actions stay reachable without scrolling.
+    for (const n of [1, 2, 3, 4]) {
+      await expect(
+        inFrame(canvas.getByRole('button', { name: `Actions for row ${n}` }), frame),
+      ).toBe(true);
+    }
+    // Scrolled to the end: the left edge now casts the shadow, and the last money column
+    // (including both totals) reads in full beside the sticky menu column.
+    frame.scrollLeft = frame.scrollWidth;
+    await waitFor(() => expect(grid).toHaveAttribute('data-overflow-start'));
+    await waitFor(() => expect(grid).not.toHaveAttribute('data-overflow-end'));
+    // Design Review 11467 SF3: the row-error text stays in view when scrolled sideways.
+    const errorText = canvas.getByText(/Row 3 · Year built: 2031 is in the future/);
+    await expect(inFrame(errorText, frame)).toBe(true);
+    const first = grid.querySelector('tbody [data-sticky="first"]') as HTMLElement;
+    await expect(getComputedStyle(first).boxShadow).not.toBe('none');
+    const lastMoney = canvas.getByText('4,800,000.00').closest('td') as HTMLElement;
+    await expect(lastMoney.getBoundingClientRect().right).toBeLessThanOrEqual(
+      menuCell.getBoundingClientRect().left + 0.5,
+    );
+    await expect(footerText(canvasElement)[0]).toMatch(/USD\s*6,700,000\.00/);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1280);
+  },
+};
+
 export const MixedCurrencyTotals: Story = {
   name: 'Totals per currency (USD and JPY, never summed across)',
   decorators: themed('dark'),
@@ -721,6 +772,19 @@ export const Narrow375: Story = {
     const field = within(body as HTMLElement).getByLabelText('Year built');
     await expect(field).toHaveValue('1998');
     await expect(toggle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // G2 (Design 11525 / Design Review 11604): money fields are grouped, right-aligned
+    // tabular figures at rest; the raw draft shows only while typing, and regroups on blur.
+    const money = within(body as HTMLElement).getByLabelText('Building value (required)');
+    await expect(money).toHaveValue('18,400,000.00');
+    await expect(getComputedStyle(money).textAlign).toBe('right');
+    await expect(getComputedStyle(money).fontVariantNumeric).toContain('tabular-nums');
+    await expect(within(body as HTMLElement).getByLabelText('Contents value')).toHaveValue(
+      '6,150,000.00',
+    );
+    await userEvent.click(money);
+    await expect(money).toHaveValue('18400000.00');
+    (money as HTMLInputElement).blur();
+    await waitFor(() => expect(money).toHaveValue('18,400,000.00'));
     await expect(
       canvas.getByText(/Totals · USD 30,250,000\.00 \(3 rows\) · JPY 1,240,000,000 \(1 row\)/),
     ).toBeVisible();

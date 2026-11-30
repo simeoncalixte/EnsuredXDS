@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
-import { colors } from '../colors.js';
+import { colors, withAlpha } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
 import { Button } from './Button.js';
 import { MenuButton, type MenuButtonEntry } from './MenuButton.js';
@@ -366,6 +366,11 @@ const Scroller = styled.div`
   border: 1px solid ${colors.outlineVariant};
   border-radius: ${radii.sm}px;
   background: ${colors.surface};
+
+  /* Without a sticky row-menu column, the frame itself shows the clipped right edge. */
+  &[data-overflow-end]:not([data-has-end]) {
+    box-shadow: inset -12px 0 8px -8px ${withAlpha(colors.scrim, 0.4)};
+  }
 `;
 
 const Table = styled.table`
@@ -412,8 +417,53 @@ const Table = styled.table`
     z-index: 1;
     border-right: 1px solid ${colors.outlineVariant};
   }
+  /* G1: the row-menu column stays in view when the columns overflow. */
+  [data-sticky='end'] {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    width: 1%;
+    border-left: 1px solid ${colors.outlineVariant};
+  }
   thead [data-sticky] {
     z-index: 3;
+  }
+
+  /* G1: a scroll shadow on each clipped edge, cast by the sticky columns, so money that
+     runs past the frame never reads as complete. */
+  &[data-overflow-start] [data-sticky='first'] {
+    border-right-color: ${colors.outline};
+    box-shadow: 8px 0 12px -6px ${withAlpha(colors.scrim, 0.6)};
+  }
+  &[data-overflow-end] [data-sticky='end'] {
+    border-left-color: ${colors.outline};
+    box-shadow: -8px 0 12px -6px ${withAlpha(colors.scrim, 0.6)};
+  }
+  /* A shadow alone barely shows on dark surfaces, so the clipped content also fades out
+     under the sticky edge columns. */
+  &[data-overflow-start] [data-sticky='first']::after,
+  &[data-overflow-end] [data-sticky='end']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: ${spacing.lg}px;
+    pointer-events: none;
+    --xds-et-fade: ${colors.surface};
+  }
+  &[data-overflow-start] [data-sticky='first']::after {
+    left: 100%;
+    background: linear-gradient(to left, transparent, var(--xds-et-fade));
+  }
+  &[data-overflow-end] [data-sticky='end']::before {
+    right: 100%;
+    background: linear-gradient(to right, transparent, var(--xds-et-fade));
+  }
+  &[data-overflow-start] thead [data-sticky='first']::after,
+  &[data-overflow-end] thead [data-sticky='end']::before,
+  &[data-overflow-start] tfoot [data-sticky='first']::after,
+  &[data-overflow-end] tfoot [data-sticky='end']::before {
+    --xds-et-fade: ${colors.surfaceContainerLow};
   }
 
   [data-align='end'] {
@@ -483,6 +533,14 @@ const ErrorLine = styled.td`
   color: ${colors.error};
   font-weight: ${typography.weights.semibold};
   background: ${colors.surface};
+`;
+
+/* Design Review 11467 SF3: the row-error text stays in the visible part of the frame
+   when the grid is scrolled sideways, like the sticky first column. */
+const ErrorLineText = styled.div`
+  position: sticky;
+  left: ${spacing.sm}px;
+  max-width: calc(var(--xds-et-frame, 100%) - ${spacing.sm * 2}px);
 `;
 
 const Hint = styled.span`
@@ -611,6 +669,12 @@ const NarrowFields = styled.div`
   select {
     min-height: 44px;
   }
+
+  /* G2: money reads like every other XDS amount: right-aligned tabular figures. */
+  input[data-money] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 `;
 
 const FieldError = styled.p`
@@ -677,6 +741,8 @@ export const EditableTable: React.FC<EditableTableProps> = ({
   const confirmBodyId = `${base}-confirm`;
   const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLTableElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState({ start: false, end: false, frame: 0 });
   const keepRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const editorRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
@@ -694,10 +760,36 @@ export const EditableTable: React.FC<EditableTableProps> = ({
   const [openRows, setOpenRows] = useState<string[]>([]);
   const [narrowDrafts, setNarrowDrafts] = useState<Record<string, string>>({});
   const [narrowErrors, setNarrowErrors] = useState<Record<string, string>>({});
+  // G2: the narrow money field being typed in shows its raw draft; at rest it is grouped.
+  const [narrowFocus, setNarrowFocus] = useState<string | null>(null);
 
   if (isDev() && columns.length > 40) {
     console.warn(`EditableTable "${id}": ${columns.length} columns exceeds the limit of 40.`);
   }
+
+  // G1: track which edges of the grid are clipped by its scroll frame, for the scroll shadows.
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const start = el.scrollLeft > 1;
+      const end = max - el.scrollLeft > 1;
+      const frame = el.clientWidth;
+      setOverflow((o) =>
+        o.start === start && o.end === end && o.frame === frame ? o : { start, end, frame },
+      );
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(el);
+    if (gridRef.current) observer?.observe(gridRef.current);
+    return () => {
+      el.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [narrow, loading, rows.length, columns.length]);
 
   // Container-width switch (decision 13): a list of rows below `narrowBelow`.
   useLayoutEffect(() => {
@@ -1095,6 +1187,9 @@ export const EditableTable: React.FC<EditableTableProps> = ({
       onBlur?: () => void;
       describedBy?: string;
       inGrid: boolean;
+      /** Narrow fallback only: show the grouped amount while the field is not being typed in. */
+      groupAtRest?: boolean;
+      onFocus?: () => void;
     },
   ) => {
     const name =
@@ -1136,12 +1231,24 @@ export const EditableTable: React.FC<EditableTableProps> = ({
       );
     }
     const numeric = col.type !== 'text' && col.type !== 'date';
+    const money = col.type === 'currency';
+    const value =
+      money && extra.groupAtRest
+        ? formatDecimalString(
+            state.draft,
+            state.currency
+              ? editableTableMinorUnits(state.currency, currencyMinorUnits)
+              : undefined,
+          )
+        : state.draft;
     const input = (
       <EditorInput
         {...common}
         type={col.type === 'date' ? 'date' : 'text'}
         inputMode={numeric ? (col.type === 'integer' ? 'numeric' : 'decimal') : undefined}
-        value={state.draft}
+        data-money={money && !extra.inGrid ? '' : undefined}
+        onFocus={extra.onFocus}
+        value={value}
         onPaste={() => {
           lockRef.current = false;
         }}
@@ -1270,7 +1377,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
               </td>
             );
           })}
-          {hasMenu && <td />}
+          {hasMenu && <td data-sticky="end" />}
         </tr>
       ))}
     </tfoot>
@@ -1385,7 +1492,12 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                               id: fieldId,
                               inGrid: false,
                               describedBy: error ? errId : undefined,
-                              onBlur: commitNarrow,
+                              groupAtRest: narrowFocus !== fieldId,
+                              onFocus: () => setNarrowFocus(fieldId),
+                              onBlur: () => {
+                                setNarrowFocus((f) => (f === fieldId ? null : f));
+                                commitNarrow();
+                              },
                               onKeyDown: (e) => {
                                 if (e.key === 'Enter') {
                                   e.preventDefault();
@@ -1431,6 +1543,14 @@ export const EditableTable: React.FC<EditableTableProps> = ({
     const grid = interactive;
     return (
       <Scroller
+        ref={scrollerRef}
+        data-overflow-end={overflow.end ? '' : undefined}
+        data-has-end={hasMenu ? '' : undefined}
+        style={
+          overflow.frame
+            ? ({ '--xds-et-frame': `${overflow.frame}px` } as React.CSSProperties)
+            : undefined
+        }
         // Without a grid nothing inside is focusable, so the scroll region itself takes
         // focus (keyboard users can scroll it) and is named after the table.
         {...(grid
@@ -1439,6 +1559,8 @@ export const EditableTable: React.FC<EditableTableProps> = ({
       >
         <Table
           ref={gridRef}
+          data-overflow-start={overflow.start ? '' : undefined}
+          data-overflow-end={overflow.end ? '' : undefined}
           role={grid ? 'grid' : undefined}
           aria-labelledby={headingId}
           aria-describedby={describedBy || undefined}
@@ -1455,7 +1577,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
               </th>
               {columns.map(columnHead)}
               {hasMenu && (
-                <th scope="col">
+                <th scope="col" data-sticky="end">
                   <SrOnly>Row actions</SrOnly>
                 </th>
               )}
@@ -1471,6 +1593,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                         <Skeleton aria-hidden="true" />
                       </td>
                     ))}
+                    {hasMenu && <td data-sticky="end" />}
                   </tr>
                 ))
               : rows.map((row, r) => {
@@ -1556,6 +1679,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                             role="gridcell"
                             id={cellDomId(base, row.rowId, '__menu')}
                             data-menu-cell=""
+                            data-sticky="end"
                             data-row={r}
                           >
                             <MenuButton
@@ -1574,22 +1698,25 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                             id={lineId}
                             colSpan={columns.length + 1 + (hasMenu ? 1 : 0)}
                           >
-                            {inProgress && (
-                              <span>
-                                {capitalise(rowName(row, r))} ·{' '}
-                                {columns.find((c) => c.key === inProgress.key)?.label}:{' '}
-                                {inProgress.message}
-                                <Hint>
-                                  Enter saves · Esc restores the saved value · Tab next cell
-                                </Hint>
-                              </span>
-                            )}
-                            {rowErrors.map((e) => (
-                              <span key={e.key} style={{ display: 'block' }}>
-                                {capitalise(rowName(row, r))} ·{' '}
-                                {columns.find((c) => c.key === e.key)?.label ?? e.key}: {e.message}
-                              </span>
-                            ))}
+                            <ErrorLineText>
+                              {inProgress && (
+                                <span>
+                                  {capitalise(rowName(row, r))} ·{' '}
+                                  {columns.find((c) => c.key === inProgress.key)?.label}:{' '}
+                                  {inProgress.message}
+                                  <Hint>
+                                    Enter saves · Esc restores the saved value · Tab next cell
+                                  </Hint>
+                                </span>
+                              )}
+                              {rowErrors.map((e) => (
+                                <span key={e.key} style={{ display: 'block' }}>
+                                  {capitalise(rowName(row, r))} ·{' '}
+                                  {columns.find((c) => c.key === e.key)?.label ?? e.key}:{' '}
+                                  {e.message}
+                                </span>
+                              ))}
+                            </ErrorLineText>
                           </ErrorLine>
                         </tr>
                       )}
