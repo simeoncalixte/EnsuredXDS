@@ -1,5 +1,5 @@
 {
-  "source": "EnsuredXDS main cb61d96 schema/component-registry.json (before AIN-430)",
+  "source": "EnsuredXDS main 3f01961 schema/component-registry.json (before AIN-430)",
   "policy": {
     "version": 1,
     "components": [
@@ -173,6 +173,7 @@
     "xds.progress-bar": "Progress indicator with label and status.",
     "xds.stepper": "Step indicator for a multi-step form or section flow.",
     "xds.sub-navigation": "Tabs for navigating form sections.",
+    "xds.form-contents": "Sticky contents rail for a long shape-generated form: nav landmark with the shape's sections (two levels, ordered lists) each with a text status (complete, N issues, or text), aria-current=\"location\" on the section in view, titled link groups (e.g. changes in this edit, values not in this form) with empty groups hidden, links that jump to and focus their target, a loading skeleton with aria-busy, and a compact disclosure below 1024 px (viewport or the xds-form-layout container).",
     "xds.breadcrumb": "Breadcrumb trail within a form or section flow.",
     "xds.pagination": "Keyset (cursor) pagination with Previous and Next only, no page numbers or total; disabled buttons stay focusable with a reason.",
     "xds.document-row": "Document summary with status and renderer-provided actions.",

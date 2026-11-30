@@ -107,7 +107,7 @@ test('AC3: requested coverage is top level only, with the agreed reason', () => 
   );
 });
 
-test('AC4: the generator input (policy and descriptions) is unchanged from main cb61d96', () => {
+test('AC4: the generator input (policy and descriptions) is unchanged from main 3f01961', () => {
   assert.deepEqual(buildComponentPolicy(registry), snapshot.policy);
   const descriptions = Object.fromEntries(registry.components.map((c) => [c.id, c.description]));
   assert.deepEqual(descriptions, snapshot.descriptions);
