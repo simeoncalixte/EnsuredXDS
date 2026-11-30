@@ -287,6 +287,14 @@
       }
     },
     {
+      "id": "xds.form-section",
+      "version": 1,
+      "export": "@ensured/xds/components/FormSection",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
+    },
+    {
       "id": "xds.section-header",
       "version": 1,
       "export": "@ensured/xds/components/SectionHeader",

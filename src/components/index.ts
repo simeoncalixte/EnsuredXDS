@@ -176,3 +176,9 @@ export type {
   RecordListDetached,
   RecordListDepth,
 } from './RecordList.js';
+export { default as FormSection, formSectionHasStatus } from './FormSection.js';
+export type {
+  FormSectionProps,
+  FormSectionStatus,
+  FormSectionHeadingLevel,
+} from './FormSection.js';

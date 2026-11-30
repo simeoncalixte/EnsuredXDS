@@ -16,6 +16,7 @@ export * from './components/Card.js';
 export * from './components/Checkbox.js';
 export * from './components/CollapsibleSection.js';
 export * from './components/RecordList.js';
+export * from './components/FormSection.js';
 export * from './components/ConnectedGrid.js';
 export * from './components/ConnectedGridWorkspace.js';
 export * from './components/DataTable.js';
