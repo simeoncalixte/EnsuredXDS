@@ -186,3 +186,9 @@ export type {
   EditableTableTotal,
   CurrencyCell,
 } from './EditableTable.js';
+export { default as FormSection, formSectionHasStatus } from './FormSection.js';
+export type {
+  FormSectionProps,
+  FormSectionStatus,
+  FormSectionHeadingLevel,
+} from './FormSection.js';
