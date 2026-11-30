@@ -353,6 +353,10 @@ const Shortcuts = styled.p`
   color: ${colors.onSurfaceVariant};
 `;
 
+/** G3 (Design Review 11655): numbers read right-aligned in tabular figures, money and integers alike. */
+const alignFor = (col: EditableTableColumn): 'end' | undefined =>
+  col.type === 'currency' || col.type === 'number' || col.type === 'integer' ? 'end' : undefined;
+
 const Note = styled.p<{ $tone?: 'error' }>`
   margin: 0 0 ${spacing.sm}px;
   font-size: ${typography.sizes.sm}px;
@@ -837,6 +841,21 @@ export const EditableTable: React.FC<EditableTableProps> = ({
       default:
         return asString(raw) ?? '—';
     }
+  };
+
+  /**
+   * Esc hint (Design Review 11655 G4): name the value Esc puts back, grouped like the
+   * cell shows it, without the ISO code ("Esc restores 3,220,500.50").
+   */
+  const restoreHint = (row: EditableTableRow, col: EditableTableColumn): string => {
+    if (col.type === 'currency') {
+      const cell = currencyFor(row, col.key);
+      if (!cell?.amount) return 'Esc clears the entry';
+      const mu = editableTableMinorUnits(cell.currency, currencyMinorUnits);
+      return `Esc restores ${formatDecimalString(cell.amount, mu)}`;
+    }
+    const shown = display(row, col);
+    return shown === '—' ? 'Esc clears the entry' : `Esc restores ${shown}`;
   };
 
   const renderValue = (row: EditableTableRow, col: EditableTableColumn) => {
@@ -1336,7 +1355,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
       key={col.key}
       scope="col"
       data-sticky={index === 0 ? 'first' : undefined}
-      data-align={col.type === 'currency' || col.type === 'number' ? 'end' : undefined}
+      data-align={alignFor(col)}
       style={col.width ? { minWidth: col.width } : undefined}
     >
       {col.label}
@@ -1398,7 +1417,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
   /* ---------------------------------------------------------------- narrow */
   const renderNarrow = () => {
     const firstMoney = columns.find((c) => c.type === 'currency');
-    const firstAdditive = columns.find((c) => c.additive);
+    const additive = columns.filter((c) => c.additive);
     return (
       <>
         <NarrowList aria-labelledby={headingId}>
@@ -1518,22 +1537,28 @@ export const EditableTable: React.FC<EditableTableProps> = ({
             );
           })}
         </NarrowList>
-        {firstAdditive && totals.length > 0 && (
-          <Note>
-            Totals ·{' '}
-            {totals
-              .filter((t) => t.sums[firstAdditive.key] !== undefined)
-              .map((t) =>
-                t.currency
-                  ? `${t.currency} ${formatDecimalString(
-                      t.sums[firstAdditive.key],
-                      editableTableMinorUnits(t.currency, currencyMinorUnits),
-                    )} (${rowsText(t.rowCount)})`
-                  : `${formatDecimalString(t.sums[firstAdditive.key])} (${rowsText(t.rowCount)})`,
-              )
-              .join(' · ')}
-          </Note>
-        )}
+        {/* 11467 SF4: each additive column's line names its column ("Building value
+            totals · …"), so a phone user knows what was summed. */}
+        {totals.length > 0 &&
+          additive.map((col) => {
+            const parts = totals.filter((t) => t.sums[col.key] !== undefined);
+            if (parts.length === 0) return null;
+            return (
+              <Note key={col.key} data-narrow-total={col.key}>
+                {col.label} totals ·{' '}
+                {parts
+                  .map((t) =>
+                    t.currency
+                      ? `${t.currency} ${formatDecimalString(
+                          t.sums[col.key],
+                          editableTableMinorUnits(t.currency, currencyMinorUnits),
+                        )} (${rowsText(t.rowCount)})`
+                      : `${formatDecimalString(t.sums[col.key])} (${rowsText(t.rowCount)})`,
+                  )
+                  .join(' · ')}
+              </Note>
+            );
+          })}
       </>
     );
   };
@@ -1612,8 +1637,7 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                           const isActive = grid && active.row === r && active.col === c;
                           const isEditing =
                             grid && editing?.rowId === row.rowId && editing.key === col.key;
-                          const align =
-                            col.type === 'currency' || col.type === 'number' ? 'end' : undefined;
+                          const align = alignFor(col);
                           const describe =
                             err || (isEditing && inProgress && inProgress.key === col.key)
                               ? lineId
@@ -1705,7 +1729,12 @@ export const EditableTable: React.FC<EditableTableProps> = ({
                                   {columns.find((c) => c.key === inProgress.key)?.label}:{' '}
                                   {inProgress.message}
                                   <Hint>
-                                    Enter saves · Esc restores the saved value · Tab next cell
+                                    Enter saves ·{' '}
+                                    {restoreHint(
+                                      row,
+                                      columns.find((c) => c.key === inProgress.key) ?? columns[0],
+                                    )}{' '}
+                                    · Tab next cell
                                   </Hint>
                                 </span>
                               )}

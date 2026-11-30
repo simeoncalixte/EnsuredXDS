@@ -280,6 +280,12 @@ export const Default: Story = {
     await expect(
       canvas.getByRole('columnheader', { name: /Business interruption.*12 months/ }),
     ).toBeVisible();
+    // G3 (Design Review 11655): integer columns read right-aligned in tabular figures.
+    const yearHead = canvas.getByRole('columnheader', { name: 'Year built' });
+    await expect(getComputedStyle(yearHead).textAlign).toBe('right');
+    const year = canvas.getByRole('gridcell', { name: 'Year built, row 1, Warehouse A: 1998' });
+    await expect(getComputedStyle(year).textAlign).toBe('right');
+    await expect(getComputedStyle(year).fontVariantNumeric).toContain('tabular-nums');
     const first = canvas.getByRole('gridcell', {
       name: 'Building, row 1, Warehouse A: Warehouse A',
     });
@@ -411,6 +417,11 @@ export const DecimalRefused: Story = {
     );
     await expect(line).toBeVisible();
     await expect(editor).toHaveAccessibleDescription(/We never round for you/);
+    // G4 (Design Review 11655): the hint names the saved value Esc puts back.
+    await expect(
+      canvas.getByText('Enter saves · Esc restores 3,220,500.50 · Tab next cell'),
+    ).toBeVisible();
+    await expect(editor).toHaveAccessibleDescription(/Esc restores 3,220,500\.50/);
     // Esc restores the saved value and nothing is committed.
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(document.activeElement).toBe(cell));
@@ -749,6 +760,21 @@ export const MixedCurrencyColumnCellSource: Story = {
   },
 };
 
+/**
+ * 11467 SF4: on a phone each additive column gets its own totals line that names the
+ * column, per currency, never summed across currencies.
+ */
+const expectNarrowTotals = async (canvas: ReturnType<typeof within>) => {
+  for (const line of [
+    'Building value totals · USD 30,250,000.00 (3 rows) · JPY 1,240,000,000 (1 row)',
+    'Contents value totals · USD 9,780,500.50 (3 rows) · JPY 310,000,000 (1 row)',
+    'Business interruption totals · USD 6,700,000.00 (3 rows) · JPY 95,500,000 (1 row)',
+  ]) {
+    await expect(canvas.getByText(line)).toBeVisible();
+  }
+  await expect(canvas.queryByText(/^Totals ·/)).toBeNull();
+};
+
 export const Narrow375: Story = {
   name: 'Narrow container (375): rows become a list',
   decorators: themed('dark', 375),
@@ -785,9 +811,21 @@ export const Narrow375: Story = {
     await expect(money).toHaveValue('18400000.00');
     (money as HTMLInputElement).blur();
     await waitFor(() => expect(money).toHaveValue('18,400,000.00'));
-    await expect(
-      canvas.getByText(/Totals · USD 30,250,000\.00 \(3 rows\) · JPY 1,240,000,000 \(1 row\)/),
-    ).toBeVisible();
+    await expectNarrowTotals(canvas);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+  },
+};
+
+export const Narrow375Light: Story = {
+  name: 'Narrow container (375, light): each additive column names its totals',
+  decorators: themed('light', 375),
+  parameters: storyViewport(375),
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('grid')).toBeNull();
+    await expectNarrowTotals(canvas);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
   },
 };
