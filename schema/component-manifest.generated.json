@@ -10270,6 +10270,17 @@
           },
           "label": {
             "type": "string"
+          },
+          "valueDecimal": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Exact amount as a non-negative decimal string, e.g. \"1250000.50\" (`null` when empty).\nSetting this (or `onDecimalChange`) turns on decimal mode: the amount never passes through\na JS number, and input beyond the currency's minor units is refused, not rounded."
           }
         },
         "required": [
@@ -10279,12 +10290,17 @@
       "excludedProps": [
         {
           "name": "onChange",
-          "required": true,
+          "required": false,
           "reason": "Function or constructor supplied by the UI"
         },
         {
           "name": "onCurrencyChange",
           "required": true,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onDecimalChange",
+          "required": false,
           "reason": "Function or constructor supplied by the UI"
         },
         {
