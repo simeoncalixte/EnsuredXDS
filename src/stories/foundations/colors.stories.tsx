@@ -89,11 +89,21 @@ const Value = styled.code`
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 `;
 
+/**
+ * Offers line breaks after a dot and before a camelCase hump ("surfaceContainer<wbr>Highest"),
+ * so a long token name wraps at a word join, not mid-word. <wbr> adds no text, so a copied name
+ * is still exact.
+ */
+const withBreakPoints = (name: string) =>
+  name
+    .split(/(?<=\.)|(?=[A-Z])/)
+    .flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, part]));
+
 const Swatch: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <SwatchCard>
     <Chip $value={value} />
     <Labels>
-      <Name data-token-name>{label}</Name>
+      <Name data-token-name>{withBreakPoints(label)}</Name>
       <Value>{value}</Value>
     </Labels>
   </SwatchCard>
