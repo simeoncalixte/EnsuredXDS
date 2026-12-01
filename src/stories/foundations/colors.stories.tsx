@@ -78,9 +78,9 @@ const Name = styled.div`
   font-size: 13px;
   font-weight: 500;
   color: ${colors.onSurfaceStrong};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Agents copy token names from this page, so a clipped name is a wrong name (AIN-462 h):
+     long names wrap (at a dot or camelCase boundary if possible) instead of truncating. */
+  overflow-wrap: anywhere;
 `;
 
 const Value = styled.code`
@@ -89,11 +89,21 @@ const Value = styled.code`
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 `;
 
+/**
+ * Offers line breaks after a dot and before a camelCase hump ("surfaceContainer<wbr>Highest"),
+ * so a long token name wraps at a word join, not mid-word. <wbr> adds no text, so a copied name
+ * is still exact.
+ */
+const withBreakPoints = (name: string) =>
+  name
+    .split(/(?<=\.)|(?=[A-Z])/)
+    .flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, part]));
+
 const Swatch: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <SwatchCard>
     <Chip $value={value} />
     <Labels>
-      <Name title={label}>{label}</Name>
+      <Name data-token-name>{withBreakPoints(label)}</Name>
       <Value>{value}</Value>
     </Labels>
   </SwatchCard>
@@ -248,5 +258,11 @@ export const Colors: StoryObj = {
     await expect(canvas.getByText('primarySoft')).toBeInTheDocument();
     await expect(canvas.getByText('dataViz.blue')).toBeInTheDocument();
     await expect(canvas.getByText('vendor.googleBlue')).toBeInTheDocument();
+    // AIN-462 h: every token name is shown in full (no ellipsis, nothing cut off).
+    const names = canvasElement.querySelectorAll<HTMLElement>('[data-token-name]');
+    await expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+    }
   },
 };

@@ -420,17 +420,28 @@ const ItemLabel = styled.span`
   white-space: nowrap;
 `;
 
+// The sublabel (a risk address) is the row's identity, so it wraps in full and is never
+// truncated (AIN-462 g, Design 11850 / Design Review 11862): the state and postcode fix the cat
+// zone. Below 640 px it takes its own line; at 640 px and wider it sits beside the label and wraps
+// under it only when it doesn't fit.
 const ItemSublabel = styled.span`
   font-size: ${typography.sizes.sm}px;
   color: ${colors.onSurfaceVariant};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
   max-width: 100%;
 
   @container (max-width: 639px) {
     flex-basis: 100%;
   }
+`;
+
+// Stays inline (not the usual absolute visually-hidden box): a block-level box would add a space
+// to the accessible name ("Location 2 , 9 Quay Lane"). clip-path hides the glyph; it keeps its
+// few pixels of advance, inside the nowrap label.
+const VisuallyHiddenSeparator = styled.span`
+  display: inline;
+  clip-path: inset(50%);
 `;
 
 const Cell = styled.span<{ $align: 'start' | 'end'; $narrowHidden?: boolean }>`
@@ -1138,7 +1149,13 @@ export const RecordList: React.FC<RecordListProps> = ({
                       <ChevronIcon />
                     </Chevron>
                     <LabelStack>
-                      <ItemLabel>{row.label}</ItemLabel>
+                      <ItemLabel>
+                        {row.label}
+                        {/* Spoken pause between label and address in the button's name:
+                            "Location 2, 9 Quay Lane…", not "Location 29 Quay Lane…". It sits
+                            inside the label so the name has no stray space before the comma. */}
+                        {row.sublabel && <VisuallyHiddenSeparator>,</VisuallyHiddenSeparator>}
+                      </ItemLabel>
                       {row.sublabel && <ItemSublabel>{row.sublabel}</ItemSublabel>}
                     </LabelStack>
                   </Disclosure>

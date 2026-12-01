@@ -19564,7 +19564,8 @@
               {
                 "type": "string"
               }
-            ]
+            ],
+            "description": "Accessible name of the scrollable tab row."
           },
           "tabs": {
             "type": "array",
