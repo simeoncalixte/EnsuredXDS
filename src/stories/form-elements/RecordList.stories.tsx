@@ -146,6 +146,18 @@ const fixture = (): Rec[] => [
   },
 ];
 
+// AIN-462 g: a long risk address. The postcode is what fixes the cat zone, so it must stay visible.
+const LONG_ADDRESS =
+  'Unit 4B, Riverside Industrial Estate, 1200 North Waterfront Boulevard, Portland ME 04101';
+const longAddressLocation: Rec = {
+  rowId: 'loc-d4',
+  seq: 4,
+  sublabel: LONG_ADDRESS,
+  summary: ['USD 12,500,000.00', 'Joisted masonry', 'Light manufacturing'],
+  holdsData: true,
+  children: [],
+};
+
 const nouns = ['location', 'building', 'protection'] as const;
 const titles = ['Locations', 'Buildings', 'Protections'] as const;
 const columnsByDepth = [
@@ -385,7 +397,8 @@ function Harness({
 
 const rowLabels = (list: HTMLElement) =>
   Array.from(list.querySelectorAll<HTMLElement>(':scope > li > div > button[aria-expanded]')).map(
-    (b) => b.querySelector('span:nth-child(2) > span')?.textContent ?? '',
+    // The label ends with a visually hidden "," separator (AIN-462), which isn't part of it.
+    (b) => (b.querySelector('span:nth-child(2) > span')?.textContent ?? '').replace(/,$/, ''),
   );
 
 const topList = (canvas: HTMLElement) =>
@@ -797,11 +810,32 @@ export const Narrow375: Story = {
   name: 'Narrow (375)',
   decorators: themed('dark', 375),
   parameters: storyViewport(375),
-  render: () => <Harness minItems={1} maxItems={50} initialExpanded={['loc-a1']} />,
+  render: () => (
+    <Harness
+      minItems={1}
+      maxItems={50}
+      initial={[...fixture(), longAddressLocation]}
+      initialExpanded={['loc-a1']}
+    />
+  ),
   play: async ({ canvasElement }) => {
     expectStoryViewport(375);
     const canvas = within(canvasElement);
     expectNoHorizontalOverflow();
+    // AIN-462 g: the address is the row's identity, so it wraps in full and is never cut.
+    // The name has a spoken separator between the label and the address.
+    await expect(
+      canvas.getByRole('button', { name: 'Location 2, 9 Quay Lane, Portsmouth NH' }),
+    ).toBeVisible();
+    const longAddress = canvas.getByText(LONG_ADDRESS);
+    await expect(longAddress).toBeVisible();
+    await expect(longAddress.scrollWidth).toBeLessThanOrEqual(longAddress.clientWidth);
+    await expect(getComputedStyle(longAddress).textOverflow).not.toBe('ellipsis');
+    for (const address of ['14 Harbour Road, Portland ME', '9 Quay Lane, Portsmouth NH']) {
+      const el = canvas.getByText(address);
+      await expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
+    }
+    await expect(canvas.getByRole('button', { name: `Location 4, ${LONG_ADDRESS}` })).toBeVisible();
     // One summary column (TIV) stays; the others are hidden at narrow container widths.
     const tiv = canvas.getAllByText('USD 64,200,000.00')[0];
     await expect(tiv).toBeVisible();
