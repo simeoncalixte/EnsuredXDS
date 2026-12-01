@@ -259,6 +259,75 @@ export function statusPresentation(
   return { ...submissionStatusPresentations[key as SubmissionSystemStatus] };
 }
 
+/** Quote lifecycle statuses (AIN-478, from AIN-460). Distinct from submission statuses. */
+export const QUOTE_LIFECYCLE_STATUSES = [
+  'draft',
+  'approved',
+  'sending',
+  'sent',
+  'failed',
+  'accepted',
+  'superseded',
+  'expired',
+] as const;
+
+export type QuoteLifecycleStatus = (typeof QUOTE_LIFECYCLE_STATUSES)[number];
+
+/** Badge tones that `quoteStatusPresentation()` can return. Never primary (accent) or error. */
+export type QuoteStatusPresentationTone = Extract<
+  XdsBadgeVariant,
+  'neutral' | 'info' | 'warning' | 'danger' | 'success' | 'surface'
+>;
+
+/**
+ * Presentation of a quote lifecycle status: pass tone, emphasis and icon to Badge and
+ * render `label` as its text. `label` has no version; the caller appends " · v{n}".
+ */
+export type QuoteStatusPresentation = {
+  tone: QuoteStatusPresentationTone;
+  emphasis: XdsBadgeEmphasis;
+  icon?: XdsBadgeIcon;
+  label: string;
+};
+
+/** Label shown for an unknown or empty quote status. The raw value is never shown. */
+export const QUOTE_STATUS_UNAVAILABLE_LABEL = 'Status unavailable';
+
+const quoteStatusPresentations: Record<QuoteLifecycleStatus, QuoteStatusPresentation> = {
+  draft: { tone: 'neutral', emphasis: 'outline', label: 'Draft' },
+  approved: { tone: 'info', emphasis: 'outline', label: 'Approved, not sent' },
+  sending: { tone: 'info', emphasis: 'outline', label: 'Sending' },
+  sent: { tone: 'info', emphasis: 'tint', icon: 'arrowUpRight', label: 'Sent' },
+  failed: { tone: 'danger', emphasis: 'tint', label: 'Delivery failed' },
+  accepted: { tone: 'success', emphasis: 'tint', icon: 'check', label: 'Accepted' },
+  superseded: { tone: 'neutral', emphasis: 'outline', label: 'Superseded' },
+  expired: { tone: 'neutral', emphasis: 'outline', label: 'Expired' },
+};
+
+/** True when `status` (case-insensitive, trimmed) is one of the quote lifecycle statuses. */
+export function isQuoteLifecycleStatus(status: unknown): boolean {
+  return Object.prototype.hasOwnProperty.call(quoteStatusPresentations, normaliseStatus(status));
+}
+
+/**
+ * Badge presentation for a quote lifecycle status (AIN-478), the quote counterpart of
+ * `statusPresentation()`. Accepted is success + tint + ✓, never the primary (accent) or
+ * danger family used by destructive actions. Sent (with the broker) is a normal pending
+ * state: info + tint + ↗ (warning is reserved for "Submission changed" on the quote
+ * header). A delivery failure is danger + tint with no icon (✕ means rejected/declined in
+ * the product). Working and closed states are outline with no icon. Unknown and empty
+ * values → surface, outline, label "Status unavailable" (the raw value is never shown).
+ * Tones confirmed by Design Review (AIN-478 comment 11838).
+ */
+export function quoteStatusPresentation(
+  status: string | null | undefined,
+): QuoteStatusPresentation {
+  const key = normaliseStatus(status);
+  if (!isQuoteLifecycleStatus(key))
+    return { tone: 'surface', emphasis: 'outline', label: QUOTE_STATUS_UNAVAILABLE_LABEL };
+  return { ...quoteStatusPresentations[key as QuoteLifecycleStatus] };
+}
+
 const StyledBadge = styled.span<{ $variant: XdsBadgeVariant; $emphasis?: XdsBadgeEmphasis }>`
   display: inline-flex;
   align-items: center;
