@@ -5,6 +5,10 @@ export {
   statusPresentation,
   isSubmissionSystemStatus,
   SUBMISSION_SYSTEM_STATUSES,
+  quoteStatusPresentation,
+  isQuoteLifecycleStatus,
+  QUOTE_LIFECYCLE_STATUSES,
+  QUOTE_STATUS_UNAVAILABLE_LABEL,
 } from './Badge.js';
 export type {
   XdsBadgeVariant,
@@ -15,6 +19,9 @@ export type {
   SubmissionStatusTone,
   SubmissionStatusPresentation,
   SubmissionStatusPresentationTone,
+  QuoteLifecycleStatus,
+  QuoteStatusPresentation,
+  QuoteStatusPresentationTone,
 } from './Badge.js';
 export { LinkButton, type XdsLinkButtonProps } from './Button.js';
 export { default as Button } from './Button.js';
