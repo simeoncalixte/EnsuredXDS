@@ -20648,7 +20648,19 @@
           "branch": 1
         },
         {
+          "name": "pairSelection",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
           "name": "rowActions",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
+          "name": "rowDividerBefore",
           "required": false,
           "reason": "Function or constructor supplied by the UI",
           "branch": 1
