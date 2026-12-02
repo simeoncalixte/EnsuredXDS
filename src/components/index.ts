@@ -40,6 +40,15 @@ export { default as FormField } from './FormField.js';
 export { default as ValidationMessage } from './ValidationMessage.js';
 export { default as RadioGroup } from './RadioGroup.js';
 export type { RadioGroupProps, RadioGroupOption } from './RadioGroup.js';
+export { default as FieldGroup } from './FieldGroup.js';
+export type {
+  FieldGroupProps,
+  FieldGroupDepth,
+  FieldGroupColumns,
+  FieldGroupColumnCount,
+  FieldGroupColumnWeights,
+} from './FieldGroup.js';
+export { fieldGroupTemplateColumns } from './FieldGroup.js';
 export { default as StatusToast } from './StatusToast.js';
 export type {
   StatusToastProps,

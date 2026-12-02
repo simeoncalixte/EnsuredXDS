@@ -1,5 +1,5 @@
 {
-  "source": "EnsuredXDS main 3f01961 schema/component-registry.json (before AIN-430)",
+  "source": "EnsuredXDS main 3f01961 schema/component-registry.json (before AIN-430); plus AIN-256 additive xds.field-group description",
   "policy": {
     "version": 1,
     "components": [
@@ -164,7 +164,7 @@
     "xds.card": "Card container for fields and section content.",
     "xds.collapsible-section": "Collapsible section with a heading, description and count; the renderer supplies content and toggle behavior.",
     "xds.record-list": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
-    "xds.form-section": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component.",
+    "xds.form-section": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"\u2713 Complete\", or \"\u25cf N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component.",
     "xds.section-header": "Section heading with subtitle and optional action.",
     "xds.hero-header": "Page or section title with subtitle and tag.",
     "xds.validation-message": "Accessible validation message; the renderer supplies message content.",
@@ -177,7 +177,7 @@
     "xds.breadcrumb": "Breadcrumb trail within a form or section flow.",
     "xds.pagination": "Keyset (cursor) pagination with Previous and Next only, no page numbers or total; disabled buttons stay focusable with a reason.",
     "xds.document-row": "Document summary with status and renderer-provided actions.",
-    "xds.key-value-list": "Read-only dl/dt/dd list of terms and values in 1, 2 or 3 responsive columns, with a — placeholder for empty values, date-only formatting that never goes through Date, and a skeleton state.",
+    "xds.key-value-list": "Read-only dl/dt/dd list of terms and values in 1, 2 or 3 responsive columns, with a \u2014 placeholder for empty values, date-only formatting that never goes through Date, and a skeleton state.",
     "xds.info-card": "Informational card with optional actions and content.",
     "xds.metric-card": "Metric summary card.",
     "xds.stat-card": "Statistic summary card.",
@@ -231,6 +231,7 @@
     "xds.input-string": "Controlled, keyboard-operable illustrative sentence input with gated flows",
     "xds.scroll-film": "Native-scroll scene composition with one persistent visual and accessible detail sheets Supports continuous narrow-page stage travel, hero actions after the visual, optional controls and host-header offsets.",
     "xds.link-button": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation. Supports a router link component through as/to, and a disabled state that stays a link (aria-disabled, no href).",
-    "xds.editable-table": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence."
+    "xds.editable-table": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+    "xds.field-group": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields."
   }
 }

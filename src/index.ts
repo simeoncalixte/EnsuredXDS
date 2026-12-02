@@ -59,6 +59,7 @@ export * from './components/ThemeToggle.js';
 export * from './components/Typography.js';
 export * from './components/ValidationMessage.js';
 export * from './components/RadioGroup.js';
+export * from './components/FieldGroup.js';
 export * from './components/StatusToast.js';
 
 export * from './components/ScrollableNavigation.js';
