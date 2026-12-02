@@ -78,12 +78,14 @@ export const Generic: Story = {
   play: async ({ canvasElement }) => {
     if (window.innerWidth >= 600) return;
     const region = within(canvasElement).getByRole('region', { name: 'Available deals' });
-    await expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing');
+    await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
     await expect(region).toHaveAttribute('tabindex', '0');
     region.focus();
     await expect(region).toHaveFocus();
     await userEvent.tab();
-    await expect(within(canvasElement).getByRole('button', { name: 'View Atlas Re' })).toHaveFocus();
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'View Atlas Re' }),
+    ).toHaveFocus();
   },
 };
 
@@ -137,7 +139,7 @@ export const Interactive: Story = {
     expect(canvas.getByTestId('selected')).toHaveTextContent('None selected');
     if (window.innerWidth < 600) {
       const region = canvas.getByRole('region', { name: 'Selectable deals' });
-      await expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing');
+      await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
       await expect(region).toHaveAttribute('tabindex', '0');
       region.focus();
       await expect(region).toHaveFocus();

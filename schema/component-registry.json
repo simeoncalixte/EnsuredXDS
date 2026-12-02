@@ -7,35 +7,45 @@
       "version": 1,
       "export": "@ensured/xds/components/Input",
       "fieldTypes": ["text", "date"],
-      "description": "Single-line text or date"
+      "description": "Single-line text or date",
+      "formAllowed": true,
+      "summary": "A short answer, such as a name or reference."
     },
     {
       "id": "xds.number",
       "version": 1,
       "export": "@ensured/xds/components/NumberInput",
       "fieldTypes": ["number", "integer", "currency", "percentage"],
-      "description": "Numeric input with units and constraints"
+      "description": "Numeric input with units and constraints",
+      "formAllowed": true,
+      "summary": "A number with a unit, such as kW or square metres."
     },
     {
       "id": "xds.select",
       "version": 1,
       "export": "@ensured/xds/components/Select",
       "fieldTypes": ["select", "boolean", "radio"],
-      "description": "Single choice from a picklist"
+      "description": "Single choice from a picklist",
+      "formAllowed": true,
+      "summary": "One answer from a list you define."
     },
     {
       "id": "xds.checkbox",
       "version": 1,
       "export": "@ensured/xds/components/Checkbox",
       "fieldTypes": ["multiselect"],
-      "description": "Multiple choices from a picklist"
+      "description": "Multiple choices from a picklist",
+      "formAllowed": true,
+      "summary": "Any number of answers from a list you define."
     },
     {
       "id": "xds.textarea",
       "version": 1,
       "export": "@ensured/xds/components/Textarea",
       "fieldTypes": ["textarea"],
-      "description": "Multi-line text"
+      "description": "Multi-line text",
+      "formAllowed": true,
+      "summary": "A paragraph, such as a description of operations."
     },
     {
       "id": "xds.requested-coverage",
@@ -46,6 +56,10 @@
       "binding": "coverages",
       "scope": "subject",
       "description": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+      "formAllowed": true,
+      "summary": "The coverages requested for the whole submission, with limits and deductibles.",
+      "placement": "topLevelOnly",
+      "placementReason": "Coverage belongs to the whole submission, so it can only sit at the top level of the form.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -122,7 +136,9 @@
       "export": "@ensured/xds/components/CurrencyInput",
       "kind": "field",
       "fieldTypes": ["currency"],
-      "description": "Amount with a separate currency selector; the renderer binds amount and currency independently."
+      "description": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
+      "formAllowed": true,
+      "summary": "An exact amount with its currency."
     },
     {
       "id": "xds.range",
@@ -138,7 +154,9 @@
       "export": "@ensured/xds/components/ToggleSwitch",
       "kind": "field",
       "fieldTypes": ["boolean"],
-      "description": "Boolean on/off switch."
+      "description": "Boolean on/off switch.",
+      "formAllowed": true,
+      "summary": "A yes or no answer."
     },
     {
       "id": "xds.segmented-switch",
