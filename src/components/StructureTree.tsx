@@ -410,7 +410,7 @@ const Label = styled.span`
 `;
 
 /**
- * Trailing cell: AI / New markers, then kind and lock tags, right-aligned so they scan as one
+ * Trailing cell: kind and lock tags, then AI / New markers last, right-aligned so they scan as one
  * column at any depth and stay on the label's first line (E2, Design 11523).
  */
 const RowTags = styled.span`
@@ -447,9 +447,9 @@ const MarkerGroup = styled.span`
   display: contents;
 `;
 
-const MarkerTag = styled(Tag)`
-  border-color: ${colors.secondary};
-  color: ${colors.onSurface};
+const MarkerTag = styled(Tag)<{ $marker: StructureTreeMarker }>`
+  border-color: ${({ $marker }) => ($marker === 'ai' ? colors.info : colors.warning)};
+  color: ${({ $marker }) => ($marker === 'ai' ? colors.info : colors.warning)};
 `;
 
 const RenameInput = styled.input`
@@ -1010,16 +1010,6 @@ export function StructureTree({
           </RowMain>
           {kindText || node.locked || node.markers?.length ? (
             <RowTags data-part="tags">
-              {node.markers?.length ? (
-                <MarkerGroup id={`${id}-markers`} data-part="markers">
-                  {node.markers.map((marker) => (
-                    <MarkerTag key={marker}>
-                      <span aria-hidden="true">{MARKER_TEXT[marker].visible}</span>
-                      <VisuallyHidden>{MARKER_TEXT[marker].spoken}</VisuallyHidden>
-                    </MarkerTag>
-                  ))}
-                </MarkerGroup>
-              ) : null}
               {kindText ? <Tag id={`${id}-kind`}>{sentenceCase(kindText)}</Tag> : null}
               {node.locked ? (
                 <Tag id={`${id}-locked`} data-part="locked-tag">
@@ -1027,6 +1017,16 @@ export function StructureTree({
                   <VisuallyHidden>Locked: </VisuallyHidden>
                   {sentenceCase(node.locked.reason)}
                 </Tag>
+              ) : null}
+              {node.markers?.length ? (
+                <MarkerGroup id={`${id}-markers`} data-part="markers">
+                  {node.markers.map((marker) => (
+                    <MarkerTag key={marker} $marker={marker}>
+                      <span aria-hidden="true">{MARKER_TEXT[marker].visible}</span>
+                      <VisuallyHidden>{MARKER_TEXT[marker].spoken}</VisuallyHidden>
+                    </MarkerTag>
+                  ))}
+                </MarkerGroup>
               ) : null}
             </RowTags>
           ) : (

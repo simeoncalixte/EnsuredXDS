@@ -389,6 +389,14 @@ export const Default: Story = {
       const markers = row.querySelector('[data-part="markers"]')!;
       await expect(markers.closest('[data-part="tags"]')).not.toBeNull();
       await expect(markers.textContent).toContain(text);
+      // E2 order: kind (and lock) tags come before the markers, which end the trailing cell.
+      await expect(markers.nextElementSibling).toBeNull();
+      const kind = row.querySelector('[id$="-kind"]');
+      if (kind) {
+        await expect(
+          kind.compareDocumentPosition(markers) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      }
     }
   },
 };
