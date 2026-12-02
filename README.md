@@ -92,6 +92,25 @@ adding an ID to that legacy catalog allowlist. Registering a component in the
 generated manifest makes its definition available to `UiRefiner`; it does not
 implement runtime rendering or data binding for it.
 
+#### Palette fields: `formAllowed`, `summary`, `placement`
+
+- `formAllowed: true` marks a component the shape editor palette may offer.
+- Every form-allowed entry needs a `summary`: plain, user-facing palette copy of at most
+  80 characters (for example "An exact amount with its currency."). It must not contain
+  generator instructions, field paths, registry ids or enum names.
+- `description` stays the AI shape generator's note. The generator policy
+  (`scripts/component-policy.mjs`) reads `description` only; `summary` and the placement
+  fields never reach it.
+- `placement` is optional: `any` (the default) or `topLevelOnly`. `topLevelOnly` needs a
+  `placementReason` the consumer shows next to "Top level only" when it lists the
+  component as disabled below the top level. `xds.requested-coverage` is `topLevelOnly`,
+  because coverage belongs to the whole submission.
+
+`npm run check:component-registry` validates these rules, and `npm run build` runs it
+first, so a missing or too-long summary or an unknown placement fails the build. See
+**Foundations/Component registry** in Storybook for every form-allowed summary and
+placement rule.
+
 ### Generate prop schemas from TypeScript
 
 ```sh
