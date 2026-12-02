@@ -491,7 +491,13 @@ const NarrowScrollerWithRowActions = () => (
 
 const rowActionsInScroller = (width: 1280 | 375): Story => ({
   name: `Row actions in a non-positioned scroller · ${width} px`,
-  parameters: storyViewport(width),
+  parameters: {
+    ...storyViewport(width),
+    // AIN-452 AC4: this harness reproduces a consumer's own unmarked scroller on purpose (AIN-361).
+    // The scroller isn't an XDS component, so the clip check's scroll-region rule doesn't apply.
+    allowClip:
+      'Deliberate consumer-owned overflow-x:auto wrapper (AIN-361 regression harness); not an XDS scroll region',
+  },
   render: () => <NarrowScrollerWithRowActions />,
   play: async ({ canvasElement }) => {
     expectStoryViewport(width);
