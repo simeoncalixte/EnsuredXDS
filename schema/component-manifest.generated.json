@@ -11,6 +11,8 @@
         "date"
       ],
       "description": "Single-line text or date",
+      "formAllowed": true,
+      "summary": "A short answer, such as a name or reference.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2080,6 +2082,8 @@
         "percentage"
       ],
       "description": "Numeric input with units and constraints",
+      "formAllowed": true,
+      "summary": "A number with a unit, such as kW or square metres.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4127,6 +4131,8 @@
         "radio"
       ],
       "description": "Single choice from a picklist",
+      "formAllowed": true,
+      "summary": "One answer from a list you define.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -6059,6 +6065,8 @@
         "multiselect"
       ],
       "description": "Multiple choices from a picklist",
+      "formAllowed": true,
+      "summary": "Any number of answers from a list you define.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -8109,6 +8117,8 @@
         "textarea"
       ],
       "description": "Multi-line text",
+      "formAllowed": true,
+      "summary": "A paragraph, such as a description of operations.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -10074,6 +10084,10 @@
       "binding": "coverages",
       "scope": "subject",
       "description": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+      "formAllowed": true,
+      "summary": "The coverages requested for the whole submission, with limits and deductibles.",
+      "placement": "topLevelOnly",
+      "placementReason": "Coverage belongs to the whole submission, so it can only sit at the top level of the form.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -10244,6 +10258,8 @@
         "currency"
       ],
       "description": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
+      "formAllowed": true,
+      "summary": "An exact amount with its currency.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -12372,6 +12388,8 @@
         "boolean"
       ],
       "description": "Boolean on/off switch.",
+      "formAllowed": true,
+      "summary": "A yes or no answer.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
