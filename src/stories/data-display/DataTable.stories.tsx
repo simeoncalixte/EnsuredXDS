@@ -816,8 +816,10 @@ const PairTable = ({
   initial = {},
   divider = true,
   loading = false,
+  grouped = false,
   stacked = false as boolean | 'always',
 }: {
+  grouped?: boolean;
   initial?: { fromId?: string; toId?: string };
   divider?: boolean;
   loading?: boolean;
@@ -830,6 +832,24 @@ const PairTable = ({
       <button type="button">Before the table</button>
       <DataTable<VersionRow>
         columns={versionColumns}
+        columnGroups={
+          grouped
+            ? [
+                {
+                  key: 'history',
+                  header: 'Version history',
+                  columns: ['version', 'savedBy'],
+                  footer: 'Saved versions',
+                },
+                {
+                  key: 'change',
+                  header: 'Change details',
+                  columns: ['savedAt', 'change'],
+                  footer: 'Newest first',
+                },
+              ]
+            : undefined
+        }
         data={versions}
         caption="Submission SUB-10482 versions, newest first"
         rowKey={(row) => row.id}
@@ -903,6 +923,27 @@ export const PairSelectionNone: Story = {
     await expect(c.getByTestId('pair')).toHaveTextContent('From: v2 · To: none');
     // The To column is untouched by arrow keys in From.
     await expect(to.every((r) => !r.checked)).toBe(true);
+  },
+};
+
+/** Integration regression: pair columns, grouped headings/footers and a form seam coexist. */
+export const PairSelectionColumnGroups: Story = {
+  render: () => <PairTable grouped stacked />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const table = c.getByRole('table');
+    await expect(table.querySelector('colgroup')).toHaveAttribute('span', '2');
+    const groupHeader = c.getByText('Version history', { selector: 'th' });
+    await expect(groupHeader).toHaveAttribute('colspan', '2');
+    await expect(c.getByText('Saved versions', { selector: 'td' })).toHaveAttribute('colspan', '2');
+    await expect(
+      c.getByText('Form changed: template Property v1 → Property v2').closest('td'),
+    ).toHaveAttribute('colspan', '6');
+    await userEvent.click(c.getByRole('radio', { name: 'Compare from v2' }));
+    await userEvent.click(c.getByRole('radio', { name: 'Compare to v6' }));
+    await expect(c.getByTestId('pair')).toHaveTextContent('From: v2 · To: v6');
+    await expect(c.getByRole('radio', { name: 'Compare from v2' })).toBeChecked();
+    await expect(c.getByRole('radio', { name: 'Compare to v6' })).toBeChecked();
   },
 };
 
