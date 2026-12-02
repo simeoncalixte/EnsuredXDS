@@ -839,6 +839,14 @@
       "description": "Fieldset with a visible legend and native radios, each with a label and optional description; no default selection, controlled (value or null) or uncontrolled, disabled options keep their reason, hint and error linked to the fieldset. Supports compact rows for anchored option menus."
     },
     {
+      "id": "xds.field-group",
+      "version": 1,
+      "export": "@ensured/xds/components/FieldGroup",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields."
+    },
+    {
       "id": "xds.playback-controls",
       "version": 1,
       "export": "@ensured/xds/components/PlaybackControls",
