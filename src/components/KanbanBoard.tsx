@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { spacing, radii, typography } from '../tokens.js';
 import { Badge } from './Badge.js';
+import { useScrollRegion } from '../scrollRegion.js';
 
 export type KanbanStage = {
   key: string;
@@ -295,9 +296,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   const headingTag = `h${headingLevel}` as 'h3';
   const draggingItem = draggingId ? items.find((it) => it.id === draggingId) : undefined;
   const emptyText = emptyLabel ?? (draggable ? 'Drop cards here' : 'No items');
+  const boardRef = useRef<HTMLDivElement>(null);
+  const scrollRegion = useScrollRegion(boardRef);
 
   return (
-    <Board role="list" aria-label={ariaLabel}>
+    <Board ref={boardRef} role="list" aria-label={ariaLabel} {...scrollRegion}>
       {stages.map((stage, index) => {
         const laneItems = items.filter((it) => it.stageKey === stage.key);
         const accent = stage.accent ?? colors.primary;

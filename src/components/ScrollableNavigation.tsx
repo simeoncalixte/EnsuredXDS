@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import styled from 'styled-components';
 import Button from './Button.js';
 import Input from './Input.js';
+import { useScrollRegion } from '../scrollRegion.js';
 import { colors } from '../colors.js';
 
 export type ScrollableNavigationItem = { id: string; label: string };
@@ -120,6 +121,7 @@ export function ScrollableNavigation({
 }: ScrollableNavigationProps) {
   const id = useId();
   const rail = useRef<HTMLElement>(null);
+  const scrollRegion = useScrollRegion(rail);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [query, setQuery] = useState('');
   const [hidden, setHidden] = useState<{ id: string; side: 'left' | 'right' }[]>([]);
@@ -231,7 +233,7 @@ export function ScrollableNavigation({
             ←
           </Button>
         )}
-        <Links id={id} aria-label={label} ref={rail} onScroll={measure}>
+        <Links id={id} aria-label={label} ref={rail} onScroll={measure} {...scrollRegion}>
           {filtered.map((item) => (
             <Link
               key={item.id}

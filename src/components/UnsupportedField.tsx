@@ -1,7 +1,8 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
+import { useScrollRegion } from '../scrollRegion.js';
 
 /**
  * Why a shape node can't be rendered with its own component.
@@ -187,6 +188,22 @@ const TableScroll = styled.div`
   }
 `;
 
+function StoredRecordsScroll({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const scrollRegion = useScrollRegion(ref);
+  return (
+    <TableScroll
+      ref={ref}
+      role="region"
+      aria-label={label}
+      data-testid="unsupported-field-table"
+      {...scrollRegion}
+    >
+      {children}
+    </TableScroll>
+  );
+}
+
 const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -311,12 +328,7 @@ export function UnsupportedField({
         if (!columns.includes(key)) columns.push(key);
       }
     body = (
-      <TableScroll
-        role="region"
-        aria-label={`${label}: stored records`}
-        tabIndex={0}
-        data-testid="unsupported-field-table"
-      >
+      <StoredRecordsScroll label={`${label}: stored records`}>
         <Table>
           <caption>
             <VisuallyHidden>
@@ -344,7 +356,7 @@ export function UnsupportedField({
             ))}
           </tbody>
         </Table>
-      </TableScroll>
+      </StoredRecordsScroll>
     );
   } else if (Array.isArray(value)) {
     body = (

@@ -6,6 +6,7 @@ import { Button } from './Button.js';
 import { MenuButton, type MenuButtonEntry } from './MenuButton.js';
 import { Modal } from './Modal.js';
 import { StatusToast } from './StatusToast.js';
+import { useScrollRegion } from '../scrollRegion.js';
 
 /**
  * xds.editable-table (AIN-256 part 5). A one-tab-stop editing grid for many short,
@@ -832,6 +833,12 @@ export const EditableTable: React.FC<EditableTableProps> = ({
   }, [narrowBelow]);
 
   const interactive = !readOnly && !loading;
+  // In grid mode a focused cell scrolls the region; otherwise the region itself takes focus
+  // while it overflows.
+  const scrollRegion = useScrollRegion(scrollerRef, {
+    focusable: !interactive,
+    mounted: !loading && rows.length > 0 && !narrow,
+  });
   const hasMenu = interactive && Boolean(onRemoveRow || onMoveRow);
   const colCount = columns.length + (hasMenu ? 1 : 0);
   const atMax = maxItems !== undefined && rows.length >= maxItems;
@@ -1609,11 +1616,11 @@ export const EditableTable: React.FC<EditableTableProps> = ({
             ? ({ '--xds-et-frame': `${overflow.frame}px` } as React.CSSProperties)
             : undefined
         }
-        // Without a grid nothing inside is focusable, so the scroll region itself takes
-        // focus (keyboard users can scroll it) and is named after the table.
-        {...(grid
-          ? {}
-          : { tabIndex: 0, role: 'region', 'aria-label': `${title}, scrollable table` })}
+        // Named after the table in read and edit mode. Without a grid nothing inside is
+        // focusable, so the region itself takes focus while it overflows.
+        role="region"
+        aria-label={`${title}, scrollable table`}
+        {...scrollRegion}
       >
         <Table
           ref={gridRef}
