@@ -56,6 +56,9 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@simeoncalixte'
       - name: Publish the verified artifact
-        run: npm publish ./package/*.tgz --ignore-scripts --registry=https://npm.pkg.github.com
+        run: |
+          tag=latest
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then tag=next; fi
+          npm publish ./package/*.tgz --ignore-scripts --registry=https://npm.pkg.github.com --tag "$tag"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
