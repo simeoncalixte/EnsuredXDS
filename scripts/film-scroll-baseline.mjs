@@ -19,7 +19,12 @@ const types = {
 };
 const server = http
   .createServer((req, res) => {
-    const f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    const f = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0]));
+    if (f !== root && !f.startsWith(root + path.sep)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
     fs.readFile(f, (e, b) => {
       if (e) {
         res.writeHead(404);
@@ -30,7 +35,7 @@ const server = http
       res.end(b);
     });
   })
-  .listen(0);
+  .listen(0, '127.0.0.1');
 const port = server.address().port;
 const browser = await chromium.launch();
 const results = {};
@@ -42,7 +47,7 @@ for (const [name, vp] of [
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.goto(`http://localhost:${port}/iframe.html?id=${story}&viewMode=story`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story`);
   await page.waitForTimeout(2500);
   await cdp.send('Performance.enable');
   const metric = async () =>
