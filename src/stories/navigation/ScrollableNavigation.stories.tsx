@@ -77,9 +77,16 @@ export const ScrollRegionMobile: Story = {
     const canvas = within(canvasElement);
     const rail = canvas.getByRole('navigation', { name: 'Applications' });
     await waitFor(() => expect(rail).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
-    await expect(rail).toHaveAttribute('tabindex', '0');
-    rail.focus();
-    await expect(rail).toHaveFocus();
+    // The links are the tab stops, so the rail adds none (no duplicate stop before them).
+    await expect(rail).not.toHaveAttribute('tabindex');
+    const firstLink = within(rail).getAllByRole('link')[0];
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let i = 0; i < 8 && !rail.contains(document.activeElement); i += 1) {
+      await userEvent.tab();
+    }
+    // Real Tab presses land on the first link, never on the rail itself.
+    await expect(firstLink).toHaveFocus();
+    await expect(rail).not.toHaveFocus();
   },
 };
 export const ScrollRegionFits: Story = {

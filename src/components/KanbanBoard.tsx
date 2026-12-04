@@ -69,6 +69,11 @@ const Board = styled.div`
   overflow-x: auto;
   padding: ${spacing.sm}px;
   font-family: ${typography.fontFamily};
+
+  &:focus-visible {
+    outline: 2px solid ${colors.primary};
+    outline-offset: 2px;
+  }
 `;
 
 const Lane = styled.div<{ $over: boolean }>`

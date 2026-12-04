@@ -121,7 +121,7 @@ export function ScrollableNavigation({
 }: ScrollableNavigationProps) {
   const id = useId();
   const rail = useRef<HTMLElement>(null);
-  const scrollRegion = useScrollRegion(rail);
+  const scrollRegion = useScrollRegion(rail, { focusable: false }); // the links inside are the tab stops
   const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [query, setQuery] = useState('');
   const [hidden, setHidden] = useState<{ id: string; side: 'left' | 'right' }[]>([]);

@@ -376,6 +376,11 @@ const Scroller = styled.div`
   &[data-overflow-end]:not([data-has-end]) {
     box-shadow: inset -12px 0 8px -8px ${withAlpha(colors.scrim, 0.4)};
   }
+
+  &:focus-visible {
+    outline: 2px solid ${colors.primary};
+    outline-offset: 2px;
+  }
 `;
 
 const Table = styled.table`
