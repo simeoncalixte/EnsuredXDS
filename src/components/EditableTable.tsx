@@ -6,7 +6,7 @@ import { Button } from './Button.js';
 import { MenuButton, type MenuButtonEntry } from './MenuButton.js';
 import { Modal } from './Modal.js';
 import { StatusToast } from './StatusToast.js';
-import { useScrollRegion } from '../scrollRegion.js';
+import { scrollRegionFocusCss, useScrollRegion } from '../scrollRegion.js';
 
 /**
  * xds.editable-table (AIN-256 part 5). A one-tab-stop editing grid for many short,
@@ -377,10 +377,7 @@ const Scroller = styled.div`
     box-shadow: inset -12px 0 8px -8px ${withAlpha(colors.scrim, 0.4)};
   }
 
-  &:focus-visible {
-    outline: 2px solid ${colors.primary};
-    outline-offset: 2px;
-  }
+  ${scrollRegionFocusCss}
 `;
 
 const Table = styled.table`

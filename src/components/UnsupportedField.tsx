@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
-import { useScrollRegion } from '../scrollRegion.js';
+import { scrollRegionFocusCss, useScrollRegion } from '../scrollRegion.js';
 
 /**
  * Why a shape node can't be rendered with its own component.
@@ -182,10 +182,7 @@ const TableScroll = styled.div`
   border: 1px solid ${colors.outlineVariant};
   border-radius: ${radii.sm}px;
 
-  &:focus-visible {
-    outline: 2px solid ${colors.secondary};
-    outline-offset: 2px;
-  }
+  ${scrollRegionFocusCss}
 `;
 
 function StoredRecordsScroll({ label, children }: { label: string; children: React.ReactNode }) {

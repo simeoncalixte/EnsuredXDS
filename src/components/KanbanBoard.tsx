@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { spacing, radii, typography } from '../tokens.js';
 import { Badge } from './Badge.js';
-import { useScrollRegion } from '../scrollRegion.js';
+import { scrollRegionFocusCss, useScrollRegion } from '../scrollRegion.js';
 
 export type KanbanStage = {
   key: string;
@@ -70,10 +70,7 @@ const Board = styled.div`
   padding: ${spacing.sm}px;
   font-family: ${typography.fontFamily};
 
-  &:focus-visible {
-    outline: 2px solid ${colors.primary};
-    outline-offset: 2px;
-  }
+  ${scrollRegionFocusCss}
 `;
 
 const Lane = styled.div<{ $over: boolean }>`

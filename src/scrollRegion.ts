@@ -1,4 +1,14 @@
+import { css } from 'styled-components';
+import { colors } from './colors.js';
 import { useCallback, useEffect, useState, type FocusEvent, type RefObject } from 'react';
+
+/** Shared keyboard-focus ring for scroll regions. Uses `secondary`: `primary` reads as an error state in this theme. */
+export const scrollRegionFocusCss = css`
+  &:focus-visible {
+    outline: 2px solid ${colors.secondary};
+    outline-offset: 2px;
+  }
+`;
 
 /** Props that mark an element as a keyboard-reachable scroll region. */
 export type ScrollRegionProps = {
