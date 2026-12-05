@@ -20611,6 +20611,14 @@
                   }
                 ],
                 "description": "Stack below 600 px, or use `always` inside narrow panels at any viewport."
+              },
+              "stickyHeader": {
+                "type": "boolean",
+                "description": "Keeps the column heads visible while the table scrolls inside its nearest scroll\ncontainer, e.g. a Modal body holding a long ledger (AIN-552). Not applied in the stacked\nlayout, which has no head row. The table then does not scroll sideways by itself, so use\nit where the table fits its container."
+              },
+              "stickyOffset": {
+                "type": "number",
+                "description": "Distance in px from the top edge of the scroll container at which sticky heads stop. Use a positive value for a container that already has a sticky element at the top, and a negative one equal to the container's top padding (a Modal body) so rows do not show above the heads. Defaults to 0."
               }
             }
           }

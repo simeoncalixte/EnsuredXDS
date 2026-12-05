@@ -133,6 +133,15 @@ export type DataTableGenericProps<T = any> = {
   loadingLabel?: string;
   /** Stack below 600 px, or use `always` inside narrow panels at any viewport. */
   stacked?: boolean | 'always';
+  /**
+   * Keeps the column heads visible while the table scrolls inside its nearest scroll
+   * container, e.g. a Modal body holding a long ledger (AIN-552). Not applied in the stacked
+   * layout, which has no head row. The table then does not scroll sideways by itself, so use
+   * it where the table fits its container.
+   */
+  stickyHeader?: boolean;
+  /** Distance in px from the top edge of the scroll container at which sticky heads stop. Use a positive value for a container that already has a sticky element at the top, and a negative one equal to the container's top padding (a Modal body) so rows do not show above the heads. Defaults to 0. */
+  stickyOffset?: number;
   /** Component used for links instead of `<a>`, e.g. a router link. It receives `href`, and `to` with the same value. */
   linkAs?: React.ComponentType<any>;
   /**
@@ -205,10 +214,12 @@ const Table = styled.table`
  * table scrolls inside this region instead of widening the page, and keyboard users can focus
  * the region to scroll it with the arrow keys.
  */
-const ScrollRegion = styled.div`
+const ScrollRegion = styled.div<{ $passThrough?: boolean }>`
   display: block;
   max-width: 100%;
-  overflow-x: auto;
+  /* A sticky-header table must not become its own scroll container, or its heads would stick
+     to this region instead of the Modal body (AIN-552). */
+  overflow-x: ${(p) => (p.$passThrough ? 'visible' : 'auto')};
   border-radius: ${radii.sm}px;
 
   &:focus-visible {
@@ -218,6 +229,7 @@ const ScrollRegion = styled.div`
 `;
 
 type ScrollRegionProps = React.PropsWithChildren<{
+  passThrough?: boolean;
   'aria-label'?: string;
   'aria-labelledby'?: string;
 }>;
@@ -227,7 +239,7 @@ type ScrollRegionProps = React.PropsWithChildren<{
  * the tab order only while the table is wider than the region (or while the region itself has
  * focus), so keyboard users can reach and scroll it, and tables that fit add no extra tab stop.
  */
-function TableScrollRegion({ children, ...name }: ScrollRegionProps) {
+function TableScrollRegion({ children, passThrough, ...name }: ScrollRegionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflowing, setOverflowing] = useState(false);
   useEffect(() => {
@@ -250,6 +262,7 @@ function TableScrollRegion({ children, ...name }: ScrollRegionProps) {
   return (
     <ScrollRegion
       ref={ref}
+      $passThrough={passThrough}
       {...(hasName ? { role: 'region', ...name } : {})}
       {...(focusable ? { tabIndex: 0 } : {})}
       onFocus={(event) => {
@@ -352,7 +365,47 @@ const VisuallyHidden = styled.span`
 
 const STACK_QUERY = '@media (max-width: 599.98px)';
 
-const GenericTable = styled(Table)<{ $stacked: boolean | 'always' }>`
+const GenericTable = styled(Table)<{
+  $stacked: boolean | 'always';
+  $sticky?: boolean;
+  $stickyOffset?: number;
+}>`
+  ${({ $sticky, $stickyOffset = 0, $stacked }) =>
+    $sticky
+      ? css`
+          /* AIN-552: heads stick to the nearest scroll container. A border (not a shadow) marks
+             the edge, so collapsed borders are turned off: they do not travel with sticky cells. */
+          border-collapse: separate;
+          border-spacing: 0;
+          ${$stacked === 'always' ? '@media not all' : $stacked ? '@media (min-width: 600px)' : '@media all'} {
+            & > thead > tr > th {
+              position: sticky;
+              top: ${$stickyOffset}px;
+              z-index: 1;
+              background: ${colors.surface};
+              border-bottom: 1px solid ${colors.outlineVariant};
+            }
+            /* With column groups the column heads stick under the group heads. */
+            & > thead > tr[data-xds-group-row] ~ tr > th {
+              top: calc(var(--xds-sticky-row1, 0px) + ${$stickyOffset}px);
+            }
+            /* A focused cell scrolls clear of the sticky head (WCAG 2.4.11). */
+            & > tbody > tr {
+              scroll-margin-top: calc(var(--xds-sticky-head, 0px) + ${$stickyOffset}px);
+            }
+            & > tbody a,
+            & > tbody button,
+            & > tbody input {
+              scroll-margin-top: calc(var(--xds-sticky-head, 0px) + ${$stickyOffset}px);
+            }
+          }
+          @media (forced-colors: active) {
+            & > thead > tr > th {
+              border-bottom: 1px solid CanvasText;
+            }
+          }
+        `
+      : ''}
   /* AIN-451 (Design Review 11684 must-fix 1): a 1 px rule on the inline start of every
      column group after the first, in every row, so two bases read as never summed. */
   & [data-xds-group-start] {
@@ -799,6 +852,8 @@ function GenericDataTable<T>({
   skeletonRows,
   loadingLabel = 'Loading...',
   stacked = false,
+  stickyHeader = false,
+  stickyOffset = 0,
   linkAs,
   regionLabel,
   columnGroups,
@@ -1060,8 +1115,45 @@ function GenericDataTable<T>({
   const showFooter =
     grouped && !loading && !error && segments.some((segment) => segment.group?.footer != null);
 
+  // Measured head height, so a focused body cell can scroll clear of the sticky head.
+  const headRef = useRef<HTMLTableSectionElement>(null);
+  const [headHeight, setHeadHeight] = useState(0);
+  const [groupRowHeight, setGroupRowHeight] = useState(0);
+  useEffect(() => {
+    const element = headRef.current;
+    if (!stickyHeader || !element) return undefined;
+    const measure = () => {
+      setHeadHeight(Math.round(element.getBoundingClientRect().height));
+      const first = element.firstElementChild as HTMLElement | null;
+      setGroupRowHeight(
+        first?.hasAttribute('data-xds-group-row')
+          ? Math.round(first.getBoundingClientRect().height)
+          : 0,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [stickyHeader, columns.length, grouped]);
+
   const table = (
-    <GenericTable {...role('table')} $stacked={stacked} aria-busy={skeleton ? true : undefined}>
+    <GenericTable
+      {...role('table')}
+      $stacked={stacked}
+      $sticky={stickyHeader}
+      $stickyOffset={stickyOffset}
+      style={
+        stickyHeader
+          ? ({
+              '--xds-sticky-head': `${headHeight}px`,
+              '--xds-sticky-row1': `${groupRowHeight}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
+      aria-busy={skeleton ? true : undefined}
+    >
       {caption ? (
         <Caption
           id={captionId}
@@ -1091,7 +1183,7 @@ function GenericDataTable<T>({
           {rowActions ? <colgroup span={1} /> : null}
         </>
       ) : null}
-      <thead {...role('rowgroup')}>
+      <thead {...role('rowgroup')} ref={headRef}>
         {grouped ? (
           <HeaderRow {...role('row')} data-xds-group-row="">
             {pair ? <GroupSpacerCell colSpan={2} data-xds-pair-spacer="" /> : null}
@@ -1201,6 +1293,7 @@ function GenericDataTable<T>({
   // The region is named by the caption, or by `regionLabel` when there is no caption.
   return (
     <TableScrollRegion
+      passThrough={stickyHeader}
       {...(caption ? { 'aria-labelledby': captionId } : { 'aria-label': regionLabel })}
     >
       {table}
