@@ -6,9 +6,11 @@ import DataTable, {
   type DataTableGenericProps,
 } from '../../components/DataTable.js';
 import Badge from '../../components/Badge.js';
+import Modal from '../../components/Modal.js';
 import { formatDateOnly } from '../../formatDateOnly.js';
 import { cssVariables, xdsThemes, type XdsThemeName } from '../../palette.js';
 import { colors } from '../../colors.js';
+import { spacing } from '../../tokens.js';
 import { expectStoryViewport, storyViewport, storyViewports } from '../viewport.js';
 
 const meta: Meta<typeof DataTable> = {
@@ -1522,3 +1524,60 @@ export const PremiumLedgerCompositionDark1280 = composedLedgerAt('dark', 1280);
 export const PremiumLedgerCompositionLight1280 = composedLedgerAt('light', 1280);
 export const PremiumLedgerCompositionDark375 = composedLedgerAt('dark', 375);
 export const PremiumLedgerCompositionLight375 = composedLedgerAt('light', 375);
+
+type ClearedValueRow = { field: string; value: string };
+
+const clearedValueColumns: DataTableColumn<ClearedValueRow>[] = [
+  { key: 'field', header: 'Field', rowHeader: true, href: (row) => `#${row.field}` },
+  { key: 'value', header: 'Your value (cleared)' },
+];
+
+const clearedValueRows: ClearedValueRow[] = Array.from({ length: 30 }, (_, index) => ({
+  field: `Field ${String(index + 1).padStart(2, '0')}`,
+  value: `Entered value ${index + 1}`,
+}));
+
+/**
+ * AIN-552: a long ledger scrolling inside a Modal body keeps its column heads visible. The
+ * heads stick to the Modal body (the nearest scroll container), not to the window.
+ */
+const stickyHeaderInModalAt = (width: 1280 | 375) => ({
+  name: `Sticky header in modal ${width}`,
+  parameters: storyViewport(width),
+  render: () => (
+    <Modal open title="Discard these values?" onClose={() => undefined} width="560px">
+      <DataTable<ClearedValueRow>
+        columns={clearedValueColumns}
+        data={clearedValueRows}
+        caption="Values that will be cleared"
+        rowKey={(row) => row.field}
+        stickyHeader
+        stickyOffset={-(spacing.xl - 8)}
+        stacked={false}
+      />
+    </Modal>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    expectStoryViewport(width);
+    const table = within(document.body).getByRole('table', {
+      name: 'Values that will be cleared',
+    }) as HTMLTableElement;
+    const head = table.querySelector('thead th') as HTMLElement;
+    const links = Array.from(table.querySelectorAll('tbody a')) as HTMLElement[];
+    const last = links[links.length - 1] as HTMLElement;
+    last.focus();
+    last.scrollIntoView({ block: 'nearest' });
+    await waitFor(() => {
+      // The head is still inside the visible top edge of the scroll container, and the
+      // focused row is not hidden behind it (WCAG 2.4.11).
+      const headBox = head.getBoundingClientRect();
+      const lastBox = last.getBoundingClientRect();
+      void canvasElement;
+      expect(headBox.bottom).toBeGreaterThan(0);
+      expect(lastBox.top).toBeGreaterThanOrEqual(headBox.bottom - 1);
+    });
+  },
+});
+
+export const StickyHeaderInModal1280: Story = stickyHeaderInModalAt(1280);
+export const StickyHeaderInModal375: Story = stickyHeaderInModalAt(375);
