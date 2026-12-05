@@ -1,0 +1,28 @@
+# Release notes
+
+## 0.9.0-rc.0 — component registry metadata (AIN-430)
+
+This minor-version prerelease adds palette metadata to the public component registry.
+It is published under `next`; it does not replace the stable `latest` release.
+
+- Form components declare `formAllowed: true` and a plain-language `summary` of at
+  most 80 characters. The build validator rejects missing, blank, oversized or
+  generator-oriented summaries. Omitted `formAllowed` defaults to `false`.
+- Optional `placement` accepts `any` (the default) or `topLevelOnly`. The latter
+  requires a nonempty `placementReason`. Requested coverage is top-level only,
+  because its coverage collection belongs to the whole submission.
+- Generator-facing `description` remains separate and unchanged by this addition.
+  The generator continues reading `description`; palette metadata is not generator
+  input. Existing shapes remain compatible with the additive registry fields.
+- Storybook's **Foundations/Component registry** documents summaries and placement
+  reasons. EnsuredUI's disabled palette behavior is tracked separately by AIN-253.
+
+Consumers must update their package lockfiles to the intended XDS release and sync
+all three generated catalogs together: EnsuredAPI and EnsuredPipelineShared
+`src/formCatalog/xds-components.json`, and EnsuredUI `src/schema/xds-components.json`.
+Use `scripts/sync-schema-registry.mjs` from the matching XDS source, then verify
+`check:schema-registry` and the application's published-package parity checks.
+Do not edit generated copies manually or remove the parity guard.
+
+Package publication does not establish final sprint-to-default delivery or
+application deployment. Those retain their existing verification requirements.
