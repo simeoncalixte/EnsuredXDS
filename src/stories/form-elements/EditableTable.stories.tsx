@@ -597,6 +597,26 @@ export const ReadOnly: Story = {
   },
 };
 
+/** AIN-523 AC4: the read-only scroll region is Tab-reachable; light-theme capture of its shared focus ring. */
+export const ReadOnlyScrollRegionLight: Story = {
+  name: 'Read-only overflow (light): scroll region takes keyboard focus',
+  decorators: themed('light', 900),
+  parameters: storyViewport(1280),
+  render: () => (
+    <Harness
+      readOnly
+      readOnlyReason="Read-only: v3 was submitted on 24 Nov 2026. Start a new draft to change it."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole('region', { name: /Buildings schedule, scrollable table/ });
+    await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    await expect(region).toHaveAttribute('tabindex', '0');
+  },
+};
+
 export const Empty: Story = {
   name: 'Empty (first use)',
   decorators: themed('dark'),
@@ -843,5 +863,22 @@ export const Narrow375Light: Story = {
     await expect(canvas.queryByRole('grid')).toBeNull();
     await expectNarrowTotals(canvas);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+  },
+};
+
+/** AIN-461 a: the overflowing scroller is a named, marked region in edit mode (grid cells scroll it). */
+export const ScrollRegionEditMode: Story = {
+  name: 'Scroll region: named and marked while overflowing (edit mode)',
+  decorators: themed('dark', 900),
+  parameters: storyViewport(1280),
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole('region', { name: /Buildings schedule, scrollable table/ });
+    await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    // In edit mode the grid cells take focus and scroll the region, so it adds no tab stop.
+    await expect(region).not.toHaveAttribute('tabindex');
+    await expect(canvas.getByRole('grid', { name: 'Buildings schedule' })).toBeInTheDocument();
   },
 };

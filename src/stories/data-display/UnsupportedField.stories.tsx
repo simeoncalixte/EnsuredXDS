@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { within, userEvent, expect } from '@storybook/test';
+import { within, userEvent, expect, waitFor } from '@storybook/test';
 import UnsupportedField from '../../components/UnsupportedField.js';
 
 const meta: Meta<typeof UnsupportedField> = {
@@ -116,7 +116,8 @@ export const ArrayOfRecords: Story = {
     const region = within(group).getByRole('region', {
       name: 'Schedule of locations: stored records',
     });
-    await expect(region).toHaveAttribute('tabindex', '0');
+    // The region is focusable only while its table overflows (AIN-461 d); at 1280 it fits.
+    await expect(region).toHaveAttribute('data-xds-scroll-region');
     const table = within(region).getByRole('table');
     // Union of keys across all rows: no column is dropped.
     for (const col of ['locationId', 'address', 'tiv', 'construction', 'sprinklered']) {
@@ -209,4 +210,18 @@ export const NarrowViewport: Story = {
       </div>
     ),
   ],
+};
+
+/** AIN-461 d: the stored-records table scrolls inside a named, marked, focusable region. */
+export const ScrollRegionNarrow: Story = {
+  ...NarrowViewport,
+  name: 'Scroll region: named, marked and reachable by Tab (narrow)',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole('region', { name: /stored records/ });
+    await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    await expect(region).toHaveAttribute('tabindex', '0');
+    await userEvent.tab();
+    await waitFor(() => expect(region).toHaveFocus());
+  },
 };
