@@ -68,3 +68,33 @@ export const ActiveLinkAtEnd: Story = {
   play: undefined,
 };
 export const NoOverflow: Story = { args: { items: items.slice(0, 2) } };
+
+/** AIN-461 c: the link rail is a marked, focusable scroll region while it overflows. */
+export const ScrollRegionMobile: Story = {
+  ...Mobile,
+  name: 'Scroll region: marked, named and reachable by Tab (mobile)',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rail = canvas.getByRole('navigation', { name: 'Applications' });
+    await waitFor(() => expect(rail).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    // The links are the tab stops, so the rail adds none (no duplicate stop before them).
+    await expect(rail).not.toHaveAttribute('tabindex');
+    const firstLink = within(rail).getAllByRole('link')[0];
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let i = 0; i < 8 && !rail.contains(document.activeElement); i += 1) {
+      await userEvent.tab();
+    }
+    // Real Tab presses land on the first link, never on the rail itself.
+    await expect(firstLink).toHaveFocus();
+    await expect(rail).not.toHaveFocus();
+  },
+};
+export const ScrollRegionFits: Story = {
+  ...NoOverflow,
+  name: 'Scroll region: fits, adds no tab stop',
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement).getByRole('navigation', { name: 'Applications' });
+    await expect(rail).toHaveAttribute('data-xds-scroll-region', '');
+    await expect(rail).not.toHaveAttribute('tabindex');
+  },
+};
