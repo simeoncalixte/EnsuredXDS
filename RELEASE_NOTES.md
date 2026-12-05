@@ -1,5 +1,23 @@
 # Release notes
 
+## 0.9.0-rc.1 — ChangeDiff (AIN-264)
+
+Adds the public `ChangeDiff` component and `xds.change-diff` registry entry for
+shape proposal and submission-version comparison. Summary, inline and responsive
+side-by-side layouts show full paths, detached/seam markers, exact same-currency
+deltas, human/AI/system provenance, evidence and controlled opt-in selection.
+The component is presentational: it fetches and persists nothing.
+
+This additive prerelease is published under `next`. Consumers can pin
+`@simeoncalixte/ensured-xds@0.9.0-rc.1` (or their existing package alias) and import
+`ChangeDiff` from the public package entry point. Existing API/UI/Shared catalog
+projections and generator policy are unchanged. `latest` stays on the stable
+release. No application deployment or completed editor/history workflow is implied.
+
+The owner waived pre-publication Design Review to unblock consumers. Non-blocking
+visual improvement reviews are tracked by AIN-572 (comparison layouts) and AIN-573
+(proposal selection); this release does not claim independent design approval.
+
 ## 0.9.0-rc.0 — component registry metadata (AIN-430)
 
 This minor-version prerelease adds palette metadata to the public component registry.
