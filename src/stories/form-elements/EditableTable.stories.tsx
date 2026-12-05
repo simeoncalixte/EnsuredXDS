@@ -597,6 +597,26 @@ export const ReadOnly: Story = {
   },
 };
 
+/** AIN-523 AC4: the read-only scroll region is Tab-reachable; light-theme capture of its shared focus ring. */
+export const ReadOnlyScrollRegionLight: Story = {
+  name: 'Read-only overflow (light): scroll region takes keyboard focus',
+  decorators: themed('light', 900),
+  parameters: storyViewport(1280),
+  render: () => (
+    <Harness
+      readOnly
+      readOnlyReason="Read-only: v3 was submitted on 24 Nov 2026. Start a new draft to change it."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole('region', { name: /Buildings schedule, scrollable table/ });
+    await waitFor(() => expect(region).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    await expect(region).toHaveAttribute('tabindex', '0');
+  },
+};
+
 export const Empty: Story = {
   name: 'Empty (first use)',
   decorators: themed('dark'),
