@@ -676,3 +676,42 @@ The land sample is derived from Natural Earth 110m public-domain topology, using
 a two-degree longitude/latitude grid. The current film camera and scene objects
 are an initial implementation; full page composition, labels/choreography against
 the approved storyboard, accessibility and performance acceptance remain open.
+
+### ChangeDiff (`xds.change-diff`, AIN-264)
+
+`ChangeDiff` is a presentational audit register for AIN-254 and an operation summary
+for AIN-253. Supply server-computed `changes` with stable unique `id`, complete
+canonical `path`, `label`, and `kind`; it never fetches, infers field matches, applies
+operations, restores data, or computes an overall change count. A form `seam` is
+context, not a second detached-value change. Supply a removed/detached field once.
+
+Use `layout="side-by-side"` (stacks on narrow screens), `inline`, or `summary`;
+`groupBy="section"` uses the supplied section label, while `kind` groups by marker.
+Groups longer than `collapseAfter` (default 20) start collapsed and remain keyboard
+operable. `loading` and `error` suppress stale data; `onRetry` delegates to the host.
+
+Money values are `{ amount: "17900000.00", currency: "USD" }`. The stored decimal
+string is displayed without rounding. A same-currency delta uses BigInt scaled to
+the greater input precision; different currencies get an explanatory note and no
+conversion. Numeric money inputs and exponent notation cannot produce a delta.
+`formatValue(path, value)` supports domain-specific presentation; the host must
+preserve precision. Null, zero and false remain distinct.
+
+`changedIn` names the version, actor and actor type. `provenance.actor` shares the
+`user | ai | system` vocabulary. AI is labelled “AI-proposed”; `acceptedBy` and an
+explicit-offset `acceptedAt` show the human approver and UTC time. Optional operation
+number/name, rationale, effect and evidence support the proposal review summary.
+Evidence links accept HTTP(S) or relative URLs only and never trigger a fetch here.
+
+Selection is controlled via `selectable`, `selectedIds` and `onSelectionChange`.
+Nothing is preselected by default. Refused rows carry `disabledReason`, linked to
+the checkbox; they and seam rows are never emitted in the selected set. The host
+owns accept-all, accept-selected, rejection, stale proposal revalidation and save.
+
+Evidence: `Data Display/Change diff` has comparison, inline, kind grouping, light
+comparison, controlled keyboard selection/refusal, AI provenance, exact money,
+cross-currency, long collapsed groups, empty, loading and failure/retry plays.
+Run `npm run build-storybook` then `node scripts/run-stories.mjs --title
+"Data Display/Change diff" --expect 13 --widths 1280,768,375`. Unit coverage in
+`test/change-diff.test.mjs` runs under `npm test`. This is not evidence that either
+consumer workflow or the parent AIN-234 has been delivered.

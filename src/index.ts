@@ -129,3 +129,5 @@ export type {
   FormContentsGroup,
   FormContentsGroupItem,
 } from './components/FormContents.js';
+
+export * from './components/ChangeDiff.js';

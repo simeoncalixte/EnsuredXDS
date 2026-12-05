@@ -249,3 +249,5 @@ export type {
   FormSectionStatus,
   FormSectionHeadingLevel,
 } from './FormSection.js';
+
+export * from './ChangeDiff.js';

@@ -1079,6 +1079,87 @@
           }
         }
       }
+    },
+    {
+      "id": "xds.change-diff",
+      "version": 1,
+      "export": "@ensured/xds/components/ChangeDiff",
+      "kind": "composite",
+      "fieldTypes": [],
+      "formAllowed": false,
+      "description": "Presentational change register and controlled AI proposal summary. Shows canonical paths, added/removed/moved/shape/seam text markers, detached values, exact decimal money and same-currency deltas, provenance and evidence. Fetches nothing; selection starts empty and refused operations cannot be selected.",
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "path", "label", "kind"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": ["value", "added", "removed", "moved", "shape", "seam"]
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                {
+                  "type": "object",
+                  "required": ["amount", "currency"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                {
+                  "type": "object",
+                  "required": ["amount", "currency"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "detached": {
+              "type": "boolean"
+            },
+            "disabledReason": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   ],
   "policyVersion": 1,
