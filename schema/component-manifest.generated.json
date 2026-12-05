@@ -41090,6 +41090,206 @@
           "reason": "Unresolved, unconstrained, or unsupported type"
         }
       ]
+    },
+    {
+      "id": "xds.change-diff",
+      "version": 1,
+      "export": "@ensured/xds/components/ChangeDiff",
+      "kind": "composite",
+      "fieldTypes": [],
+      "formAllowed": false,
+      "description": "Presentational change register and controlled AI proposal summary. Shows canonical paths, added/removed/moved/shape/seam text markers, detached values, exact decimal money and same-currency deltas, provenance and evidence. Fetches nothing; selection starts empty and refused operations cannot be selected.",
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "path",
+            "label",
+            "kind"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "value",
+                "added",
+                "removed",
+                "moved",
+                "shape",
+                "seam"
+              ]
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "detached": {
+              "type": "boolean"
+            },
+            "disabledReason": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "collapseAfter": {
+            "type": "number",
+            "description": "Collapse long groups initially, without hiding their change count."
+          },
+          "emptyMessage": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "fromLabel": {
+            "type": "string"
+          },
+          "groupBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "section"
+              },
+              {
+                "type": "string",
+                "const": "kind"
+              }
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "inline"
+              },
+              {
+                "type": "string",
+                "const": "side-by-side"
+              }
+            ]
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "selectable": {
+            "type": "boolean"
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Controlled selection, empty by default; refused operations can never be selected."
+          },
+          "toLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "changes",
+          "required": true,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "formatValue",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onSelectionChange",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        }
+      ]
     }
   ],
   "policyVersion": 1,

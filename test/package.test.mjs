@@ -81,18 +81,19 @@ test('a packed artifact builds in a separate consumer with exported components, 
       join(temp, 'main.jsx'),
       `import React from 'react';
       import { createRoot } from 'react-dom/client';
-      import { XdsThemeProvider, Button } from '@ensured/xds';
+      import { XdsThemeProvider, Button, ChangeDiff } from '@ensured/xds';
       import Card from '@ensured/xds/components/Card';
       import '@ensured/xds/colors.css';
       import '@ensured/xds/styles.css';
-      createRoot(document.getElementById('root')).render(<XdsThemeProvider><Card><Button>Shared library</Button></Card></XdsThemeProvider>);`,
+      createRoot(document.getElementById('root')).render(<XdsThemeProvider><Card><Button>Shared library</Button><ChangeDiff changes={[]} /></Card></XdsThemeProvider>);`,
     );
     writeFileSync(
       join(temp, 'check.ts'),
-      `import { Button, XdsThemeProvider } from '@ensured/xds';
+      `import { Button, XdsThemeProvider, ChangeDiff } from '@ensured/xds';
       import type { ComponentProps } from 'react';
       const props: ComponentProps<typeof Button> = { children: 'Typed consumer' };
-      export { props, XdsThemeProvider };`,
+      const diff: ComponentProps<typeof ChangeDiff> = { changes: [{ id: 'v', path: 'Location / Value', label: 'Value', kind: 'value', before: { amount: '9007199254740993.01', currency: 'USD' }, after: null }] };
+      export { props, diff, XdsThemeProvider };`,
     );
     execFileSync(
       join(root, 'node_modules/.bin/tsc'),
