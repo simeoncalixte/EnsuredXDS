@@ -4,7 +4,8 @@
     "noEmit": true,
     "lib": ["DOM", "DOM.Iterable", "ES2021"],
     "declaration": false,
-    "rootDir": "."
+    "rootDir": ".",
+    "resolveJsonModule": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx"],
   "exclude": []

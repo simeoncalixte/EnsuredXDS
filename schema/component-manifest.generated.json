@@ -11,6 +11,8 @@
         "date"
       ],
       "description": "Single-line text or date",
+      "formAllowed": true,
+      "summary": "A short answer, such as a name or reference.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -2080,6 +2082,8 @@
         "percentage"
       ],
       "description": "Numeric input with units and constraints",
+      "formAllowed": true,
+      "summary": "A number with a unit, such as kW or square metres.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -4127,6 +4131,8 @@
         "radio"
       ],
       "description": "Single choice from a picklist",
+      "formAllowed": true,
+      "summary": "One answer from a list you define.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -6059,6 +6065,8 @@
         "multiselect"
       ],
       "description": "Multiple choices from a picklist",
+      "formAllowed": true,
+      "summary": "Any number of answers from a list you define.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -8109,6 +8117,8 @@
         "textarea"
       ],
       "description": "Multi-line text",
+      "formAllowed": true,
+      "summary": "A paragraph, such as a description of operations.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -10074,6 +10084,10 @@
       "binding": "coverages",
       "scope": "subject",
       "description": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+      "formAllowed": true,
+      "summary": "The coverages requested for the whole submission, with limits and deductibles.",
+      "placement": "topLevelOnly",
+      "placementReason": "Coverage belongs to the whole submission, so it can only sit at the top level of the form.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -10244,6 +10258,8 @@
         "currency"
       ],
       "description": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
+      "formAllowed": true,
+      "summary": "An exact amount with its currency.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -12372,6 +12388,8 @@
         "boolean"
       ],
       "description": "Boolean on/off switch.",
+      "formAllowed": true,
+      "summary": "A yes or no answer.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -20593,6 +20611,14 @@
                   }
                 ],
                 "description": "Stack below 600 px, or use `always` inside narrow panels at any viewport."
+              },
+              "stickyHeader": {
+                "type": "boolean",
+                "description": "Keeps the column heads visible while the table scrolls inside its nearest scroll\ncontainer, e.g. a Modal body holding a long ledger (AIN-552). Not applied in the stacked\nlayout, which has no head row. The table then does not scroll sideways by itself, so use\nit where the table fits its container."
+              },
+              "stickyOffset": {
+                "type": "number",
+                "description": "Distance in px from the top edge of the scroll container at which sticky heads stop. Use a positive value for a container that already has a sticky element at the top, and a negative one equal to the container's top padding (a Modal body) so rows do not show above the heads. Defaults to 0."
               }
             }
           }
@@ -20630,7 +20656,19 @@
           "branch": 1
         },
         {
+          "name": "pairSelection",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
           "name": "rowActions",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
+          "name": "rowDividerBefore",
           "required": false,
           "reason": "Function or constructor supplied by the UI",
           "branch": 1
@@ -37559,6 +37597,195 @@
       ]
     },
     {
+      "id": "xds.structure-tree",
+      "version": 1,
+      "export": "@ensured/xds/components/StructureTree",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "WAI-ARIA tree of a submission shape: sections, sub-sections up to maxDepth and their components, with locked, repeatable and AI-proposed/new markers as text; keyboard reorder (Alt+Up/Down), Move-to listbox (M) with reasons, rename (F2) and remove, announced politely; every change is a callback. Kind and lock tags sit in a trailing column with indent guides per level. toolbar={false} hides the built-in toolbar, and getStructureTreeActionState(nodes, selectedId, options) gives an inspector the same per-action state and reasons.",
+      "dataSchema": {
+        "$defs": {
+          "node": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "section",
+                  "subsection",
+                  "component"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kindLabel": {
+                "type": "string"
+              },
+              "componentRef": {
+                "type": "string"
+              },
+              "repeatable": {
+                "type": "boolean"
+              },
+              "locked": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "markers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "ai",
+                    "new"
+                  ]
+                }
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/node"
+                }
+              }
+            }
+          }
+        },
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/node"
+        }
+      },
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "disabledAddReason": {
+            "type": "string",
+            "description": "When set, every add control is disabled and points to this reason (e.g. \"This shape is published. Create a new version to edit it.\")."
+          },
+          "emptyMessage": {
+            "type": "string",
+            "description": "Shown when `nodes` is empty. Defaults to \"No sections yet. Add a section to start the shape.\""
+          },
+          "expandedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Controlled expansion. When omitted, every node starts expanded and the tree tracks it."
+          },
+          "label": {
+            "type": "string",
+            "description": "Accessible name of the tree, e.g. \"Commercial property shape\"."
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "maxDepth": {
+            "type": "number",
+            "description": "Deepest level a section or sub-section can sit at. Components can go inside any of them. Defaults to 3."
+          },
+          "readOnly": {
+            "type": "boolean",
+            "description": "Navigation and selection only: no toolbar, no keyboard edits."
+          },
+          "selectedId": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Controlled selection. Selection follows focus."
+          },
+          "toolbar": {
+            "type": "boolean",
+            "description": "Show the built-in add / move / remove toolbar above the tree (default `true`). Pass `false`\nwhen the page puts these actions elsewhere, e.g. in an inspector; use\n`getStructureTreeActionState` there so it shows the same enabled state and reasons.\nKeyboard edits (Alt+arrows, M, F2, Delete) still work."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "excludedProps": [
+        {
+          "name": "announce",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "nodes",
+          "required": true,
+          "reason": "Recursive or deeply nested type requires an explicit schema"
+        },
+        {
+          "name": "onAddChild",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onLockedAttempt",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRemove",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRename",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onReorder",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onSelect",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onToggle",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        }
+      ]
+    },
+    {
       "id": "xds.status-toast",
       "version": 1,
       "export": "@ensured/xds/components/StatusToast",
@@ -37736,6 +37963,87 @@
           "name": "value",
           "required": false,
           "reason": "Owned by the UI renderer/data binding"
+        }
+      ]
+    },
+    {
+      "id": "xds.field-group",
+      "version": 1,
+      "export": "@ensured/xds/components/FieldGroup",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            ],
+            "description": "Lay the children out in a grid. Pass a count (1–4) for equal columns, or an array of\nrelative weights such as `[2, 1, 1]` (rendered as `2fr 1fr 1fr`) when one field needs\nmore room. Below a 640 px container width the grid always drops to one column. Fields\nalign to the top of their row, so an error under one field doesn't move its neighbours.\nLeave it out to stack children as given."
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ],
+            "description": "1 (default) for a top-level group, 2 for a group inside another group. Nesting adds\nno indent: the second legend rule is enough. A third level isn't supported (the shape\nvalidator refuses it as `depth_exceeded`), and the component warns in development."
+          },
+          "id": {
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean",
+            "description": "The fields show their values as text (a submitted version, or no edit permission).\nThe group itself looks the same; the children render their own read-only state. The\nflag is exposed as `data-xds-readonly` for the renderer and tests."
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "children",
+          "required": true,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "legend",
+          "required": true,
+          "reason": "Non-JSON type"
         }
       ]
     },
@@ -40788,6 +41096,206 @@
           "name": "rows",
           "required": true,
           "reason": "Unresolved, unconstrained, or unsupported type"
+        }
+      ]
+    },
+    {
+      "id": "xds.change-diff",
+      "version": 1,
+      "export": "@ensured/xds/components/ChangeDiff",
+      "kind": "composite",
+      "fieldTypes": [],
+      "formAllowed": false,
+      "description": "Presentational change register and controlled AI proposal summary. Shows canonical paths, added/removed/moved/shape/seam text markers, detached values, exact decimal money and same-currency deltas, provenance and evidence. Fetches nothing; selection starts empty and refused operations cannot be selected.",
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "path",
+            "label",
+            "kind"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "value",
+                "added",
+                "removed",
+                "moved",
+                "shape",
+                "seam"
+              ]
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "detached": {
+              "type": "boolean"
+            },
+            "disabledReason": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "collapseAfter": {
+            "type": "number",
+            "description": "Collapse long groups initially, without hiding their change count."
+          },
+          "emptyMessage": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "fromLabel": {
+            "type": "string"
+          },
+          "groupBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "section"
+              },
+              {
+                "type": "string",
+                "const": "kind"
+              }
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "summary"
+              },
+              {
+                "type": "string",
+                "const": "inline"
+              },
+              {
+                "type": "string",
+                "const": "side-by-side"
+              }
+            ]
+          },
+          "loading": {
+            "type": "boolean"
+          },
+          "selectable": {
+            "type": "boolean"
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Controlled selection, empty by default; refused operations can never be selected."
+          },
+          "toLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "excludedProps": [
+        {
+          "name": "changes",
+          "required": true,
+          "reason": "Non-JSON type"
+        },
+        {
+          "name": "formatValue",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "onSelectionChange",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
         }
       ]
     }

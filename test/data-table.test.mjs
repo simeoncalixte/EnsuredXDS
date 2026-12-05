@@ -247,6 +247,74 @@ test('DataTable wraps non-stacked tables in a named scroll region (AIN-372)', ()
     assert.match(legacyNamed, /aria-label="Tranches"/);
   }));
 
+test('DataTable pairSelection: native radio groups per column, names, non-selectable reason (AIN-393)', () =>
+  withDataTable(({ DataTable }) => {
+    const data = [
+      { id: 'v3', version: 'v3' },
+      { id: 'v2', version: 'v2', abandoned: true },
+      { id: 'v1', version: 'v1' },
+    ];
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: [{ key: 'version', header: 'Version' }],
+        data,
+        caption: 'Versions',
+        pairSelection: {
+          fromId: 'v1',
+          toId: 'v3',
+          onChange: () => {},
+          rowLabel: (row) => row.version,
+          isSelectable: (row) =>
+            row.abandoned ? { selectable: false, reason: 'abandoned draft' } : true,
+          legend: 'Choose two versions to compare',
+        },
+      }),
+    );
+    const radios = [...html.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0]);
+    assert.equal(radios.length, 4, 'two selectable rows × two columns');
+    const names = radios.map((r) => r.match(/name="([^"]+)"/)[1]);
+    assert.equal(new Set(names).size, 2, 'one shared name per column');
+    assert.ok(radios.some((r) => /aria-label="Compare from v1"/.test(r) && /checked/.test(r)));
+    assert.ok(radios.some((r) => /aria-label="Compare to v3"/.test(r) && /checked/.test(r)));
+    assert.doesNotMatch(html, /Compare from v2/);
+    assert.match(html, /v2: abandoned draft/);
+    // aria-describedby points at a real id inside the caption.
+    const describedBy = radios[0].match(/aria-describedby="([^"]+)"/)[1];
+    assert.match(html, new RegExp(`id="${describedBy}"[^>]*>Choose two versions to compare<`));
+    assert.match(html, /<th[^>]*scope="col"[^>]*>From<\/th><th[^>]*scope="col"[^>]*>To<\/th>/);
+    assert.equal((html.match(/data-xds-pair="selected"/g) ?? []).length, 2);
+  }));
+
+test('DataTable rowDividerBefore: one spanning, non-interactive row before the matching row (AIN-393)', () =>
+  withDataTable(({ DataTable }) => {
+    const data = [{ id: 'b' }, { id: 'a' }];
+    const columns = [
+      { key: 'id', header: 'Id' },
+      { key: 'x', header: 'X', render: () => 'x' },
+    ];
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns,
+        data,
+        rowKey: (row) => row.id,
+        rowActions: () => 'act',
+        pairSelection: { onChange: () => {}, rowLabel: (row) => row.id },
+        rowDividerBefore: (row) => (row.id === 'a' ? 'Form changed' : null),
+      }),
+    );
+    const dividers = html.match(/<tr data-xds-row-divider="">.*?<\/tr>/g) ?? [];
+    assert.equal(dividers.length, 1);
+    // 2 pair columns + 2 data columns + actions = 5.
+    assert.match(dividers[0], /<td[^>]*colSpan="5"[^>]*><span[^>]*>Form changed<\/span><\/td>/i);
+    assert.doesNotMatch(dividers[0], /<input|<button|tabindex/);
+    assert.ok(html.indexOf('Form changed') < html.indexOf('Compare from a'));
+    assert.ok(html.indexOf('Form changed') > html.indexOf('Compare from b'));
+
+    // Without the props, output has no pair columns or dividers.
+    const plain = renderToStaticMarkup(React.createElement(DataTable, { columns, data }));
+    assert.doesNotMatch(plain, /type="radio"|data-xds-row-divider/);
+  }));
+
 // AIN-451: column groups, row headers, cell colSpan, group footers and the highlight tone.
 const ledgerRows = [
   { currency: 'USD', sc: 4, sp: '1,240,000.00', pc: 3, pp: '986,512.40' },
@@ -387,4 +455,62 @@ test('DataTable columnGroups: group-start marker on every row after the first gr
       ),
       /data-xds-group-start/,
     );
+  }));
+
+// Merge regression (AIN-393 × AIN-451): the two pair columns sit outside every column group, so
+// the grouped header row, the colgroups and the footer each start with a 2-column spacer, and
+// group-break rows span every column.
+test('DataTable pairSelection with columnGroups: pair spacers keep every row the same width', () =>
+  withDataTable(({ DataTable }) => {
+    const html = renderToStaticMarkup(
+      React.createElement(DataTable, {
+        columns: ledgerColumns,
+        columnGroups: ledgerGroups,
+        data: ledgerRows,
+        rowKey: (row) => row.currency,
+        rowDividerBefore: (_row, index) => (index === 1 ? 'Sterling book' : undefined),
+        pairSelection: {
+          fromId: 'GBP',
+          toId: 'USD',
+          onChange: () => {},
+          rowLabel: (row) => row.currency,
+        },
+      }),
+    );
+    const colgroups = [...html.matchAll(/<colgroup span="(\d+)"/g)].map((m) => Number(m[1]));
+    assert.deepEqual(colgroups, [2, 1, 2, 2], 'pair colgroup, ungrouped currency, two bases');
+
+    const groupRow = html.match(/<tr[^>]*data-xds-group-row=""[^>]*>(.*?)<\/tr>/)[1];
+    assert.match(groupRow, /^<td[^>]*colSpan="2"[^>]*data-xds-pair-spacer=""/i);
+    const spans = (row) =>
+      [...row.matchAll(/<t[hd]\b[^>]*?>/g)].reduce((sum, [cell]) => {
+        const span = cell.match(/colSpan="(\d+)"/i);
+        return sum + (span ? Number(span[1]) : 1);
+      }, 0);
+    assert.equal(spans(groupRow), 7, 'group row covers 2 pair + 5 data columns');
+
+    const footRow = html.match(/<tfoot[^>]*>.*?<tr[^>]*>(.*?)<\/tr>/)[1];
+    assert.match(footRow, /^<td[^>]*colSpan="2"[^>]*data-xds-pair-spacer=""/i);
+    assert.equal(spans(footRow), 7, 'footer covers every column');
+
+    const divider = html.match(/<tr[^>]*data-xds-row-divider=""[^>]*>(.*?)<\/tr>/)[1];
+    assert.match(divider, /colSpan="7"/i);
+    assert.match(divider, /Sterling book/);
+
+    const bodyRows = [...html.matchAll(/<tr[^>]*data-xds-row-tone[^>]*>(.*?)<\/tr>/g)].map(
+      (m) => m[1],
+    );
+    assert.equal(bodyRows.length, 2);
+    for (const row of bodyRows)
+      assert.equal(spans(row), 7, 'pair cells + data cells (with colSpan)');
+    // The group rule lands on the first column of the second basis (6th cell), not on a pair cell.
+    const firstCells = [...bodyRows[0].matchAll(/<t[hd]\b[^>]*?>/g)].map(([cell]) => cell);
+    assert.deepEqual(
+      firstCells
+        .map((cell, index) => (cell.includes('data-xds-group-start') ? index : -1))
+        .filter((i) => i >= 0),
+      [5],
+    );
+    assert.match(firstCells[0], /data-xds-pair-cell="from"/);
+    assert.match(firstCells[1], /data-xds-pair-cell="to"/);
   }));

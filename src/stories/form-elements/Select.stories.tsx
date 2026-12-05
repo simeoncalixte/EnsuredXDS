@@ -61,3 +61,38 @@ export const SelectsAnOption: Story = {
     ).toBe(true);
   },
 };
+
+const longLabel =
+  'Excess of loss, per-risk, second layer, aggregate annual deductible with reinstatement premium';
+
+/** AIN-504: exactly one chevron indicator, and long option text never runs under it (375 px). */
+export const LongOptionLabel: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 12, maxWidth: 343 }}>
+      <Select aria-label="Treaty structure" defaultValue="long">
+        <option value="long">{longLabel}</option>
+        <option value="qs">Quota share</option>
+      </Select>
+      <Select aria-label="Native arrow (bare)" bare defaultValue="qs">
+        <option value="qs">Quota share</option>
+      </Select>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole('combobox', { name: 'Treaty structure' }) as HTMLSelectElement;
+    const style = getComputedStyle(select);
+    // Native appearance is reset, so only the XDS glyph (aria-hidden) is drawn.
+    await expect(style.appearance).toBe('none');
+    const chevrons = canvasElement.querySelectorAll('[aria-hidden="true"]');
+    await expect(chevrons.length).toBe(1);
+    // The glyph sits inside the reserved right padding, never over the value text.
+    const glyph = chevrons[0].getBoundingClientRect();
+    const box = select.getBoundingClientRect();
+    await expect(glyph.left).toBeGreaterThanOrEqual(box.right - parseFloat(style.paddingRight) - 1);
+    // Bare keeps the native arrow.
+    const bare = canvas.getByRole('combobox', { name: 'Native arrow (bare)' });
+    await expect(getComputedStyle(bare).appearance).not.toBe('none');
+  },
+};

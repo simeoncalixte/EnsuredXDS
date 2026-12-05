@@ -40,3 +40,13 @@ jobs:
       - name: Deploy Storybook
         id: deployment
         uses: actions/deploy-pages@v4
+
+  merge-gate:
+    if: always()
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require tests and Storybook build
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: test "$BUILD_RESULT" = success

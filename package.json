@@ -1,6 +1,6 @@
 {
   "name": "@simeoncalixte/ensured-xds",
-  "version": "0.8.1",
+  "version": "0.9.0-rc.1",
   "type": "module",
   "description": "Shared React components and themes for Ensured applications",
   "files": [
@@ -48,7 +48,7 @@
     }
   },
   "scripts": {
-    "build": "node scripts/clean.mjs && npm run generate:dashboard-validators && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "build": "node scripts/clean.mjs && npm run check:component-registry && npm run generate:dashboard-validators && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "dev": "tsc -p tsconfig.build.json --watch",
     "prepare": "npm run build",
     "prepack": "npm run build",
@@ -56,6 +56,7 @@
     "build-storybook": "storybook build",
     "test": "npm run build && node --test --test-concurrency=1 \"test/*.test.mjs\"",
     "sync:schema-registry": "node scripts/sync-schema-registry.mjs",
+    "check:component-registry": "node scripts/validate-component-registry.mjs",
     "check:schema-registry": "node scripts/sync-schema-registry.mjs --check",
     "generate:component-manifest": "node scripts/generate-component-manifest.mjs",
     "test:component-manifest": "node --test test/component-manifest.test.mjs",

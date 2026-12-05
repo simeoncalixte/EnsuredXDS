@@ -7,9 +7,18 @@ const Wrapper = styled.div`
   position: relative;
 `;
 
-const StyledSelect = styled.select`
+// Non-bare selects reset the native arrow and draw one XDS chevron (AIN-504); `bare` keeps
+// the native arrow and has no glyph.
+const StyledSelect = styled.select<{ $single?: boolean }>`
   width: 100%;
   padding: ${spacing.sm + 2}px ${spacing.md - 2}px;
+  ${({ $single }) =>
+    $single
+      ? `appearance: none;
+  -webkit-appearance: none;
+  padding-right: ${spacing.xl}px;
+  text-overflow: ellipsis;`
+      : ''}
   border-radius: ${radii.lg - 2}px;
   background: ${colors.surfaceContainer};
   border: none;
@@ -43,10 +52,10 @@ export const Select: React.FC<React.ComponentPropsWithRef<'select'> & { bare?: b
     );
   return (
     <Wrapper>
-      <StyledSelect {...rest} style={style}>
+      <StyledSelect $single {...rest} style={style}>
         {children}
       </StyledSelect>
-      <Chevron>▾</Chevron>
+      <Chevron aria-hidden="true">▾</Chevron>
     </Wrapper>
   );
 };
