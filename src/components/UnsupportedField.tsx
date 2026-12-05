@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
+import { formatDecimalString } from './EditableTable.js';
 import { scrollRegionFocusCss, useScrollRegion } from '../scrollRegion.js';
 
 /**
@@ -68,17 +69,16 @@ const toText = (v: unknown): string => {
 const NUMERIC_TEXT = /^(-?)(0|[1-9]\d*)(\.\d+)?$/;
 
 /**
- * Numeric cell text with thousands grouping, built by string manipulation only so the exact
- * stored digits are kept (no float maths, no rounding). Returns null when the value isn't a
- * plain decimal (identifiers like "L-001", leading-zero codes like "02134", JSON, booleans).
+ * Numeric cell text, formatted by the shared exact-decimal formatter (formatDecimalString) so
+ * the stored digits are kept (no float maths, no rounding, no currency code or symbol added).
+ * Returns null when the value isn't a plain decimal (identifiers like "L-001", leading-zero
+ * codes like "02134", JSON, booleans).
  */
 const groupedNumber = (v: unknown): string | null => {
   if (typeof v !== 'number' && typeof v !== 'string') return null;
   if (typeof v === 'number' && !Number.isFinite(v)) return null;
-  const m = NUMERIC_TEXT.exec(String(v));
-  if (!m) return null;
-  const [, sign, int, frac = ''] = m;
-  return `${sign}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${frac}`;
+  const text = String(v);
+  return NUMERIC_TEXT.test(text) ? formatDecimalString(text) : null;
 };
 
 const Root = styled.div`
