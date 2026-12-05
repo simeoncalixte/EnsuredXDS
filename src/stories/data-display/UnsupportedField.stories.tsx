@@ -124,7 +124,7 @@ export const ArrayOfRecords: Story = {
       await expect(within(table).getByRole('columnheader', { name: col })).toBeInTheDocument();
     }
     await expect(within(table).getAllByRole('row')).toHaveLength(4);
-    await expect(within(table).getByText('6200000.50')).toBeInTheDocument();
+    await expect(within(table).getByText('6,200,000.50')).toBeInTheDocument();
   },
 };
 
@@ -223,5 +223,30 @@ export const ScrollRegionNarrow: Story = {
     await expect(region).toHaveAttribute('tabindex', '0');
     await userEvent.tab();
     await waitFor(() => expect(region).toHaveFocus());
+  },
+};
+
+/** AIN-524: numeric cells never wrap mid-value, are right-aligned and use grouped exact digits. */
+export const NumericCellsNeverWrap: Story = {
+  ...NarrowViewport,
+  name: 'Numeric cells: one line, right-aligned, grouped (narrow)',
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole('region', { name: /stored records/ });
+    const table = within(region).getByRole('table');
+    const tiv = within(table).getByText('18,500,000');
+    const cell = tiv.closest('td') as HTMLElement;
+    const style = getComputedStyle(cell);
+    await expect(style.whiteSpace).toBe('nowrap');
+    await expect(style.textAlign).toBe('right');
+    await expect(style.fontVariantNumeric).toContain('tabular-nums');
+    // One line: the value's box is no taller than a single line of text.
+    const lineHeight =
+      parseFloat(getComputedStyle(tiv).lineHeight) || parseFloat(style.fontSize) * 1.6;
+    await expect(tiv.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1);
+    await expect(within(table).getByText('6,200,000.50')).toBeVisible();
+    // Identifiers are not numeric columns and keep their stored text.
+    await expect(within(table).getByText('L-001').closest('td')).not.toHaveAttribute(
+      'data-numeric',
+    );
   },
 };

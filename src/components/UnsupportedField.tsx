@@ -65,6 +65,22 @@ const toText = (v: unknown): string => {
   }
 };
 
+const NUMERIC_TEXT = /^(-?)(0|[1-9]\d*)(\.\d+)?$/;
+
+/**
+ * Numeric cell text with thousands grouping, built by string manipulation only so the exact
+ * stored digits are kept (no float maths, no rounding). Returns null when the value isn't a
+ * plain decimal (identifiers like "L-001", leading-zero codes like "02134", JSON, booleans).
+ */
+const groupedNumber = (v: unknown): string | null => {
+  if (typeof v !== 'number' && typeof v !== 'string') return null;
+  if (typeof v === 'number' && !Number.isFinite(v)) return null;
+  const m = NUMERIC_TEXT.exec(String(v));
+  if (!m) return null;
+  const [, sign, int, frac = ''] = m;
+  return `${sign}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${frac}`;
+};
+
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -213,6 +229,22 @@ const Table = styled.table`
     vertical-align: top;
     border-bottom: 1px solid ${colors.outlineVariant};
   }
+  /* Text cells wrap at word boundaries; the stored-records region scrolls instead of breaking values. */
+  td {
+    overflow-wrap: break-word;
+  }
+  /* AIN-524: numbers are never split across lines and line up on the right. */
+  th[data-numeric='true'],
+  td[data-numeric='true'] {
+    text-align: right;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  td[data-numeric='true'] span {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
   th {
     font-family: ${typography.labelFamily};
     font-weight: ${typography.weights.medium};
@@ -283,15 +315,16 @@ const LongText: React.FC<{ text: string; limit: number }> = ({ text, limit }) =>
   );
 };
 
-const Cell: React.FC<{ value: unknown; limit: number; emptyLabel: string }> = ({
-  value,
-  limit,
-  emptyLabel,
-}) =>
+const Cell: React.FC<{
+  value: unknown;
+  limit: number;
+  emptyLabel: string;
+  numeric?: boolean;
+}> = ({ value, limit, emptyLabel, numeric }) =>
   isEmpty(value) ? (
     <Empty as="span">{emptyLabel}</Empty>
   ) : (
-    <LongText text={toText(value)} limit={limit} />
+    <LongText text={(numeric && groupedNumber(value)) || toText(value)} limit={limit} />
   );
 
 /**
@@ -324,6 +357,13 @@ export function UnsupportedField({
       for (const key of Object.keys(row)) {
         if (!columns.includes(key)) columns.push(key);
       }
+    // A column is numeric when every non-empty cell in it is a plain decimal.
+    const numericColumns = new Set(
+      columns.filter((c) => {
+        const cells = value.map((row) => row[c]).filter((x) => !isEmpty(x));
+        return cells.length > 0 && cells.every((x) => groupedNumber(x) !== null);
+      }),
+    );
     body = (
       <StoredRecordsScroll label={`${label}: stored records`}>
         <Table>
@@ -335,7 +375,7 @@ export function UnsupportedField({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c} scope="col">
+                <th key={c} scope="col" data-numeric={numericColumns.has(c) ? 'true' : undefined}>
                   {c}
                 </th>
               ))}
@@ -345,8 +385,13 @@ export function UnsupportedField({
             {value.map((row, i) => (
               <tr key={i}>
                 {columns.map((c) => (
-                  <td key={c}>
-                    <Cell value={row[c]} limit={truncateAt} emptyLabel="—" />
+                  <td key={c} data-numeric={numericColumns.has(c) ? 'true' : undefined}>
+                    <Cell
+                      value={row[c]}
+                      limit={truncateAt}
+                      emptyLabel="—"
+                      numeric={numericColumns.has(c)}
+                    />
                   </td>
                 ))}
               </tr>
