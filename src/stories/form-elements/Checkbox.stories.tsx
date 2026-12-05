@@ -86,6 +86,7 @@ const States: React.FC = () => (
     <Checkbox label="Unchecked" />
     <Checkbox label="Checked" defaultChecked />
     <Checkbox label="Error (unfilled)" aria-invalid="true" />
+    <Checkbox label="Error, checked" aria-invalid="true" defaultChecked />
     <Checkbox label="Disabled" disabled />
     <Checkbox label="Disabled checked" disabled defaultChecked />
   </div>
@@ -139,5 +140,61 @@ export const DisabledCheckedDimsLabel: Story = {
   play: async ({ canvasElement }) => {
     const label = within(canvasElement).getByText('Unavailable option');
     await expect(getComputedStyle(label).opacity).toBe('0.6');
+  },
+};
+
+// Checked + invalid keeps the info fill and the glyph; only the border turns to error.
+const CheckedInvalidPlay: Story['play'] = async ({ canvasElement }) => {
+  const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+  const style = getComputedStyle(box);
+  await expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(style.borderTopColor).not.toBe(style.backgroundColor);
+  await expect(getComputedStyle(box, '::before').content).toContain('\u2713');
+};
+
+export const CheckedInvalidDark: Story = {
+  render: () => (
+    <ForceTheme name="dark">
+      <Checkbox label="Attestation confirmed" aria-invalid="true" defaultChecked />
+    </ForceTheme>
+  ),
+  play: CheckedInvalidPlay,
+};
+
+export const CheckedInvalidLight: Story = {
+  render: () => (
+    <ForceTheme name="light">
+      <Checkbox label="Attestation confirmed" aria-invalid="true" defaultChecked />
+    </ForceTheme>
+  ),
+  play: CheckedInvalidPlay,
+};
+
+// The box stays 18px; the 24px (44px coarse / narrow) hit area is the label row.
+export const BoxSizeAndTarget: Story = {
+  args: { label: 'Sprinklered' },
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    await expect(getComputedStyle(box).width).toBe('18px');
+    const row = box.closest('label') as HTMLElement;
+    await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+  },
+};
+
+// Hover is a CSS :hover state, which synthetic userEvent cannot trigger; capture it with a real pointer.
+export const Hover: Story = {
+  args: { label: 'Hover me' },
+};
+
+export const Narrow375: Story = {
+  args: { label: 'Sprinklered' },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+};
+
+export const DisabledUsesTokensNotOpacity: Story = {
+  args: { label: 'Unavailable option', disabled: true, defaultChecked: true },
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    await expect(getComputedStyle(box).opacity).toBe('1');
   },
 };
