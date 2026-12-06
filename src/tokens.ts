@@ -20,6 +20,8 @@ export const typography = {
     "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial",
   bodyFamily: "'EB Garamond', Georgia, serif",
   headlineFamily: "'Newsreader', Georgia, serif",
+  // Heading family shared by PageTitle and SectionTitle (AIN-567).
+  displayFamily: 'Manrope, sans-serif',
   labelFamily: "'Space Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace",
   sizes: {
     xs: 12,

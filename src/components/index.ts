@@ -84,6 +84,7 @@ export {
   ListItem,
   ErrorText,
 } from './Typography.js';
+export type { SectionTitleSize } from './Typography.js';
 
 // Navigation Components
 export { default as Breadcrumb } from './Breadcrumb.js';

@@ -15,7 +15,7 @@ import { colors } from '../colors.js';
 
 // Page-level heading (renders <h1>).
 export const PageTitle = styled.h1`
-  font-family: Manrope, sans-serif;
+  font-family: ${typography.displayFamily};
   font-weight: ${typography.weights.bold + 100};
   font-size: ${typography.sizes['2xl'] - 4}px;
   color: ${colors.onSurfaceStrong};
@@ -24,10 +24,19 @@ export const PageTitle = styled.h1`
 
 // Panel or section heading that sits below a PageTitle (renders <h2>). Use
 // `as="h3"` for a nested section so the outline never skips a level.
-export const SectionTitle = styled.h2`
-  font-family: ${typography.headlineFamily};
+export type SectionTitleSize = 'lg' | 'md';
+
+const sectionTitleSizes: Record<SectionTitleSize, number> = {
+  lg: typography.sizes.lg, // 20 px
+  md: typography.sizes.md, // 16 px
+};
+
+export const SectionTitle = styled.h2.withConfig({
+  shouldForwardProp: (prop) => prop !== 'size',
+})<{ size?: SectionTitleSize }>`
+  font-family: ${typography.displayFamily};
   font-weight: ${typography.weights.semibold};
-  font-size: ${typography.sizes.lg}px;
+  font-size: ${({ size = 'lg' }) => sectionTitleSizes[size]}px;
   line-height: 1.3;
   color: ${colors.onSurfaceStrong};
   margin: 0 0 ${spacing.sm}px 0;
