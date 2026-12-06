@@ -1,1 +1,12 @@
-["xds.input", "xds.number", "xds.select", "xds.checkbox", "xds.textarea", "xds.requested-coverage"]
+[
+  "xds.input",
+  "xds.number",
+  "xds.select",
+  "xds.checkbox",
+  "xds.textarea",
+  "xds.requested-coverage",
+  "xds.editable-table",
+  "xds.record-list",
+  "xds.field-group",
+  "xds.currency"
+]
