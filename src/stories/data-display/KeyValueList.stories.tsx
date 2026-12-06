@@ -173,3 +173,33 @@ export const Dark1440 = responsive(themes[0], 1440);
 export const Light375 = responsive(themes[1], 375);
 export const Light768 = responsive(themes[1], 768);
 export const Light1440 = responsive(themes[1], 1440);
+
+/** AIN-558: QuoteStateStrip facts, four columns with a muted second line. Synthetic fixture. */
+const quoteStrip: KeyValueListItem[] = [
+  { label: 'Drafted', value: '23 Nov 2026, 15:42 UTC', sub: '10:42 EST, A. Okafor' },
+  { label: 'Supersedes', value: 'QUO-20931 v2', type: 'mono' },
+  { label: 'Valid until', value: '2026-12-21', type: 'date-only', sub: '28 days from sending' },
+  { label: 'Captures', value: 'Consent, reason', sub: 'with a reason' },
+];
+
+export const FourColumnsWithSub: Story = {
+  args: { items: quoteStrip, columns: 4 },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 1240 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvasElement.querySelector('dl') as HTMLElement;
+    // Breakpoints follow the viewport: 4 columns from 1200px, 2 from 600px, 1 below.
+    const width = window.innerWidth;
+    const expected = width >= 1200 ? 4 : width >= 600 ? 2 : 1;
+    expect(getComputedStyle(list).gridTemplateColumns.split(' ')).toHaveLength(expected);
+    // Each `sub` is a muted second dd under the same dt; the list keeps its dl semantics.
+    expect(canvasElement.querySelectorAll('dd[data-sub="true"]')).toHaveLength(3);
+    expect(canvas.getByText('10:42 EST, A. Okafor')).toBeInTheDocument();
+  },
+};

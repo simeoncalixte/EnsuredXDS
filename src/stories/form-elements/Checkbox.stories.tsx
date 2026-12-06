@@ -198,3 +198,47 @@ export const DisabledUsesTokensNotOpacity: Story = {
     await expect(getComputedStyle(box).opacity).toBe('1');
   },
 };
+
+/** AIN-558: a consent statement that wraps. Fixture is synthetic. */
+const consentStatement =
+  'I confirm the sum insured of USD 12,500,000 and the 30-day notice of cancellation have been explained to the insured, and that the attached statement of facts is complete and accurate to the best of my knowledge.';
+
+export const AlignStartWrapped: Story = {
+  args: { label: consentStatement, align: 'start' },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 360 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox');
+    const label = box.closest('label') as HTMLElement;
+    const text = label.querySelector('span') as HTMLElement;
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    expect(lineHeight).toBe(20);
+    // The 18px box is centred on the first 20px line: its top is 1px below the label top.
+    const boxTop = box.getBoundingClientRect().top - text.getBoundingClientRect().top;
+    expect(Math.round(boxTop)).toBe(1);
+    // The statement wraps, so the label is much taller than the box.
+    expect(label.getBoundingClientRect().height).toBeGreaterThan(40);
+  },
+};
+
+export const AlignCenterWrappedForComparison: Story = {
+  args: { label: consentStatement },
+  decorators: AlignStartWrapped.decorators,
+};
+
+export const AlignStartStates: Story = {
+  decorators: AlignStartWrapped.decorators,
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Checkbox align="start" label="Short statement (1 line)" />
+      <Checkbox align="start" label={consentStatement} defaultChecked />
+      <Checkbox align="start" label={consentStatement} aria-invalid="true" />
+      <Checkbox align="start" label={consentStatement} disabled defaultChecked />
+    </div>
+  ),
+};

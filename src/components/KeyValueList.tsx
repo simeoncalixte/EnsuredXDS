@@ -13,6 +13,9 @@ import { formatDateOnly } from '../formatDateOnly.js';
  */
 export type KeyValueListItemType = 'text' | 'date-only' | 'mono';
 
+/** Maximum column count. */
+export type KeyValueListColumns = 1 | 2 | 3 | 4;
+
 export type KeyValueListItem = {
   /** Stable key for React. Defaults to the label. */
   id?: string;
@@ -24,13 +27,15 @@ export type KeyValueListItem = {
   type?: KeyValueListItemType;
   /** Machine-readable date or datetime. Wraps the value in `<time dateTime>`. Set automatically for valid `date-only` values. */
   dateTime?: string;
+  /** Muted second line under the value, e.g. local time under UTC or "with a reason". Rendered as a second `dd`. */
+  sub?: string;
 };
 
 export type KeyValueListProps = {
   /** Terms and values, in reading order. */
   items: KeyValueListItem[];
-  /** Maximum columns at wide widths. 3 shows 3 columns at 1024 px and up, 2 from 600 px, and 1 below 600 px. Defaults to 1. */
-  columns?: 1 | 2 | 3;
+  /** Maximum columns at wide widths. 3 shows 3 columns at 1024 px and up, 4 shows 4 at 1200 px and up; both show 2 from 600 px, and every count shows 1 below 600 px. Defaults to 1. */
+  columns?: KeyValueListColumns;
   /** Shows a skeleton instead of the list and sets `aria-busy`. */
   loading?: boolean;
   /** Number of skeleton rows while loading. Defaults to the number of items, or 6 when there are none. */
@@ -51,7 +56,7 @@ const pulse = keyframes`
   50% { opacity: 0.55; }
 `;
 
-const gridColumns = css<{ $columns: 1 | 2 | 3 }>`
+const gridColumns = css<{ $columns: KeyValueListColumns }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: ${spacing.md}px ${spacing.lg}px;
@@ -63,15 +68,19 @@ const gridColumns = css<{ $columns: 1 | 2 | 3 }>`
   }
 
   @media (min-width: 1024px) {
+    grid-template-columns: repeat(${({ $columns }) => Math.min($columns, 3)}, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1200px) {
     grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
   }
 `;
 
-const Grid = styled.dl<{ $columns: 1 | 2 | 3 }>`
+const Grid = styled.dl<{ $columns: KeyValueListColumns }>`
   ${gridColumns}
 `;
 
-const SkeletonGrid = styled.div<{ $columns: 1 | 2 | 3 }>`
+const SkeletonGrid = styled.div<{ $columns: KeyValueListColumns }>`
   ${gridColumns}
 `;
 
@@ -94,6 +103,13 @@ const Value = styled.dd<{ $mono: boolean }>`
   font-family: ${({ $mono }) => ($mono ? typography.labelFamily : typography.fontFamily)};
   font-size: ${typography.sizes.sm}px;
   color: ${colors.text.primary};
+  overflow-wrap: anywhere;
+`;
+
+const Sub = styled.dd`
+  margin: 0;
+  font-size: ${typography.sizes.xs}px;
+  color: ${colors.onSurfaceVariant};
   overflow-wrap: anywhere;
 `;
 
@@ -207,6 +223,7 @@ export function KeyValueList({
           <Group key={item.id ?? item.label} data-type={type}>
             <Term>{item.label}</Term>
             <Value $mono={type === 'mono'}>{content}</Value>
+            {item.sub ? <Sub data-sub="true">{item.sub}</Sub> : null}
           </Group>
         );
       })}
