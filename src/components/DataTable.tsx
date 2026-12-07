@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { colors, withAlpha } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
+import Checkbox from './Checkbox.js';
 
 /**
  * Legacy fixed-shape row used by the original DataTable API.
@@ -185,7 +186,36 @@ export type DataTablePairSelection<T = any> = {
   legend?: string;
 };
 
+/**
+ * Row selection (AIN-568): a leading checkbox column for picking several rows, e.g. the lines to
+ * bind on a multi-line quote. Controlled: nothing is preselected and the table never stores the
+ * selection. A row that can't be selected shows a disabled, dashed checkbox and its reason as
+ * visible text wired to the box with `aria-describedby`. Select-all picks eligible rows only.
+ */
+export type DataTableRowSelectionNotSelectable = { selectable: false; reason: string };
+
+export type DataTableRowSelection<T = any> = {
+  /** Ids of the selected rows. */
+  selectedIds: string[];
+  /** Called with the whole next selection. */
+  onChange: (ids: string[]) => void;
+  /** Stable id per row. */
+  rowId: (row: T) => string;
+  /** Return `{ selectable: false, reason }` for rows that can't be picked, e.g. an expired line. */
+  isSelectable?: (row: T) => true | DataTableRowSelectionNotSelectable;
+  /** Fieldset legend naming the group, e.g. "Lines to bind on quote v2". */
+  legend: string;
+  /** Select-all label stating the count, e.g. "Select all 3 eligible lines". */
+  selectAllLabel?: string;
+  /** Row identifier used in each checkbox's accessible name: "Select Property line". */
+  rowLabel?: (row: T) => string;
+  /** Read-only: the selection column and select-all are not rendered. */
+  readOnly?: boolean;
+};
+
 export type DataTableGenericPropsWithExtensions<T = any> = DataTableGenericProps<T> & {
+  /** Adds a checkbox column for selecting several rows, with select-all for eligible rows (AIN-568). */
+  rowSelection?: DataTableRowSelection<T>;
   /** Adds From/To radio columns for picking two rows to compare (AIN-393). */
   pairSelection?: DataTablePairSelection<T>;
   /**
@@ -473,6 +503,14 @@ const GenericTable = styled(Table)<{
           padding-left: ${spacing.sm}px;
         }
 
+        & > tbody > tr > td[data-xds-select-cell] {
+          min-height: 44px;
+        }
+
+        & [data-xds-select-cell] label {
+          min-height: 44px;
+        }
+
         & [data-xds-pair-target] {
           min-height: 44px;
           min-width: 44px;
@@ -647,6 +685,70 @@ const DividerLine = styled.span`
     min-width: ${spacing.md}px;
     border-top: 1px dashed ${colors.outlineVariant};
   }
+`;
+
+const SelectFieldset = styled.fieldset`
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+`;
+
+const SelectLegend = styled.legend`
+  ${visuallyHidden}
+`;
+
+const SelectAllBar = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${spacing.md}px;
+  padding: ${spacing.xs}px ${spacing.sm}px;
+  font-family: ${typography.fontFamily};
+  font-size: ${typography.sizes.sm}px;
+  color: ${colors.onSurface};
+  border-bottom: 1px solid ${colors.outlineVariant};
+`;
+
+const SelectCount = styled.span`
+  margin-left: auto;
+  font-size: ${typography.sizes.xs}px;
+  color: ${colors.onSurfaceVariant};
+  font-variant-numeric: tabular-nums;
+`;
+
+const SelectCell = styled.td`
+  width: 1%;
+  padding: ${spacing.xs}px ${spacing.sm}px;
+  vertical-align: middle;
+`;
+
+const SelectHeader = styled.th`
+  width: 1%;
+  padding: 0;
+`;
+
+/** Disabled box: dashed outline so "can't select" is not carried by the greyed fill alone. */
+const NotSelectable = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${spacing.sm}px;
+  & > label {
+    outline: 1px dashed ${colors.outline};
+    outline-offset: 1px;
+    padding: 0 ${spacing.xs}px;
+    border-radius: ${radii.sm}px;
+  }
+`;
+
+const SelectReason = styled.span`
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  font-family: ${typography.fontFamily};
+  font-size: ${typography.sizes.xs}px;
+  line-height: 1.3;
+  color: ${colors.onSurfaceVariant};
+  white-space: normal;
 `;
 
 const PairCell = styled.td`
@@ -858,13 +960,16 @@ function GenericDataTable<T>({
   regionLabel,
   columnGroups,
   pairSelection,
+  rowSelection,
   rowDividerBefore,
 }: DataTableGenericPropsWithExtensions<T>) {
   const captionId = useId();
   const pairName = useId();
   const legendId = `${pairName}-legend`;
   const pair = pairSelection;
-  const columnCount = columns.length + (rowActions ? 1 : 0) + (pair ? 2 : 0);
+  const sel = rowSelection && !rowSelection.readOnly ? rowSelection : undefined;
+  const selName = `${pairName}-select`;
+  const columnCount = columns.length + (rowActions ? 1 : 0) + (pair ? 2 : 0) + (sel ? 1 : 0);
   const grouped = Boolean(columnGroups && columnGroups.length > 0);
   const segments = grouped ? columnSegments(columns, columnGroups as DataTableColumnGroup[]) : [];
   const groupByColumn = new Map<string, DataTableColumnGroup>();
@@ -944,6 +1049,11 @@ function GenericDataTable<T>({
             </PairCell>
           </>
         ) : null}
+        {sel ? (
+          <SelectCell>
+            <SkeletonDisc aria-hidden="true" data-xds-select-skeleton="" />
+          </SelectCell>
+        ) : null}
         {columns.map((col, index) => (
           <BodyCell key={col.key} $align={col.align} {...groupStartAttr(index)}>
             <SkeletonBar $width={col.skeletonWidth ?? '70%'} />
@@ -981,6 +1091,47 @@ function GenericDataTable<T>({
         : rowKey
           ? rowKey(row, rowIndex)
           : String((row as { id?: unknown }).id ?? rowIndex);
+    const renderSelectCell = (row: T) => {
+      if (!sel) return null;
+      const id = sel.rowId(row);
+      const eligibility = sel.isSelectable?.(row) ?? true;
+      const name = sel.rowLabel?.(row) ?? id;
+      if (eligibility !== true) {
+        const reasonId = `${selName}-${id}-reason`;
+        return (
+          <SelectCell {...role('cell')} data-xds-select-cell="unavailable">
+            <NotSelectable>
+              <Checkbox
+                disabled
+                checked={false}
+                readOnly
+                aria-label={`Select ${name}`}
+                aria-describedby={reasonId}
+              />
+              <SelectReason id={reasonId} data-xds-select-reason="">
+                {eligibility.reason}
+              </SelectReason>
+            </NotSelectable>
+          </SelectCell>
+        );
+      }
+      const checked = sel.selectedIds.includes(id);
+      return (
+        <SelectCell {...role('cell')} data-xds-select-cell="">
+          <Checkbox
+            name={selName}
+            value={id}
+            checked={checked}
+            aria-label={`Select ${name}`}
+            onChange={() =>
+              sel.onChange(
+                checked ? sel.selectedIds.filter((x) => x !== id) : [...sel.selectedIds, id],
+              )
+            }
+          />
+        </SelectCell>
+      );
+    };
     const renderPairCells = (row: T, rowIndex: number) => {
       if (!pair) return null;
       const id = pairId(row, rowIndex);
@@ -1089,7 +1240,9 @@ function GenericDataTable<T>({
           $highlight={tone === 'highlight'}
           data-xds-row-tone={tone}
           {...(pair ? { 'data-xds-pair': paired ? 'selected' : '' } : {})}
+          {...(sel && sel.selectedIds.includes(sel.rowId(row)) ? { 'data-xds-selected': '' } : {})}
         >
+          {renderSelectCell(row)}
           {renderPairCells(row, rowIndex)}
           {cells}
           {rowActions ? <ActionsCell {...role('cell')}>{rowActions(row)}</ActionsCell> : null}
@@ -1186,6 +1339,7 @@ function GenericDataTable<T>({
       <thead {...role('rowgroup')} ref={headRef}>
         {grouped ? (
           <HeaderRow {...role('row')} data-xds-group-row="">
+            {sel ? <GroupSpacerCell /> : null}
             {pair ? <GroupSpacerCell colSpan={2} data-xds-pair-spacer="" /> : null}
             {segments.map((segment) =>
               segment.group ? (
@@ -1211,6 +1365,11 @@ function GenericDataTable<T>({
           </HeaderRow>
         ) : null}
         <HeaderRow {...role('row')}>
+          {sel ? (
+            <SelectHeader {...role('columnheader')} scope="col">
+              <VisuallyHidden>Select</VisuallyHidden>
+            </SelectHeader>
+          ) : null}
           {pair ? (
             <>
               <PairHeader {...role('columnheader')} scope="col">
@@ -1257,6 +1416,7 @@ function GenericDataTable<T>({
       {showFooter ? (
         <tfoot {...role('rowgroup')}>
           <tr {...role('row')}>
+            {sel ? <GroupSpacerCell /> : null}
             {pair ? <GroupSpacerCell colSpan={2} data-xds-pair-spacer="" /> : null}
             {segments.map((segment) =>
               segment.group?.footer !== undefined && segment.group.footer !== null ? (
@@ -1287,17 +1447,53 @@ function GenericDataTable<T>({
     </GenericTable>
   );
 
+  // Row selection (AIN-568): the fieldset names the group, and the select-all bar sits outside the
+  // table so it stays visible in the stacked layout, where the head row is visually hidden.
+  const withSelection = (node: React.ReactNode) => {
+    if (!sel) return node;
+    const eligibleIds = data
+      .filter((row) => (sel.isSelectable?.(row) ?? true) === true)
+      .map((row) => sel.rowId(row));
+    const chosen = eligibleIds.filter((id) => sel.selectedIds.includes(id));
+    const all = eligibleIds.length > 0 && chosen.length === eligibleIds.length;
+    const some = chosen.length > 0 && !all;
+    return (
+      <SelectFieldset>
+        <SelectLegend>{sel.legend}</SelectLegend>
+        <SelectAllBar>
+          <Checkbox
+            checked={all}
+            ref={(el: HTMLInputElement | null) => {
+              if (el) el.indeterminate = some;
+            }}
+            disabled={Boolean(skeleton || loading || error) || eligibleIds.length === 0}
+            label={sel.selectAllLabel ?? `Select all ${eligibleIds.length} eligible rows`}
+            onChange={() =>
+              sel.onChange(
+                all
+                  ? sel.selectedIds.filter((id) => !eligibleIds.includes(id))
+                  : Array.from(new Set([...sel.selectedIds, ...eligibleIds])),
+              )
+            }
+          />
+          <SelectCount aria-live="polite">{`${chosen.length} of ${eligibleIds.length} selected`}</SelectCount>
+        </SelectAllBar>
+        {node}
+      </SelectFieldset>
+    );
+  };
+
   // A table that always stacks never scrolls sideways, so it needs no scroll region.
-  if (stacked === 'always') return table;
+  if (stacked === 'always') return withSelection(table);
 
   // The region is named by the caption, or by `regionLabel` when there is no caption.
-  return (
+  return withSelection(
     <TableScrollRegion
       passThrough={stickyHeader}
       {...(caption ? { 'aria-labelledby': captionId } : { 'aria-label': regionLabel })}
     >
       {table}
-    </TableScrollRegion>
+    </TableScrollRegion>,
   );
 }
 
