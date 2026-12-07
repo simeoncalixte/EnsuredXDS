@@ -10271,8 +10271,6 @@
         "currency"
       ],
       "description": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
-      "formAllowed": true,
-      "summary": "An exact amount with its currency.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -10314,8 +10312,50 @@
         },
         "required": [
           "label"
+        ],
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "currencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              }
+            }
+          }
         ]
       },
+      "dataSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?\\d+(\\.\\d+)?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "formAllowed": true,
+      "summary": "An exact amount with its currency.",
       "excludedProps": [
         {
           "name": "onChange",
@@ -18770,8 +18810,12 @@
       "version": 1,
       "export": "@ensured/xds/components/RecordList",
       "kind": "composite",
-      "fieldTypes": [],
+      "fieldTypes": [
+        "array"
+      ],
       "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+      "formAllowed": true,
+      "summary": "A repeatable list of records, such as locations or buildings.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -37994,6 +38038,8 @@
       "kind": "layout",
       "fieldTypes": [],
       "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
+      "formAllowed": true,
+      "summary": "A titled group of related fields.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -38048,7 +38094,55 @@
             "type": "boolean",
             "description": "The fields show their values as text (a submitted version, or no edit permission).\nThe group itself looks the same; the children render their own read-only state. The\nflag is exposed as `data-xds-readonly` for the renderer and tests."
           }
-        }
+        },
+        "allOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "legend": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "depth": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "columns": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "legend"
+            ]
+          }
+        ]
+      },
+      "dataSchema": {
+        "type": "object",
+        "additionalProperties": false
       },
       "excludedProps": [
         {
@@ -40619,8 +40713,12 @@
       "version": 1,
       "export": "@ensured/xds/components/EditableTable",
       "kind": "composite",
-      "fieldTypes": [],
+      "fieldTypes": [
+        "table"
+      ],
       "description": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+      "formAllowed": true,
+      "summary": "A grid of many short rows, such as a schedule of values.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -41337,7 +41435,6 @@
       "fieldTypes": [
         "number",
         "integer",
-        "currency",
         "percentage"
       ],
       "ref": {
@@ -41393,6 +41490,33 @@
       "semantic": "coverages",
       "ref": {
         "id": "xds.requested-coverage",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": [
+        "array"
+      ],
+      "ref": {
+        "id": "xds.record-list",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": [
+        "table"
+      ],
+      "ref": {
+        "id": "xds.editable-table",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": [
+        "currency"
+      ],
+      "ref": {
+        "id": "xds.currency",
         "version": 1
       }
     },
