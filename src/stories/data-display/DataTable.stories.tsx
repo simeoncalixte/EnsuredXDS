@@ -1698,6 +1698,61 @@ export const RowSelectionKeyboardAndReason: Story = {
   },
 };
 
+function StaleSelectionTable() {
+  // L4 (expired) and a vanished id are still in selectedIds: neither may render or be emitted.
+  const [ids, setIds] = useState<string[]>(['L4', 'GONE', 'L1']);
+  const [emitted, setEmitted] = useState<string[]>([]);
+  const data = quoteLines.map((r) => (r.id === 'L4' ? { ...r, id: 'L 4/x' } : r));
+  return (
+    <>
+      <DataTable<QuoteLine>
+        columns={quoteColumns}
+        data={data}
+        rowKey={(r) => r.id}
+        caption="Lines on quote v2"
+        rowSelection={{
+          selectedIds: ['L 4/x', ...ids],
+          onChange: (next) => {
+            setIds(next);
+            setEmitted(next);
+          },
+          rowId: (r) => r.id,
+          rowLabel: (r) => r.line,
+          legend: 'Lines to bind on quote v2',
+          selectAllLabel: 'Select all 3 eligible lines',
+          isSelectable: (r) =>
+            r.status === 'Expired'
+              ? { selectable: false, reason: 'Quote expired 30 Nov 2026; request a re-quote' }
+              : true,
+        }}
+      />
+      <output data-testid="emitted">{emitted.join('|')}</output>
+    </>
+  );
+}
+
+export const RowSelectionStaleIneligibleId: Story = {
+  name: 'Row selection · stale ineligible ids dropped, id with spaces · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <StaleSelectionTable />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    const expired = c.getByRole('checkbox', { name: 'Select Political violence' });
+    await expect(expired).not.toBeChecked();
+    await expect(expired).toBeDisabled();
+    // Space and slash in the row id must not break the aria-describedby IDREF.
+    await expect(expired).toHaveAccessibleDescription(
+      'Quote expired 30 Nov 2026; request a re-quote',
+    );
+    await expect(c.getByText('1 of 3 selected')).toBeInTheDocument();
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select Marine cargo' }));
+    await expect(c.getByTestId('emitted')).toHaveTextContent('L1|L2');
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select all 3 eligible lines' }));
+    await expect(c.getByTestId('emitted')).toHaveTextContent('L1|L2|L3');
+  },
+};
+
 export const RowSelectionLoading: Story = {
   name: 'Row selection · loading · 1280 px',
   parameters: storyViewport(1280),

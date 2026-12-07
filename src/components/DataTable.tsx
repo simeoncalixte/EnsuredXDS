@@ -407,7 +407,13 @@ const GenericTable = styled(Table)<{
              the edge, so collapsed borders are turned off: they do not travel with sticky cells. */
           border-collapse: separate;
           border-spacing: 0;
-          ${$stacked === 'always' ? '@media not all' : $stacked ? '@media (min-width: 600px)' : '@media all'} {
+          ${
+            $stacked === 'always'
+              ? '@media not all'
+              : $stacked
+                ? '@media (min-width: 600px)'
+                : '@media all'
+          } {
             & > thead > tr > th {
               position: sticky;
               top: ${$stickyOffset}px;
@@ -969,6 +975,11 @@ function GenericDataTable<T>({
   const pair = pairSelection;
   const sel = rowSelection && !rowSelection.readOnly ? rowSelection : undefined;
   const selName = `${pairName}-select`;
+  // AIN-603: only ids of rows that are currently eligible count as selected; stale ids are dropped.
+  const eligibleSelectIds = sel
+    ? data.filter((row) => (sel.isSelectable?.(row) ?? true) === true).map((row) => sel.rowId(row))
+    : [];
+  const eligibleSelected = sel ? sel.selectedIds.filter((x) => eligibleSelectIds.includes(x)) : [];
   const columnCount = columns.length + (rowActions ? 1 : 0) + (pair ? 2 : 0) + (sel ? 1 : 0);
   const grouped = Boolean(columnGroups && columnGroups.length > 0);
   const segments = grouped ? columnSegments(columns, columnGroups as DataTableColumnGroup[]) : [];
@@ -1097,7 +1108,7 @@ function GenericDataTable<T>({
       const eligibility = sel.isSelectable?.(row) ?? true;
       const name = sel.rowLabel?.(row) ?? id;
       if (eligibility !== true) {
-        const reasonId = `${selName}-${id}-reason`;
+        const reasonId = `${selName}-${encodeURIComponent(id).replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)}-reason`;
         return (
           <SelectCell {...role('cell')} data-xds-select-cell="unavailable">
             <NotSelectable>
@@ -1115,7 +1126,7 @@ function GenericDataTable<T>({
           </SelectCell>
         );
       }
-      const checked = sel.selectedIds.includes(id);
+      const checked = eligibleSelected.includes(id);
       return (
         <SelectCell {...role('cell')} data-xds-select-cell="">
           <Checkbox
@@ -1125,7 +1136,7 @@ function GenericDataTable<T>({
             aria-label={`Select ${name}`}
             onChange={() =>
               sel.onChange(
-                checked ? sel.selectedIds.filter((x) => x !== id) : [...sel.selectedIds, id],
+                checked ? eligibleSelected.filter((x) => x !== id) : [...eligibleSelected, id],
               )
             }
           />
@@ -1240,7 +1251,7 @@ function GenericDataTable<T>({
           $highlight={tone === 'highlight'}
           data-xds-row-tone={tone}
           {...(pair ? { 'data-xds-pair': paired ? 'selected' : '' } : {})}
-          {...(sel && sel.selectedIds.includes(sel.rowId(row)) ? { 'data-xds-selected': '' } : {})}
+          {...(sel && eligibleSelected.includes(sel.rowId(row)) ? { 'data-xds-selected': '' } : {})}
         >
           {renderSelectCell(row)}
           {renderPairCells(row, rowIndex)}
@@ -1451,10 +1462,8 @@ function GenericDataTable<T>({
   // table so it stays visible in the stacked layout, where the head row is visually hidden.
   const withSelection = (node: React.ReactNode) => {
     if (!sel) return node;
-    const eligibleIds = data
-      .filter((row) => (sel.isSelectable?.(row) ?? true) === true)
-      .map((row) => sel.rowId(row));
-    const chosen = eligibleIds.filter((id) => sel.selectedIds.includes(id));
+    const eligibleIds = eligibleSelectIds;
+    const chosen = eligibleIds.filter((id) => eligibleSelected.includes(id));
     const all = eligibleIds.length > 0 && chosen.length === eligibleIds.length;
     const some = chosen.length > 0 && !all;
     return (
@@ -1468,13 +1477,7 @@ function GenericDataTable<T>({
             }}
             disabled={Boolean(skeleton || loading || error) || eligibleIds.length === 0}
             label={sel.selectAllLabel ?? `Select all ${eligibleIds.length} eligible rows`}
-            onChange={() =>
-              sel.onChange(
-                all
-                  ? sel.selectedIds.filter((id) => !eligibleIds.includes(id))
-                  : Array.from(new Set([...sel.selectedIds, ...eligibleIds])),
-              )
-            }
+            onChange={() => sel.onChange(all ? [] : Array.from(new Set(eligibleIds)))}
           />
           <SelectCount aria-live="polite">{`${chosen.length} of ${eligibleIds.length} selected`}</SelectCount>
         </SelectAllBar>
