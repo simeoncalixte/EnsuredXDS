@@ -5,12 +5,21 @@ import { radii, spacing } from '../tokens.js';
 
 export type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label?: React.ReactNode;
+  /**
+   * Vertical alignment of the box against a wrapped label. `center` (default) keeps the box beside the middle of
+   * the label; `start` pins it to the first line, so a long consent statement is clearly attached to its box.
+   */
+  align?: 'center' | 'start';
 };
 
+/* One text line of the label, so the 18px box can be centred on the first line when align="start". */
+const START_LINE_HEIGHT = 20;
+const START_BOX_OFFSET = (START_LINE_HEIGHT - 18) / 2;
+
 /* The hit area is the whole label row: 24px minimum, 44px on coarse pointers or narrow viewports. */
-const Label = styled.label`
+const Label = styled.label<{ $align: 'center' | 'start' }>`
   display: inline-flex;
-  align-items: center;
+  align-items: ${({ $align }) => ($align === 'start' ? 'flex-start' : 'center')};
   gap: ${spacing.sm}px;
   min-height: 24px;
   cursor: pointer;
@@ -18,6 +27,15 @@ const Label = styled.label`
   @media (pointer: coarse), (max-width: 480px) {
     min-height: 44px;
   }
+
+  /* align="start": keep a single-line label centred in the 44px row by padding, not by centring the box. */
+  ${({ $align }) =>
+    $align === 'start'
+      ? `
+  @media (pointer: coarse), (max-width: 480px) {
+    padding-block: ${(44 - START_LINE_HEIGHT) / 2}px;
+  }`
+      : ''}
 `;
 
 const Input = styled.input`
@@ -74,9 +92,10 @@ const Input = styled.input`
   }
 `;
 
-const LabelText = styled.span`
+const LabelText = styled.span<{ $align: 'center' | 'start' }>`
   color: ${colors.onSurfaceVariant};
   font-size: 13px;
+  ${({ $align }) => ($align === 'start' ? `line-height: ${START_LINE_HEIGHT}px;` : '')}
 
   /* Disabled checked state keeps its dimmed label. */
   input:disabled + & {
@@ -84,10 +103,14 @@ const LabelText = styled.span`
   }
 `;
 
-const Checkbox: React.FC<CheckboxProps> = ({ label, className, ...rest }) => (
-  <Label className={className}>
-    <Input type="checkbox" {...rest} />
-    {label ? <LabelText>{label}</LabelText> : null}
+const Checkbox: React.FC<CheckboxProps> = ({ label, className, align = 'center', ...rest }) => (
+  <Label className={className} $align={align}>
+    <Input
+      type="checkbox"
+      {...rest}
+      style={align === 'start' ? { marginTop: START_BOX_OFFSET, ...rest.style } : rest.style}
+    />
+    {label ? <LabelText $align={align}>{label}</LabelText> : null}
   </Label>
 );
 

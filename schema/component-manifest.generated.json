@@ -6080,6 +6080,19 @@
           "accessKey": {
             "type": "string"
           },
+          "align": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "center"
+              },
+              {
+                "type": "string",
+                "const": "start"
+              }
+            ],
+            "description": "Vertical alignment of the box against a wrapped label. `center` (default) keeps the box beside the middle of\nthe label; `start` pins it to the first line, so a long consent statement is clearly attached to its box."
+          },
           "alt": {
             "type": "string"
           },
@@ -20012,9 +20025,17 @@
               {
                 "type": "number",
                 "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              },
+              {
+                "type": "number",
+                "const": 5
               }
             ],
-            "description": "Maximum columns at wide widths. 3 shows 3 columns at 1024 px and up, 2 from 600 px, and 1 below 600 px. Defaults to 1."
+            "description": "Maximum columns. Counts 1–3 retain viewport breakpoints (600/1024 px). Counts 4–5 use the container: one below 600 px, two below 860 px, then auto-fit tracks of at least 150 px up to the requested count. Defaults to 1."
           },
           "emptyMessage": {
             "type": "string",
@@ -20075,6 +20096,10 @@
                 "dateTime": {
                   "type": "string",
                   "description": "Machine-readable date or datetime. Wraps the value in `<time dateTime>`. Set automatically for valid `date-only` values."
+                },
+                "sub": {
+                  "type": "string",
+                  "description": "Muted second line under the value, e.g. local time under UTC or \"with a reason\". Rendered as a second `dd`."
                 }
               },
               "additionalProperties": false,
