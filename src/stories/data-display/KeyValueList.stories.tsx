@@ -194,12 +194,66 @@ export const FourColumnsWithSub: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const list = canvasElement.querySelector('dl') as HTMLElement;
-    // Breakpoints follow the viewport: 4 columns from 1200px, 2 from 600px, 1 below.
-    const width = window.innerWidth;
-    const expected = width >= 1200 ? 4 : width >= 600 ? 2 : 1;
+    // Four/five-column facts respond to their container, including in a desktop sidebar.
+    const width = list.getBoundingClientRect().width;
+    const expected = width >= 860 ? 4 : width >= 600 ? 2 : 1;
     expect(getComputedStyle(list).gridTemplateColumns.split(' ')).toHaveLength(expected);
     // Each `sub` is a muted second dd under the same dt; the list keeps its dl semantics.
     expect(canvasElement.querySelectorAll('dd[data-sub="true"]')).toHaveLength(3);
     expect(canvas.getByText('10:42 EST, A. Okafor')).toBeInTheDocument();
+  },
+};
+
+const fiveFacts: KeyValueListItem[] = [
+  { label: 'Drafted', value: '23 Nov 2026, 15:42 UTC', sub: '10:42 EST, U. Example' },
+  { label: 'Supersedes', value: 'QUO-EX-0522 v2', type: 'mono' },
+  { label: 'Valid until', value: 'No expiry set', sub: 'Not set on this quote' },
+  {
+    label: 'Binding deadline',
+    value: '2026-12-15',
+    type: 'date-only',
+    sub: 'Saved submission’s, for the broker · not the offer’s expiry',
+  },
+  { label: 'Captures', value: 'Saved submission v8', sub: 'Consent and reason' },
+];
+
+export const FiveColumnsWithSub: Story = {
+  args: { items: fiveFacts, columns: 5 },
+  play: async ({ canvasElement }) => {
+    const root = list(canvasElement);
+    const width = root.getBoundingClientRect().width;
+    const tracks = getComputedStyle(root).gridTemplateColumns.split(' ').map(parseFloat);
+    await expect(tracks).toHaveLength(width >= 860 ? 5 : width >= 600 ? 2 : 1);
+    for (const track of tracks) await expect(track).toBeGreaterThanOrEqual(150);
+    await expect(root.querySelectorAll('dt')).toHaveLength(5);
+    await expect(within(root).getByText('No expiry set')).toBeVisible();
+    await expect(within(root).getByText('15 Dec 2026')).toBeVisible();
+    await expect(root.querySelectorAll('[data-sub]')).toHaveLength(4);
+  },
+};
+
+/** Resize containers without changing the viewport: normal and loading must agree. */
+export const ContainerWidths: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
+      {[375, 600, 859, 860, 1000].map((width) => (
+        <section key={width} data-container-width={width} style={{ width, maxWidth: '100%' }}>
+          <h3>{width}px container</h3>
+          <KeyValueList items={fiveFacts} columns={5} />
+          <KeyValueList items={fiveFacts} columns={5} loading />
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const section of canvasElement.querySelectorAll('[data-container-width]')) {
+      const root = section.querySelector('dl') as HTMLElement;
+      const skeleton = section.querySelector('[aria-hidden="true"]') as HTMLElement;
+      const width = root.getBoundingClientRect().width;
+      const expected = width >= 860 ? 5 : width >= 600 ? 2 : 1;
+      await expect(columnCount(root)).toBe(expected);
+      await expect(columnCount(skeleton)).toBe(expected);
+      await expect(root.scrollWidth).toBeLessThanOrEqual(Math.ceil(width));
+    }
   },
 };

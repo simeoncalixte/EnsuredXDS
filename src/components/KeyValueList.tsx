@@ -14,7 +14,7 @@ import { formatDateOnly } from '../formatDateOnly.js';
 export type KeyValueListItemType = 'text' | 'date-only' | 'mono';
 
 /** Maximum column count. */
-export type KeyValueListColumns = 1 | 2 | 3 | 4;
+export type KeyValueListColumns = 1 | 2 | 3 | 4 | 5;
 
 export type KeyValueListItem = {
   /** Stable key for React. Defaults to the label. */
@@ -34,7 +34,7 @@ export type KeyValueListItem = {
 export type KeyValueListProps = {
   /** Terms and values, in reading order. */
   items: KeyValueListItem[];
-  /** Maximum columns at wide widths. 3 shows 3 columns at 1024 px and up, 4 shows 4 at 1200 px and up; both show 2 from 600 px, and every count shows 1 below 600 px. Defaults to 1. */
+  /** Maximum columns. Counts 1–3 retain viewport breakpoints (600/1024 px). Counts 4–5 use the container: one below 600 px, two below 860 px, then auto-fit tracks of at least 150 px up to the requested count. Defaults to 1. */
   columns?: KeyValueListColumns;
   /** Shows a skeleton instead of the list and sets `aria-busy`. */
   loading?: boolean;
@@ -63,17 +63,32 @@ const gridColumns = css<{ $columns: KeyValueListColumns }>`
   margin: 0;
   font-family: ${typography.fontFamily};
 
-  @media (min-width: 600px) {
-    grid-template-columns: repeat(${({ $columns }) => Math.min($columns, 2)}, minmax(0, 1fr));
-  }
+  ${({ $columns }) =>
+    $columns <= 3
+      ? css`
+          @media (min-width: 600px) {
+            grid-template-columns: repeat(${Math.min($columns, 2)}, minmax(0, 1fr));
+          }
+          @media (min-width: 1024px) {
+            grid-template-columns: repeat(${$columns}, minmax(0, 1fr));
+          }
+        `
+      : css`
+          @container xds-facts (min-width: 600px) {
+            grid-template-columns: repeat(2, minmax(150px, 1fr));
+          }
+          @container xds-facts (min-width: 860px) {
+            grid-template-columns: repeat(
+              auto-fit,
+              minmax(max(150px, calc((100% - ${spacing.lg * ($columns - 1)}px) / ${$columns})), 1fr)
+            );
+          }
+        `}
+`;
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(${({ $columns }) => Math.min($columns, 3)}, minmax(0, 1fr));
-  }
-
-  @media (min-width: 1200px) {
-    grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
-  }
+const Container = styled.div`
+  container: xds-facts / inline-size;
+  min-width: 0;
 `;
 
 const Grid = styled.dl<{ $columns: KeyValueListColumns }>`
@@ -165,9 +180,12 @@ export function KeyValueList({
   emptyMessage = 'No details to show.',
   className,
 }: KeyValueListProps) {
+  const wrap = (content: React.ReactNode) =>
+    columns >= 4 ? <Container>{content}</Container> : content;
+
   if (loading) {
     const count = Math.max(1, skeletonCount ?? (items.length || 6));
-    return (
+    return wrap(
       <div
         className={className}
         data-xds="key-value-list"
@@ -187,7 +205,7 @@ export function KeyValueList({
             </Group>
           ))}
         </SkeletonGrid>
-      </div>
+      </div>,
     );
   }
 
@@ -199,7 +217,7 @@ export function KeyValueList({
     );
   }
 
-  return (
+  return wrap(
     <Grid $columns={columns} className={className} data-xds="key-value-list" data-columns={columns}>
       {items.map((item) => {
         const type = item.type ?? 'text';
@@ -227,7 +245,7 @@ export function KeyValueList({
           </Group>
         );
       })}
-    </Grid>
+    </Grid>,
   );
 }
 
