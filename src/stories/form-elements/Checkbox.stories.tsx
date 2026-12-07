@@ -198,3 +198,119 @@ export const DisabledUsesTokensNotOpacity: Story = {
     await expect(getComputedStyle(box).opacity).toBe('1');
   },
 };
+
+/** AIN-558: a consent statement that wraps. Fixture is synthetic. */
+const consentStatement =
+  'I confirm the sum insured of USD 12,500,000 and the 30-day notice of cancellation have been explained to the insured, and that the attached statement of facts is complete and accurate to the best of my knowledge.';
+
+export const AlignStartWrapped: Story = {
+  args: { label: consentStatement, align: 'start' },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 360 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox');
+    const label = box.closest('label') as HTMLElement;
+    const text = label.querySelector('span') as HTMLElement;
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    expect(lineHeight).toBe(20);
+    // The 18px box is centred on the first 20px line: its top is 1px below the label top.
+    const boxTop = box.getBoundingClientRect().top - text.getBoundingClientRect().top;
+    expect(Math.round(boxTop)).toBe(1);
+    // The statement wraps, so the label is much taller than the box.
+    expect(label.getBoundingClientRect().height).toBeGreaterThan(40);
+  },
+};
+
+export const AlignCenterWrappedForComparison: Story = {
+  args: { label: consentStatement },
+  decorators: AlignStartWrapped.decorators,
+};
+
+export const AlignStartStates: Story = {
+  decorators: AlignStartWrapped.decorators,
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Checkbox align="start" label="Short statement (1 line)" />
+      <Checkbox align="start" label={consentStatement} defaultChecked />
+      <Checkbox align="start" label={consentStatement} aria-invalid="true" />
+      <Checkbox align="start" label={consentStatement} disabled defaultChecked />
+    </div>
+  ),
+};
+
+/** Deterministic 1/3/6-line labels make the first-line alignment measurable in every state. */
+export const AlignStartLineMatrix: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 20 }}>
+      {([1, 3, 6] as const).map((lines) => (
+        <section key={lines} data-lines={lines} style={{ display: 'grid', gap: 12 }}>
+          <h3>{lines}-line consent labels</h3>
+          {(['rest', 'focus', 'checked', 'invalid', 'disabled'] as const).map((state) => (
+            <div key={state} data-checkbox-state={state}>
+              <Checkbox
+                align="start"
+                aria-label={`${lines} lines ${state}`}
+                disabled={state === 'disabled'}
+                defaultChecked={state === 'checked' || state === 'disabled'}
+                aria-invalid={state === 'invalid' ? true : undefined}
+                label={
+                  <>
+                    {Array.from({ length: lines }, (_, index) => (
+                      <React.Fragment key={index}>
+                        {index > 0 ? <br /> : null}
+                        {index === 0
+                          ? 'I reviewed the saved facts.'
+                          : 'Synthetic consent statement.'}
+                      </React.Fragment>
+                    ))}
+                  </>
+                }
+              />
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const lines of [1, 3, 6]) {
+      for (const state of ['rest', 'focus', 'checked', 'invalid', 'disabled']) {
+        const box = canvas.getByRole('checkbox', { name: `${lines} lines ${state}` });
+        const label = box.closest('label') as HTMLElement;
+        const text = label.querySelector('span') as HTMLElement;
+        await expect(text.getBoundingClientRect().height).toBe(lines * 20);
+        await expect(
+          Math.round(box.getBoundingClientRect().top - text.getBoundingClientRect().top),
+        ).toBe(1);
+        const minimum = matchMedia('(pointer: coarse), (max-width: 480px)').matches ? 44 : 24;
+        await expect(label.getBoundingClientRect().height).toBeGreaterThanOrEqual(minimum);
+        if (state === 'rest') {
+          await userEvent.click(text);
+          await expect(box).toBeChecked();
+          await userEvent.click(text);
+          await expect(box).not.toBeChecked();
+        } else if (state === 'disabled') {
+          await userEvent.click(box);
+          await expect(box).toBeDisabled();
+          await expect(box).toBeChecked();
+        } else if (state === 'invalid') {
+          await expect(box).toHaveAttribute('aria-invalid', 'true');
+        } else if (state === 'checked') {
+          await expect(box).toBeChecked();
+        }
+      }
+    }
+    // A keyboard Tab reaches the focus specimen after the preceding rest checkbox.
+    canvas.getByRole('checkbox', { name: '6 lines rest' }).focus();
+    await userEvent.tab();
+    const focus = canvas.getByRole('checkbox', { name: '6 lines focus' });
+    await expect(focus).toHaveFocus();
+    await expect(getComputedStyle(focus).outlineStyle).toBe('solid');
+  },
+};
