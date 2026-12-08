@@ -91,7 +91,10 @@ test('AC1: numeric cells render exactly what the shared formatter returns', asyn
       UnsupportedField,
       values.map((v) => ({ tiv: v })),
     );
-    assert.deepEqual(cells(html), values.map((v) => formatDecimalString(v)));
+    assert.deepEqual(
+      cells(html),
+      values.map((v) => formatDecimalString(v)),
+    );
   });
 });
 
