@@ -58,6 +58,25 @@ Tests run sequentially because some npm versions rebuild during packing.
 
 The package test installs the actual packed artifact into an isolated consumer and builds an application through the exported API. It also rejects source dependencies that escape the library directory. It uses the local npm cache; run `npm ci` first.
 
+### Story runner and clipped-content check
+
+`scripts/run-stories.mjs` runs every story's play function in headless Chromium and reports to `output/storybook-<date>/results.json`. Playwright isn't a dependency: set `PLAYWRIGHT_MODULE` to a Playwright `index.js` if `import('playwright')` doesn't resolve.
+
+```sh
+npm run build-storybook
+node scripts/run-stories.mjs                      # every story at 1280 and 375
+node scripts/run-stories.mjs --id xds-datatable   # one component
+```
+
+A story that declares `storyViewport(width)` runs at that width only. After each play the runner fails on horizontal page overflow and, since AIN-452, on content clipped inside a container (`scripts/clip-check.mjs`):
+
+- **Hidden clip.** Inside an element with `overflow-x: hidden` or `clip` (never a marked scroll region), a story fails when visible text or an interactive/focusable control (link, button, input, tab, icon-only button) lies 1 px or more outside the element's visible box. The failure names the element and what is outside. Icon-font ligature text (Material Symbols, or inside `aria-hidden`) isn't text, but an icon-only control still counts. Overflow with no text or control outside is a warning, not a failure. The same rule (`ac1Outcome`) is used by the EnsuredUI runner.
+- **Undeclared scroll.** An overflowing `overflow-x: auto | scroll` container fails unless it has `data-xds-scroll-region="overflowing"` (DataTable sets this) or `data-xds-scroll-shadow`, is keyboard-focusable and has an accessible name.
+- **Money and actions.** `[data-money]`, tabular numeric cells and buttons, links and menu triggers outside a clipping box fail, unless they are inside a declared scroll region (WCAG 2.2 SC 1.4.10 exempts two-dimensional data tables) or match a story's `parameters.xds.sticky` selectors. A table row whose only action is entirely out of view is reported as a warning.
+- **Opt-out.** `parameters.allowClip: '<reason>'` skips the clip check for that story. An empty reason fails. Opt-outs are listed in `results.json`.
+
+`--no-clip-check` turns the clip check off for comparison runs. The rules are unit-tested in `test/clip-check.test.mjs`.
+
 Typography uses Inter, Manrope and Material Symbols where available. The host owns font loading (or self-hosting); the library does not fetch fonts. Standalone Storybook loads them through its preview head.
 
 ### Schema component registry
@@ -72,6 +91,25 @@ Use `npm run sync:schema-registry` to update those three copies and
 adding an ID to that legacy catalog allowlist. Registering a component in the
 generated manifest makes its definition available to `UiRefiner`; it does not
 implement runtime rendering or data binding for it.
+
+#### Palette fields: `formAllowed`, `summary`, `placement`
+
+- `formAllowed: true` marks a component the shape editor palette may offer.
+- Every form-allowed entry needs a `summary`: plain, user-facing palette copy of at most
+  80 characters (for example "An exact amount with its currency."). It must not contain
+  generator instructions, field paths, registry ids or enum names.
+- `description` stays the AI shape generator's note. The generator policy
+  (`scripts/component-policy.mjs`) reads `description` only; `summary` and the placement
+  fields never reach it.
+- `placement` is optional: `any` (the default) or `topLevelOnly`. `topLevelOnly` needs a
+  `placementReason` the consumer shows next to "Top level only" when it lists the
+  component as disabled below the top level. `xds.requested-coverage` is `topLevelOnly`,
+  because coverage belongs to the whole submission.
+
+`npm run check:component-registry` validates these rules, and `npm run build` runs it
+first, so a missing or too-long summary or an unknown placement fails the build. See
+**Foundations/Component registry** in Storybook for every form-allowed summary and
+placement rule.
 
 ### Generate prop schemas from TypeScript
 
@@ -638,3 +676,42 @@ The land sample is derived from Natural Earth 110m public-domain topology, using
 a two-degree longitude/latitude grid. The current film camera and scene objects
 are an initial implementation; full page composition, labels/choreography against
 the approved storyboard, accessibility and performance acceptance remain open.
+
+### ChangeDiff (`xds.change-diff`, AIN-264)
+
+`ChangeDiff` is a presentational audit register for AIN-254 and an operation summary
+for AIN-253. Supply server-computed `changes` with stable unique `id`, complete
+canonical `path`, `label`, and `kind`; it never fetches, infers field matches, applies
+operations, restores data, or computes an overall change count. A form `seam` is
+context, not a second detached-value change. Supply a removed/detached field once.
+
+Use `layout="side-by-side"` (stacks on narrow screens), `inline`, or `summary`;
+`groupBy="section"` uses the supplied section label, while `kind` groups by marker.
+Groups longer than `collapseAfter` (default 20) start collapsed and remain keyboard
+operable. `loading` and `error` suppress stale data; `onRetry` delegates to the host.
+
+Money values are `{ amount: "17900000.00", currency: "USD" }`. The stored decimal
+string is displayed without rounding. A same-currency delta uses BigInt scaled to
+the greater input precision; different currencies get an explanatory note and no
+conversion. Numeric money inputs and exponent notation cannot produce a delta.
+`formatValue(path, value)` supports domain-specific presentation; the host must
+preserve precision. Null, zero and false remain distinct.
+
+`changedIn` names the version, actor and actor type. `provenance.actor` shares the
+`user | ai | system` vocabulary. AI is labelled “AI-proposed”; `acceptedBy` and an
+explicit-offset `acceptedAt` show the human approver and UTC time. Optional operation
+number/name, rationale, effect and evidence support the proposal review summary.
+Evidence links accept HTTP(S) or relative URLs only and never trigger a fetch here.
+
+Selection is controlled via `selectable`, `selectedIds` and `onSelectionChange`.
+Nothing is preselected by default. Refused rows carry `disabledReason`, linked to
+the checkbox; they and seam rows are never emitted in the selected set. The host
+owns accept-all, accept-selected, rejection, stale proposal revalidation and save.
+
+Evidence: `Data Display/Change diff` has comparison, inline, kind grouping, light
+comparison, controlled keyboard selection/refusal, AI provenance, exact money,
+cross-currency, long collapsed groups, empty, loading and failure/retry plays.
+Run `npm run build-storybook` then `node scripts/run-stories.mjs --title
+"Data Display/Change diff" --expect 13 --widths 1280,768,375`. Unit coverage in
+`test/change-diff.test.mjs` runs under `npm test`. This is not evidence that either
+consumer workflow or the parent AIN-234 has been delivered.

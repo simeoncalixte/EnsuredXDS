@@ -13,11 +13,13 @@ import MenuButton from '../../components/MenuButton.js';
 import StatusToast from '../../components/StatusToast.js';
 import { colors } from '../../colors.js';
 import { spacing, radii, typography } from '../../tokens.js';
+import { expectStoryViewport, storyViewport, storyViewports } from '../viewport.js';
 
 const meta: Meta<typeof KanbanBoard> = {
   id: 'xds-kanbanboard',
   title: 'Workflow/KanbanBoard',
   component: KanbanBoard,
+  parameters: { viewport: { viewports: storyViewports } },
 };
 
 export default meta;
@@ -560,5 +562,20 @@ export const KeyboardMoveThroughMenuThenUndo: Story = {
     await expect(status()).toHaveTextContent('');
     await waitFor(() => expect(menuTrigger(canvasElement, 'SUB-8401')).toHaveFocus());
     await expect(canvas.getByRole('heading', { name: /^New \(2 items\)$/ })).toBeVisible();
+  },
+};
+
+/** AIN-461 b: the lane list is a named, marked, focusable scroll region while it overflows. */
+export const ScrollRegionNarrow375: Story = {
+  name: 'Scroll region: named, marked and reachable by Tab (375)',
+  parameters: storyViewport(375),
+  render: () => <Stateful />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const board = within(canvasElement).getByRole('list', { name: 'Kanban board' });
+    await waitFor(() => expect(board).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    await expect(board).toHaveAttribute('tabindex', '0');
+    board.focus();
+    await expect(board).toHaveFocus();
   },
 };

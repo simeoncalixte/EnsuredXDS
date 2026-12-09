@@ -7,35 +7,45 @@
       "version": 1,
       "export": "@ensured/xds/components/Input",
       "fieldTypes": ["text", "date"],
-      "description": "Single-line text or date"
+      "description": "Single-line text or date",
+      "formAllowed": true,
+      "summary": "A short answer, such as a name or reference."
     },
     {
       "id": "xds.number",
       "version": 1,
       "export": "@ensured/xds/components/NumberInput",
       "fieldTypes": ["number", "integer", "currency", "percentage"],
-      "description": "Numeric input with units and constraints"
+      "description": "Numeric input with units and constraints",
+      "formAllowed": true,
+      "summary": "A number with a unit, such as kW or square metres."
     },
     {
       "id": "xds.select",
       "version": 1,
       "export": "@ensured/xds/components/Select",
       "fieldTypes": ["select", "boolean", "radio"],
-      "description": "Single choice from a picklist"
+      "description": "Single choice from a picklist",
+      "formAllowed": true,
+      "summary": "One answer from a list you define."
     },
     {
       "id": "xds.checkbox",
       "version": 1,
       "export": "@ensured/xds/components/Checkbox",
       "fieldTypes": ["multiselect"],
-      "description": "Multiple choices from a picklist"
+      "description": "Multiple choices from a picklist",
+      "formAllowed": true,
+      "summary": "Any number of answers from a list you define."
     },
     {
       "id": "xds.textarea",
       "version": 1,
       "export": "@ensured/xds/components/Textarea",
       "fieldTypes": ["textarea"],
-      "description": "Multi-line text"
+      "description": "Multi-line text",
+      "formAllowed": true,
+      "summary": "A paragraph, such as a description of operations."
     },
     {
       "id": "xds.requested-coverage",
@@ -46,6 +56,10 @@
       "binding": "coverages",
       "scope": "subject",
       "description": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+      "formAllowed": true,
+      "summary": "The coverages requested for the whole submission, with limits and deductibles.",
+      "placement": "topLevelOnly",
+      "placementReason": "Coverage belongs to the whole submission, so it can only sit at the top level of the form.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -122,7 +136,41 @@
       "export": "@ensured/xds/components/CurrencyInput",
       "kind": "field",
       "fieldTypes": ["currency"],
-      "description": "Amount with a separate currency selector; the renderer binds amount and currency independently."
+      "description": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      },
+      "dataSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["amount", "currency"],
+        "properties": {
+          "amount": {
+            "type": ["string", "null"],
+            "pattern": "^-?\\d+(\\.\\d+)?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "formAllowed": true,
+      "summary": "An exact amount with its currency."
     },
     {
       "id": "xds.range",
@@ -138,7 +186,9 @@
       "export": "@ensured/xds/components/ToggleSwitch",
       "kind": "field",
       "fieldTypes": ["boolean"],
-      "description": "Boolean on/off switch."
+      "description": "Boolean on/off switch.",
+      "formAllowed": true,
+      "summary": "A yes or no answer."
     },
     {
       "id": "xds.segmented-switch",
@@ -209,8 +259,10 @@
       "version": 1,
       "export": "@ensured/xds/components/RecordList",
       "kind": "composite",
-      "fieldTypes": [],
+      "fieldTypes": ["array"],
       "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+      "formAllowed": true,
+      "summary": "A repeatable list of records, such as locations or buildings.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -292,7 +344,7 @@
       "export": "@ensured/xds/components/FormSection",
       "kind": "layout",
       "fieldTypes": [],
-      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"\u2713 Complete\", or \"\u25cf N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
     },
     {
       "id": "xds.section-header",
@@ -766,6 +818,73 @@
       "description": "APG menu button: a trigger that opens a menu of commands, labelled groups and a single-choice menuitemradio list (e.g. Move to a status), with arrow keys, Home/End, typeahead and Esc."
     },
     {
+      "id": "xds.structure-tree",
+      "version": 1,
+      "export": "@ensured/xds/components/StructureTree",
+      "kind": "composite",
+      "fieldTypes": [],
+      "description": "WAI-ARIA tree of a submission shape: sections, sub-sections up to maxDepth and their components, with locked, repeatable and AI-proposed/new markers as text; keyboard reorder (Alt+Up/Down), Move-to listbox (M) with reasons, rename (F2) and remove, announced politely; every change is a callback. Kind and lock tags sit in a trailing column with indent guides per level. toolbar={false} hides the built-in toolbar, and getStructureTreeActionState(nodes, selectedId, options) gives an inspector the same per-action state and reasons.",
+      "dataSchema": {
+        "$defs": {
+          "node": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "label"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": ["section", "subsection", "component"]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kindLabel": {
+                "type": "string"
+              },
+              "componentRef": {
+                "type": "string"
+              },
+              "repeatable": {
+                "type": "boolean"
+              },
+              "locked": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reason"],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "markers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": ["ai", "new"]
+                }
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/node"
+                }
+              }
+            }
+          }
+        },
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/node"
+        }
+      }
+    },
+    {
       "id": "xds.status-toast",
       "version": 1,
       "export": "@ensured/xds/components/StatusToast",
@@ -780,6 +899,57 @@
       "kind": "field",
       "fieldTypes": [],
       "description": "Fieldset with a visible legend and native radios, each with a label and optional description; no default selection, controlled (value or null) or uncontrolled, disabled options keep their reason, hint and error linked to the fieldset. Supports compact rows for anchored option menus."
+    },
+    {
+      "id": "xds.field-group",
+      "version": 1,
+      "export": "@ensured/xds/components/FieldGroup",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
+      "formAllowed": true,
+      "summary": "A titled group of related fields.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "legend": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "depth": {
+            "enum": [1, 2]
+          },
+          "columns": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            ]
+          }
+        },
+        "required": ["legend"]
+      },
+      "dataSchema": {
+        "type": "object",
+        "additionalProperties": false
+      }
     },
     {
       "id": "xds.playback-controls",
@@ -829,8 +999,10 @@
       "version": 1,
       "export": "@ensured/xds/components/EditableTable",
       "kind": "composite",
-      "fieldTypes": [],
+      "fieldTypes": ["table"],
       "description": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+      "formAllowed": true,
+      "summary": "A grid of many short rows, such as a schedule of values.",
       "propsSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1014,6 +1186,87 @@
           }
         }
       }
+    },
+    {
+      "id": "xds.change-diff",
+      "version": 1,
+      "export": "@ensured/xds/components/ChangeDiff",
+      "kind": "composite",
+      "fieldTypes": [],
+      "formAllowed": false,
+      "description": "Presentational change register and controlled AI proposal summary. Shows canonical paths, added/removed/moved/shape/seam text markers, detached values, exact decimal money and same-currency deltas, provenance and evidence. Fetches nothing; selection starts empty and refused operations cannot be selected.",
+      "dataSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "path", "label", "kind"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": ["value", "added", "removed", "moved", "shape", "seam"]
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                {
+                  "type": "object",
+                  "required": ["amount", "currency"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                {
+                  "type": "object",
+                  "required": ["amount", "currency"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "detached": {
+              "type": "boolean"
+            },
+            "disabledReason": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   ],
   "policyVersion": 1,
@@ -1026,7 +1279,7 @@
       }
     },
     {
-      "fieldTypes": ["number", "integer", "currency", "percentage"],
+      "fieldTypes": ["number", "integer", "percentage"],
       "ref": {
         "id": "xds.number",
         "version": 1
@@ -1066,6 +1319,27 @@
       "semantic": "coverages",
       "ref": {
         "id": "xds.requested-coverage",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": ["array"],
+      "ref": {
+        "id": "xds.record-list",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": ["table"],
+      "ref": {
+        "id": "xds.editable-table",
+        "version": 1
+      }
+    },
+    {
+      "fieldTypes": ["currency"],
+      "ref": {
+        "id": "xds.currency",
         "version": 1
       }
     },

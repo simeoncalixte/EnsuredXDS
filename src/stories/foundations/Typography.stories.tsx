@@ -63,6 +63,30 @@ export const Headings: Story = {
   ),
 };
 
+// AIN-567: one heading family. PageTitle and both SectionTitle sizes resolve to
+// the same computed font-family; md is a 16 px subsection heading.
+export const HeadingFamily: Story = {
+  render: () => (
+    <Stack>
+      <PageTitle>Active coverage</PageTitle>
+      <SectionTitle size="lg">In-force contracts (lg, 20 px)</SectionTitle>
+      <SectionTitle as="h3" size="md">
+        US Wind XoL (md, 16 px)
+      </SectionTitle>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = getComputedStyle(canvas.getByRole('heading', { level: 1 }));
+    const lg = getComputedStyle(canvas.getByRole('heading', { level: 2 }));
+    const md = getComputedStyle(canvas.getByRole('heading', { level: 3 }));
+    expect(lg.fontFamily).toBe(page.fontFamily);
+    expect(md.fontFamily).toBe(page.fontFamily);
+    expect(lg.fontSize).toBe('20px');
+    expect(md.fontSize).toBe('16px');
+  },
+};
+
 // A controlled wrapper that toggles an inline error so the interaction is
 // observable, plus assertions that each primitive renders the correct semantic
 // element / role.

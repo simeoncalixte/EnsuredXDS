@@ -1,7 +1,9 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { radii, spacing, typography } from '../tokens.js';
+import { formatDecimalString } from './EditableTable.js';
+import { scrollRegionFocusCss, useScrollRegion } from '../scrollRegion.js';
 
 /**
  * Why a shape node can't be rendered with its own component.
@@ -62,6 +64,21 @@ const toText = (v: unknown): string => {
   } catch {
     return String(v);
   }
+};
+
+const NUMERIC_TEXT = /^(-?)(0|[1-9]\d*)(\.\d+)?$/;
+
+/**
+ * Numeric cell text, formatted by the shared exact-decimal formatter (formatDecimalString) so
+ * the stored digits are kept (no float maths, no rounding, no currency code or symbol added).
+ * Returns null when the value isn't a plain decimal (identifiers like "L-001", leading-zero
+ * codes like "02134", JSON, booleans).
+ */
+const groupedNumber = (v: unknown): string | null => {
+  if (typeof v !== 'number' && typeof v !== 'string') return null;
+  if (typeof v === 'number' && !Number.isFinite(v)) return null;
+  const text = String(v);
+  return NUMERIC_TEXT.test(text) ? formatDecimalString(text) : null;
 };
 
 const Root = styled.div`
@@ -181,11 +198,24 @@ const TableScroll = styled.div`
   border: 1px solid ${colors.outlineVariant};
   border-radius: ${radii.sm}px;
 
-  &:focus-visible {
-    outline: 2px solid ${colors.secondary};
-    outline-offset: 2px;
-  }
+  ${scrollRegionFocusCss}
 `;
+
+function StoredRecordsScroll({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const scrollRegion = useScrollRegion(ref);
+  return (
+    <TableScroll
+      ref={ref}
+      role="region"
+      aria-label={label}
+      data-testid="unsupported-field-table"
+      {...scrollRegion}
+    >
+      {children}
+    </TableScroll>
+  );
+}
 
 const Table = styled.table`
   width: 100%;
@@ -198,6 +228,22 @@ const Table = styled.table`
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid ${colors.outlineVariant};
+  }
+  /* Text cells wrap at word boundaries; the stored-records region scrolls instead of breaking values. */
+  td {
+    overflow-wrap: break-word;
+  }
+  /* AIN-524: numbers are never split across lines and line up on the right. */
+  th[data-numeric='true'],
+  td[data-numeric='true'] {
+    text-align: right;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  td[data-numeric='true'] span {
+    white-space: nowrap;
+    overflow-wrap: normal;
   }
   th {
     font-family: ${typography.labelFamily};
@@ -269,15 +315,16 @@ const LongText: React.FC<{ text: string; limit: number }> = ({ text, limit }) =>
   );
 };
 
-const Cell: React.FC<{ value: unknown; limit: number; emptyLabel: string }> = ({
-  value,
-  limit,
-  emptyLabel,
-}) =>
+const Cell: React.FC<{
+  value: unknown;
+  limit: number;
+  emptyLabel: string;
+  numeric?: boolean;
+}> = ({ value, limit, emptyLabel, numeric }) =>
   isEmpty(value) ? (
     <Empty as="span">{emptyLabel}</Empty>
   ) : (
-    <LongText text={toText(value)} limit={limit} />
+    <LongText text={(numeric && groupedNumber(value)) || toText(value)} limit={limit} />
   );
 
 /**
@@ -310,13 +357,15 @@ export function UnsupportedField({
       for (const key of Object.keys(row)) {
         if (!columns.includes(key)) columns.push(key);
       }
+    // A column is numeric when every non-empty cell in it is a plain decimal.
+    const numericColumns = new Set(
+      columns.filter((c) => {
+        const cells = value.map((row) => row[c]).filter((x) => !isEmpty(x));
+        return cells.length > 0 && cells.every((x) => groupedNumber(x) !== null);
+      }),
+    );
     body = (
-      <TableScroll
-        role="region"
-        aria-label={`${label}: stored records`}
-        tabIndex={0}
-        data-testid="unsupported-field-table"
-      >
+      <StoredRecordsScroll label={`${label}: stored records`}>
         <Table>
           <caption>
             <VisuallyHidden>
@@ -326,7 +375,7 @@ export function UnsupportedField({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c} scope="col">
+                <th key={c} scope="col" data-numeric={numericColumns.has(c) ? 'true' : undefined}>
                   {c}
                 </th>
               ))}
@@ -336,15 +385,20 @@ export function UnsupportedField({
             {value.map((row, i) => (
               <tr key={i}>
                 {columns.map((c) => (
-                  <td key={c}>
-                    <Cell value={row[c]} limit={truncateAt} emptyLabel="—" />
+                  <td key={c} data-numeric={numericColumns.has(c) ? 'true' : undefined}>
+                    <Cell
+                      value={row[c]}
+                      limit={truncateAt}
+                      emptyLabel="—"
+                      numeric={numericColumns.has(c)}
+                    />
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
         </Table>
-      </TableScroll>
+      </StoredRecordsScroll>
     );
   } else if (Array.isArray(value)) {
     body = (

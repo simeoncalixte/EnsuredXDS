@@ -1,0 +1,272 @@
+{
+  "source": "EnsuredXDS main 3f01961 schema/component-registry.json (before AIN-430); plus AIN-256 additive xds.field-group and AIN-263 additive xds.structure-tree descriptions",
+  "policy": {
+    "version": 1,
+    "components": [
+      {
+        "id": "xds.input",
+        "version": 1,
+        "fieldTypes": ["text", "date"],
+        "description": "Single-line text or date"
+      },
+      {
+        "id": "xds.number",
+        "version": 1,
+        "fieldTypes": ["number", "integer", "currency", "percentage"],
+        "description": "Numeric input with units and constraints"
+      },
+      {
+        "id": "xds.select",
+        "version": 1,
+        "fieldTypes": ["select", "boolean", "radio"],
+        "description": "Single choice from a picklist"
+      },
+      {
+        "id": "xds.checkbox",
+        "version": 1,
+        "fieldTypes": ["multiselect"],
+        "description": "Multiple choices from a picklist"
+      },
+      {
+        "id": "xds.textarea",
+        "version": 1,
+        "fieldTypes": ["textarea"],
+        "description": "Multi-line text"
+      },
+      {
+        "id": "xds.requested-coverage",
+        "version": 1,
+        "fieldTypes": [],
+        "description": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+        "semantic": "coverages"
+      },
+      {
+        "id": "xds.currency",
+        "version": 1,
+        "fieldTypes": ["currency"],
+        "description": "Amount with a separate currency selector; the renderer binds amount and currency independently."
+      },
+      {
+        "id": "xds.range",
+        "version": 1,
+        "fieldTypes": ["number", "integer", "percentage"],
+        "description": "Numeric slider with minimum, maximum and step."
+      },
+      {
+        "id": "xds.toggle-switch",
+        "version": 1,
+        "fieldTypes": ["boolean"],
+        "description": "Boolean on/off switch."
+      },
+      {
+        "id": "xds.segmented-switch",
+        "version": 1,
+        "fieldTypes": ["select", "radio", "boolean"],
+        "description": "Single choice using string options with an index value, or label/value options with a string value."
+      },
+      {
+        "id": "xds.masked-secret-input",
+        "version": 1,
+        "fieldTypes": ["text"],
+        "description": "Secret text input with a visibility control."
+      },
+      {
+        "id": "xds.selection-card",
+        "version": 1,
+        "fieldTypes": ["select", "radio", "boolean"],
+        "description": "Selectable card with title, description content and selection callbacks."
+      },
+      {
+        "id": "xds.form-field",
+        "version": 1,
+        "fieldTypes": ["text", "date", "number", "integer"],
+        "description": "Labeled HTML input with an inline validation error."
+      },
+      {
+        "id": "xds.record-list",
+        "version": 1,
+        "fieldTypes": ["array"],
+        "description": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content."
+      },
+      {
+        "id": "xds.editable-table",
+        "version": 1,
+        "fieldTypes": ["table"],
+        "description": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence."
+      }
+    ],
+    "defaults": [
+      {
+        "fieldTypes": ["text", "date"],
+        "ref": {
+          "id": "xds.input",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["number", "integer", "percentage"],
+        "ref": {
+          "id": "xds.number",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["select", "radio"],
+        "ref": {
+          "id": "xds.select",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["multiselect"],
+        "ref": {
+          "id": "xds.checkbox",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["textarea"],
+        "ref": {
+          "id": "xds.textarea",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["boolean"],
+        "ref": {
+          "id": "xds.toggle-switch",
+          "version": 1
+        },
+        "surfaces": ["manual", "results"]
+      },
+      {
+        "fieldTypes": ["array"],
+        "semantic": "coverages",
+        "ref": {
+          "id": "xds.requested-coverage",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["array"],
+        "ref": {
+          "id": "xds.record-list",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["table"],
+        "ref": {
+          "id": "xds.editable-table",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["currency"],
+        "ref": {
+          "id": "xds.currency",
+          "version": 1
+        }
+      },
+      {
+        "fieldTypes": ["boolean"],
+        "surfaces": ["legacy"],
+        "ref": {
+          "id": "xds.select",
+          "version": 1
+        }
+      }
+    ]
+  },
+  "descriptions": {
+    "xds.input": "Single-line text or date",
+    "xds.number": "Numeric input with units and constraints",
+    "xds.select": "Single choice from a picklist",
+    "xds.checkbox": "Multiple choices from a picklist",
+    "xds.textarea": "Multi-line text",
+    "xds.requested-coverage": "Requested coverage cards with editable titles, requested selection, independent limit and deductible currencies, additional terms, add/remove and reorder. Owns the entire subject coverages collection; do not generate duplicate coverage fields.",
+    "xds.currency": "Amount with a separate currency selector; the renderer binds amount and currency independently.",
+    "xds.range": "Numeric slider with minimum, maximum and step.",
+    "xds.toggle-switch": "Boolean on/off switch.",
+    "xds.segmented-switch": "Single choice using string options with an index value, or label/value options with a string value.",
+    "xds.masked-secret-input": "Secret text input with a visibility control.",
+    "xds.file-dropzone": "File upload dropzone; files and upload callbacks are supplied by the renderer.",
+    "xds.selection-card": "Selectable card with title, description content and selection callbacks.",
+    "xds.form-field": "Labeled HTML input with an inline validation error.",
+    "xds.button": "Form action button; the renderer supplies content and action handlers. Includes a transparent underline-only inline-select trigger variant.",
+    "xds.card": "Card container for fields and section content.",
+    "xds.collapsible-section": "Collapsible section with a heading, description and count; the renderer supplies content and toggle behavior.",
+    "xds.record-list": "Repeatable form list (locations, buildings, protections) drawn as aligned summary strips that open in place. Add/remove with minItems/maxItems shown up front, keyboard and menu reorder (no drag needed), a named alertdialog on removing a row that holds data (values kept as detached, AIN-249), Undo for empty rows, a validation summary of path links, detached lines and read-only/loading states. Nests to 3 levels with a rail, a level tag, a path and a stepping heading level. Item labels are stable (assigned once, never renumbered); the renderer owns rows, ids, validation and the row content.",
+    "xds.form-section": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component.",
+    "xds.section-header": "Section heading with subtitle and optional action.",
+    "xds.hero-header": "Page or section title with subtitle and tag.",
+    "xds.validation-message": "Accessible validation message; the renderer supplies message content.",
+    "xds.badge": "Compact status badge with semantic tones and an archived variant (icon + text). statusTone() maps submission statuses to tones.",
+    "xds.confidence-badge": "Confidence classification badge.",
+    "xds.progress-bar": "Progress indicator with label and status.",
+    "xds.stepper": "Step indicator for a multi-step form or section flow.",
+    "xds.sub-navigation": "Tabs for navigating form sections.",
+    "xds.form-contents": "Sticky contents rail for a long shape-generated form: nav landmark with the shape's sections (two levels, ordered lists) each with a text status (complete, N issues, or text), aria-current=\"location\" on the section in view, titled link groups (e.g. changes in this edit, values not in this form) with empty groups hidden, links that jump to and focus their target, a loading skeleton with aria-busy, and a compact disclosure below 1024 px (viewport or the xds-form-layout container).",
+    "xds.breadcrumb": "Breadcrumb trail within a form or section flow.",
+    "xds.pagination": "Keyset (cursor) pagination with Previous and Next only, no page numbers or total; disabled buttons stay focusable with a reason.",
+    "xds.document-row": "Document summary with status and renderer-provided actions.",
+    "xds.key-value-list": "Read-only dl/dt/dd list of terms and values in 1, 2 or 3 responsive columns, with a — placeholder for empty values, date-only formatting that never goes through Date, and a skeleton state.",
+    "xds.info-card": "Informational card with optional actions and content.",
+    "xds.metric-card": "Metric summary card.",
+    "xds.stat-card": "Statistic summary card.",
+    "xds.bento-step": "Numbered explanatory step with title and body.",
+    "xds.icon-grid": "Grid of labeled icons supplied by the renderer.",
+    "xds.connected-grid": "Configurable row/column layout with renderer-provided cells.",
+    "xds.connected-grid-workspace": "Interactive grid workspace with renderer-provided component templates.",
+    "xds.data-table": "Tabular section data using legacy rows or generic columns and data, with fixed or button sort headers (aria-sort), a single link cell per row, two-line cells, muted row tone, caption, skeleton loading and an optional stacked layout below 600 px; generic data and render functions require renderer bindings.",
+    "xds.activity-feed": "Activity history in a section.",
+    "xds.avatar-stack": "Compact list of participant avatars.",
+    "xds.onboarding-checklist": "Checklist of tasks and completion state; the readiness variant lists conditions (met / not met / bypassed) that must hold before an irreversible action such as bind.",
+    "xds.deal-card": "Deal summary card for a section.",
+    "xds.kanban-board": "Workflow board with stages and items; move handlers and custom cards are renderer-provided.",
+    "xds.gauge-chart": "Gauge for a bound numeric value and thresholds.",
+    "xds.heatmap-chart": "Heatmap of section data.",
+    "xds.multi-line-chart": "Multiple line series for section data.",
+    "xds.time-series-chart": "Time series chart for section data.",
+    "xds.stacked-bar-chart": "Stacked bar series for section data.",
+    "xds.page-title": "Page heading. The renderer supplies children.",
+    "xds.page-subtitle": "Supporting page description. The renderer supplies children.",
+    "xds.small-text": "Helper or caption text. The renderer supplies children.",
+    "xds.section-small-title": "Small section heading. The renderer supplies children.",
+    "xds.bullet-list": "Bulleted list container. The renderer supplies children.",
+    "xds.list-item": "List item content. The renderer supplies children.",
+    "xds.error-text": "Inline error text. The renderer supplies children.",
+    "xds.modal": "Dialog for a form or section, with an alertdialog confirmation mode (initial focus on the safe action, consequence description, submitting and error states); the renderer supplies body, footer and close behavior.",
+    "xds.results-panel": "Result container with loading, empty, unavailable (with basis) and error states; the error state takes a support reference and collapsed admin details, and announce controls the live region.",
+    "xds.result-metric-card": "Metric result with explicit comparison tone, evidence coverage and target progress.",
+    "xds.planned-list": "Calm list of dashboard panels that are planned but have no data yet: panel, will show, appears once. No role, live region or Retry; rows stack at 768 px.",
+    "xds.financial-value": "Money amount, ratio or financial count with an explicit verified, pending, estimated, illustrative, unavailable, mixed-currency or loading state.",
+    "xds.unsupported-field": "Read-only fallback for a shape node whose component is unknown, retired or not allowed in forms; keeps the stored value visible as text, key/value pairs or a table.",
+    "xds.allocation-list": "Labelled allocation shares with explicit denominator and unknown states.",
+    "xds.results-toolbar": "Results heading, reporting period, match count and controlled filter actions.",
+    "xds.nat-cat-risk-banner": "Catastrophe accumulation summary with controlled GIS, stress test and disclosure actions.",
+    "xds.treaty-renewal-card": "Treaty renewal terms, broker, dates, status and participation.",
+    "xds.treaty-renewal-watchlist": "Responsive treaty renewal watchlist with explicit total and result states.",
+    "xds.pipeline-stage-card": "Pipeline stage with count, exposure, progress basis and controlled navigation.",
+    "xds.appetite-distribution": "Explicit appetite percentages with labelled distribution and missing-data handling.",
+    "xds.sla-velocity-panel": "Cycle time and clearance metrics with explicit performance context.",
+    "xds.priority-underwriter-queue": "Prioritized underwriting actions and application-provided urgency.",
+    "xds.submission-pipeline-overview": "Responsive pipeline stage and triage composition with explicit totals.",
+    "xds.loss-ratio-trajectory": "Incoming and bound expected loss ratios compared with aggregated ultimate claims, including actuarial evidence.",
+    "xds.banner": "Page-level notice (info, warning or neutral) with a title, body, optional action and dismiss; a polite status, never an alert.",
+    "xds.callout-panel": "Two-column \"what it is / what it isn't\" panel with a title and two real lists; meaning carried by headings, never icons or colour.",
+    "xds.menu-button": "APG menu button: a trigger that opens a menu of commands, labelled groups and a single-choice menuitemradio list (e.g. Move to a status), with arrow keys, Home/End, typeahead and Esc.",
+    "xds.status-toast": "Polite role=status toast with one optional action (e.g. Undo): a persistent live region, 10 s timer that pauses on hover or focus, never takes focus, one message at a time; the error tone stays until dismissed.",
+    "xds.radio-group": "Fieldset with a visible legend and native radios, each with a label and optional description; no default selection, controlled (value or null) or uncontrolled, disabled options keep their reason, hint and error linked to the fieldset. Supports compact rows for anchored option menus.",
+    "xds.playback-controls": "Accessible controlled playback and manual sequence stepping",
+    "xds.sequence-reveal": "Progressively enhanced ordered sequence with reduced-motion support",
+    "xds.risk-globe": "One scroll-driven globe renderer with a readable static fallback",
+    "xds.input-string": "Controlled, keyboard-operable illustrative sentence input with gated flows",
+    "xds.scroll-film": "Native-scroll scene composition with one persistent visual and accessible detail sheets Supports continuous narrow-page stage travel, hero actions after the visual, optional controls and host-header offsets.",
+    "xds.link-button": "Native navigation link using shared button variants, including keyboard and no-JavaScript navigation. Supports a router link component through as/to, and a disabled state that stays a link (aria-disabled, no href).",
+    "xds.editable-table": "Keyboard editing grid for many short, same-typed rows (schedule of values, loss runs): one tab stop, arrow navigation, Enter/F2 to edit, Esc to restore, Ctrl/Cmd+Enter to add a row. Currency cells hold an exact decimal string plus an ISO 4217 code (from the row, another column or the cell, per currencySource); input beyond the currency's minor units is refused, never rounded. Footer totals only for columns marked additive, in exact decimal, one subtotal per ISO currency and never across currencies. Committed cell errors get an outline, a glyph and a row-error line. Remove asks for confirmation when the row holds data (values kept as detached, AIN-249); empty rows go with Undo. Read-only renders a plain table; below a 640 px container the rows become a list. The renderer owns rows, ids, validation and persistence.",
+    "xds.field-group": "Fieldset with a legend drawn as a label-style rule, an optional description linked with aria-describedby, and an optional top-aligned field grid (equal columns or fr weights such as [2, 1, 1]) that drops to one column below a 640 px container. Visual grouping only: it owns no data scope. Nests at most 2 deep; read-only is rendered by the child fields.",
+    "xds.structure-tree": "WAI-ARIA tree of a submission shape: sections, sub-sections up to maxDepth and their components, with locked, repeatable and AI-proposed/new markers as text; keyboard reorder (Alt+Up/Down), Move-to listbox (M) with reasons, rename (F2) and remove, announced politely; every change is a callback. Kind and lock tags sit in a trailing column with indent guides per level. toolbar={false} hides the built-in toolbar, and getStructureTreeActionState(nodes, selectedId, options) gives an inspector the same per-action state and reasons.",
+    "xds.change-diff": "Presentational change register and controlled AI proposal summary. Shows canonical paths, added/removed/moved/shape/seam text markers, detached values, exact decimal money and same-currency deltas, provenance and evidence. Fetches nothing; selection starts empty and refused operations cannot be selected."
+  }
+}
