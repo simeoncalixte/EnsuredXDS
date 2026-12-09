@@ -1,0 +1,31 @@
+{
+  "story": "xds-scroll-film--shared-globe",
+  "phone-390x844": {
+    "scrollDistancePx": 2711,
+    "scrollSteps": 120,
+    "cpuThrottle": 4,
+    "frames": 215,
+    "framesOver25ms": 0,
+    "worstFrameMs": 17,
+    "layouts": 106,
+    "styleRecalcs": 106,
+    "layoutPerScrollStep": 0.88,
+    "scriptMs": 856,
+    "domMutationRecords": 597,
+    "mutationsPerScrollStep": 4.97
+  },
+  "tablet-820x1180": {
+    "scrollDistancePx": 3777,
+    "scrollSteps": 120,
+    "cpuThrottle": 4,
+    "frames": 262,
+    "framesOver25ms": 5,
+    "worstFrameMs": 33,
+    "layouts": 114,
+    "styleRecalcs": 114,
+    "layoutPerScrollStep": 0.95,
+    "scriptMs": 1026,
+    "domMutationRecords": 876,
+    "mutationsPerScrollStep": 7.3
+  }
+}
