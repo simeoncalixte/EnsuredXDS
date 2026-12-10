@@ -2,7 +2,7 @@
 
 **Status:** sections 1–3 are generated from source by `node scripts/palette-audit.mjs` (after `npm run build`). Section 4 is the rendered scan (`scripts/palette-scan.mjs`, results in `docs/palette-scan/`). No token values changed.
 
-**Scope (owner, 2026-12-10):** the rendered scan covers 13 pages, not all ~80 stories, because pages are composed from shared components and tokens. They are Submission Documents (reference page, two stories), the signed-out Landing Page, and 11 others: Insurer Dashboard, Submission Quotes, Incoming Submissions, New Submission, Marketplace, Investors, Admin, Claims Dashboard, Business Constitution, Insurer Settings and Parties. Stories come from EnsuredUI `main` 23d2619 with `@ensured/xds` 0.9.0-rc.1.
+**Scope:** every `pages-*` and `app-*` (app shell) story in the EnsuredUI Storybook index, light and dark: 328 stories, 656 renders across 82 story files, from EnsuredUI `main` 23d2619 (pinned in `docs/palette-scan/PINNED_SHA`) with `@ensured/xds` 0.9.0-rc.1. This replaces the earlier 13-page scope, which did not match the owner decision on AIN-674 (all pages plus the shell). 6 renders (3 stories, both themes) errored because nothing renders in the story without a backend or play function: `app-authentication-signin--live-sign-in`, `app-full-application--sign-in-interaction`, `pages-insurer-dashboard-sections-dynamic-form-section--inline-inactive`. They are listed as ERROR in `results.md`, not counted as passes.
 
 **Caveat on section 2:** the pair matrix is derived from fg/bg declarations that co-occur in one source file, not from the rendered DOM. It over-approximates, so FAIL means "possible and below target", not "renders". Section 4 is the authority.
 
@@ -525,18 +525,54 @@ Components render `palette.ts` values only (resolved through `--xds-*`, with the
 
 ## 4. Rendered scan (AC4)
 
-Rerun: build EnsuredUI Storybook (`npx storybook build -o /tmp/sb-ui`), then
-
-```
-PLAYWRIGHT_MODULE=<playwright/index.mjs> node scripts/palette-scan.mjs \
-  --storybook /tmp/sb-ui --axe <EnsuredUI>/node_modules/axe-core/axe.min.js \
-  --stories docs/palette-scan/stories.txt --out docs/palette-scan \
-  --wide pages-insurer-dashboard-submission-documents--classified-documents
-```
+Rerun with one command: `npm run palette:scan`. It clones EnsuredUI at the SHA in `docs/palette-scan/PINNED_SHA`, installs it, builds its Storybook, builds XDS (so hex values map back to `palette.ts` roles), and scans every `pages-*` and `app-*` story in the build's `index.json`. axe-core and Playwright resolve from the EnsuredUI install and `PLAYWRIGHT_MODULE`/`playwright`. Annotated screenshots: `node scripts/palette-annotate.mjs` (see its header).
 
 Per-story, per-theme, per-width results: `docs/palette-scan/results.md` (and `results.json`). Theme is set through the `ensured-xds-theme` localStorage key and verified from `data-theme`. Motion is reduced. Adjacent-surface check: any box at least 24px wide and tall whose opaque background is between 1.001:1 and 1.25:1 against its effective parent background.
 
+### Full-scan summary (82 story files)
+
+30 of 82 story files have at least one axe failure in some story/theme; 52 have none; 67 have adjacent-surface hits (1.001–1.25:1). Roles come from `palette.ts` hex matching; "unmapped" means the colour is not a palette value (blended or opacity-derived), e.g. `#A7A297` disabled/muted text.
+
+| Story file                                                    | Max failures | Themes     | Worst pair (fg [roles] on bg [roles])                                                                                                                                 |
+| ------------------------------------------------------------- | ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| app-authentication-register                                   | 4            | light+dark | 3.33:1 #6a6e73 [outline] on #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] (light)                                     |
+| pages-admin                                                   | 14           | light      | 1.29:1 #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light) |
+| pages-insurer-dashboard-cloud-storage-config                  | 7            | light+dark | 1.5:1 #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] on #fffcf6 [surfaceRaised] (light)                                |
+| pages-insurer-dashboard-line-of-business-templates            | 18           | light+dark | 2.17:1 #a7a297 [unmapped] on #f7ebe4 [unmapped] (light)                                                                                                               |
+| pages-insurer-dashboard-manual-input                          | 2            | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-pipeline-ingestion                    | 8            | light+dark | 2.33:1 #ff563b [accent] on #e8dbd2 [unmapped] (light)                                                                                                                 |
+| pages-insurer-dashboard-queue-config                          | 2            | dark+light | 3.52:1 #777b80 [outlineVariant/border] on #24272b [surfaceContainer/surfaceContainerHigh/surfacePanel/surfaceRaised/navItemBackground] (dark)                         |
+| pages-insurer-dashboard-sections-base-page-template           | 38           | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-deal-parameters              | 5            | light+dark | 1.57:1 #c5c2b8 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-dynamic-form-section         | 4            | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-financials                   | 4            | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-generated-submission-section | 5            | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-live-summary-aside           | 15           | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sections-subject-insurance            | 5            | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sections-subject-insurance-card       | 6            | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sections-subject-template-fields      | 1            | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-sections-submission                   | 4            | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sections-tranche-structure            | 18           | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sections-validation                   | 8            | light      | 2.13:1 #a7a297 [unmapped] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                                            |
+| pages-insurer-dashboard-sftp-config                           | 20           | light+dark | 1.19:1 #dedacf [surfaceContainerHigh/surfaceHigh] on #f0ede4 [unmapped] (light)                                                                                       |
+| pages-insurer-dashboard-submission-documents                  | 31           | light+dark | 2.29:1 #17191d [onPrimaryContainer/onSecondaryContainer/onSurface/onSurfaceStrong/textPrimary] on #9c2918 [primary/primarySoft/accentStrong] (light)                  |
+| pages-insurer-dashboard-submission-workspace-edit             | 11           | light      | 2.25:1 #a7a297 [unmapped] on #f3f1ea [background/surface/onPrimary/textInverse] (light)                                                                               |
+| pages-insurer-dashboard-webhook-config                        | 32           | light+dark | 1.19:1 #dedacf [surfaceContainerHigh/surfaceHigh] on #f0ede4 [unmapped] (light)                                                                                       |
+| pages-marketplace                                             | 8            | light      | 1.29:1 #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light) |
+| pages-marketplace-allocatecapitalpage                         | 8            | light      | 3.67:1 #6a6e73 [outline] on #dedacf [surfaceContainerHigh/surfaceHigh] (light)                                                                                        |
+| pages-rabbitmqconfig                                          | 5            | light+dark | 1.5:1 #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] on #fffcf6 [surfaceRaised] (light)                                |
+| pages-registration-businessconstitution                       | 3            | light+dark | 3.13:1 #87847d [outlineVariant/border] on #efebe2 [surfaceContainerLow/surfaceLow/surfacePanel] (light)                                                               |
+| pages-registration-institutional-allocation-strategy          | 4            | light+dark | 2.52:1 #a2a19f [unmapped] on #fffcf6 [surfaceRaised] (light)                                                                                                          |
+| pages-registration-preference                                 | 1            | dark       | 4.24:1 #ff563b [primary/accent] on #2e2f31 [unmapped] (dark)                                                                                                          |
+| pages-underwriting-incoming-submissions                       | 1            | light+dark | 1.06:1 #d5d0c3 [surfaceVariant/surfaceContainerHighest/surfaceDeep/surfaceElevated/primaryContainer] on #d7c7bc [unmapped] (light)                                    |
+
+### Annotated Before screenshots
+
+`docs/palette-scan/annotated/`: one representative story per area, light and dark (documents page also at 768 and 375): Submission Documents, Admin, Marketplace, Underwriting, Registration, Commercial, Network, Signing, Claims, Insurer Dashboard. Pink boxes are axe failures (ratio, colours and roles), amber boxes are adjacent-surface hits. The Landing, Settings, Investors and Quotes pages had no failures and are covered by the table above.
+
 ### Findings
+
+The findings below were written from the first 13-page pass; the full-scan table above supersedes their page counts.
 
 1. **Submission Documents is the worst clash, in both themes and at every width.** 31 axe failures on the classified-documents story (21 on the empty story). Light: `#17191D` on `#9C2918`, 2.29:1. Dark: `#F3F1EA` on `#FF563B`, 2.79:1. Need 4.5:1.
    **Cause is in the page, not the palette:** `src/Pages/InsurerDashboard/SubmissionDocuments.tsx` lines 24–35 declare a local `colors` object that overrides `surfaceDeep`, `surfacePanel`, `surfaceLow` and `surfaceContainer` with `var(--xds-primary)`, and `onSurfaceVariant` and `onSurfaceStrong` with `var(--xds-text-primary)`. Every surface on the page is therefore the primary fill while text uses the on-surface ramp. It also swaps `primary` for `--xds-text-secondary`, so primary buttons are grey. The same file also shows the palette weakness the epic targets: `primary` is a saturated red that cannot carry body text in either theme.

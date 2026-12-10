@@ -49,6 +49,7 @@
   },
   "scripts": {
     "build": "node scripts/clean.mjs && npm run check:component-registry && npm run generate:dashboard-validators && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "palette:scan": "node scripts/palette-scan-run.mjs",
     "dev": "tsc -p tsconfig.build.json --watch",
     "prepare": "npm run build",
     "prepack": "npm run build",

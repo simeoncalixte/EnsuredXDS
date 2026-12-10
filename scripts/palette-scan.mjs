@@ -1,28 +1,62 @@
 #!/usr/bin/env node
 // AIN-675 AC4: renders EnsuredUI page stories in light and dark and runs axe `color-contrast`
 // plus an adjacent-surface check (a filled box whose background is < 1.25:1 against its parent).
-// Usage:
-//   node scripts/palette-scan.mjs --storybook <static build dir> --axe <axe.min.js> \
-//        --stories <ids.txt|comma list> --out docs/palette-scan [--shots <dir>]
-// Needs PLAYWRIGHT_MODULE (path to playwright/index.mjs). Deterministic fixtures: stories only.
+// Usage (one command; see `npm run palette:scan`):
+//   node scripts/palette-scan.mjs --storybook <static build dir> [--index (every pages-* story in
+//        the build's index.json) | --stories <ids.txt|comma list>] [--axe <axe.min.js>]
+//        [--out docs/palette-scan] [--shots <dir>] [--workers N]
+// Pinned inputs: EnsuredUI SHA in docs/palette-scan/PINNED_SHA; axe-core and playwright resolve
+// from node_modules, or PLAYWRIGHT_MODULE / --axe when not installed. Fixtures: stories only.
+// Hex values are mapped back to src/palette.ts roles (needs `npm run build`); "unmapped" if none.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 
 const arg = (n, d) => {
   const i = process.argv.indexOf(n);
   return i > -1 ? process.argv[i + 1] : d;
 };
 const sbDir = resolve(arg('--storybook'));
-const axePath = resolve(arg('--axe'));
+const axePath = resolve(
+  arg('--axe') ??
+    (() => {
+      try {
+        return require.resolve('axe-core/axe.min.js');
+      } catch {
+        return 'axe.min.js';
+      }
+    })(),
+);
+const workers = Number(arg('--workers', '4'));
 const out = resolve(arg('--out', 'docs/palette-scan'));
 const shots = arg('--shots');
 const spec = arg('--stories');
-const ids = (existsSync(spec) ? readFileSync(spec, 'utf8') : spec)
-  .split(/[\n,]/)
-  .map((s) => s.trim())
-  .filter(Boolean);
+const ids = process.argv.includes('--index')
+  ? Object.values(JSON.parse(readFileSync(join(sbDir, 'index.json'), 'utf8')).entries)
+      .filter((e) => e.type === 'story' && /^(pages|app)-/.test(e.id))
+      .map((e) => e.id)
+  : (existsSync(spec) ? readFileSync(spec, 'utf8') : spec)
+      .split(/[\n,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+// hex -> palette.ts role names, per theme
+const roleMap = { light: new Map(), dark: new Map() };
+try {
+  const { xdsThemes } = await import(pathToFileURL(resolve('dist/palette.js')).href);
+  for (const t of ['light', 'dark'])
+    for (const [k, v] of Object.entries(xdsThemes[t].colors ?? xdsThemes[t]))
+      if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) {
+        const h = v.toUpperCase();
+        roleMap[t].set(h, [...(roleMap[t].get(h) ?? []), k]);
+      }
+} catch {
+  /* dist not built: roles reported as unmapped */
+}
+const roles = (t, hex) =>
+  (hex && roleMap[t].get(String(hex).toUpperCase())?.join('/')) || 'unmapped';
 const bigShots = new Set((arg('--wide', '') || '').split(',').filter(Boolean));
 const { chromium } = await import(
   pathToFileURL(process.env.PLAYWRIGHT_MODULE ?? 'playwright').href
@@ -115,79 +149,97 @@ const inPage = async () => {
 
 const browser = await chromium.launch();
 const results = [];
-for (const id of ids) {
-  for (const theme of ['light', 'dark']) {
-    const widths = bigShots.has(id) ? [1280, 768, 375] : [1280];
-    for (const w of widths) {
-      const ctx = await browser.newContext({
-        viewport: { width: w, height: 900 },
-        deviceScaleFactor: 1,
-        reducedMotion: 'reduce',
-      });
-      await ctx.addInitScript((t) => {
+const queue = ids.flatMap((id) => ['light', 'dark'].map((theme) => ({ id, theme })));
+const worker = async () => {
+  for (let job; (job = queue.shift());) {
+    const { id, theme } = job;
+    {
+      const widths = bigShots.has(id) ? [1280, 768, 375] : [1280];
+      for (const w of widths) {
+        const ctx = await browser.newContext({
+          viewport: { width: w, height: 900 },
+          deviceScaleFactor: 1,
+          reducedMotion: 'reduce',
+        });
+        await ctx.addInitScript((t) => {
+          try {
+            localStorage.setItem('ensured-xds-theme', t);
+          } catch {
+            /* none */
+          }
+        }, theme);
+        const page = await ctx.newPage();
+        const row = { id, theme, width: w };
         try {
-          localStorage.setItem('ensured-xds-theme', t);
-        } catch {
-          /* none */
-        }
-      }, theme);
-      const page = await ctx.newPage();
-      const row = { id, theme, width: w };
-      try {
-        await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`, {
-          waitUntil: 'networkidle',
-          timeout: 45000,
-        });
-        await page.waitForSelector('#storybook-root > *', { timeout: 20000 });
-        await page
-          .waitForFunction(
+          await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`, {
+            waitUntil: 'networkidle',
+            timeout: 45000,
+          });
+          await page.waitForSelector('#storybook-root > *', { timeout: 20000 });
+          await page
+            .waitForFunction(
+              () =>
+                document.documentElement.hasAttribute('data-theme') ||
+                document.documentElement.hasAttribute('data-xds-theme'),
+              null,
+              { timeout: 10000 },
+            )
+            .catch(() => {});
+          await page.waitForTimeout(1000);
+          row.dataTheme = await page.evaluate(
             () =>
-              document.documentElement.hasAttribute('data-theme') ||
-              document.documentElement.hasAttribute('data-xds-theme'),
-            null,
-            { timeout: 10000 },
-          )
-          .catch(() => {});
-        await page.waitForTimeout(1000);
-        row.dataTheme = await page.evaluate(
-          () =>
-            document.documentElement.getAttribute('data-theme') ??
-            document.documentElement.getAttribute('data-xds-theme'),
-        );
-        await page.addScriptTag({ content: axeSrc });
-        const axe = await page.evaluate(async () => {
-          const r = await window.axe.run(document.body, {
-            runOnly: ['color-contrast'],
-            resultTypes: ['violations'],
+              document.documentElement.getAttribute('data-theme') ??
+              document.documentElement.getAttribute('data-xds-theme'),
+          );
+          if (row.dataTheme !== theme)
+            throw new Error(`theme not applied: wanted ${theme}, data-theme=${row.dataTheme}`);
+          await page.addScriptTag({ content: axeSrc });
+          const axe = await page.evaluate(async () => {
+            const r = await window.axe.run(document.body, {
+              runOnly: ['color-contrast'],
+              resultTypes: ['violations'],
+            });
+            const nodes = r.violations.flatMap((v) => v.nodes);
+            const data = nodes.map((n) => n.any[0]?.data ?? {}).filter((d) => d.contrastRatio);
+            data.sort((a, b) => a.contrastRatio - b.contrastRatio);
+            return {
+              failures: nodes.length,
+              worst: data[0] ?? null,
+              sample: nodes[0]?.target?.[0] ?? null,
+            };
           });
-          const nodes = r.violations.flatMap((v) => v.nodes);
-          const data = nodes.map((n) => n.any[0]?.data ?? {}).filter((d) => d.contrastRatio);
-          data.sort((a, b) => a.contrastRatio - b.contrastRatio);
-          return {
-            failures: nodes.length,
-            worst: data[0] ?? null,
-            sample: nodes[0]?.target?.[0] ?? null,
-          };
-        });
-        Object.assign(row, axe, await page.evaluate(inPage));
-        if (shots && (w !== 1280 || bigShots.has(id) || arg('--allshots'))) {
-          mkdirSync(shots, { recursive: true });
-          await page.screenshot({
-            path: join(shots, `${id}__${theme}__${w}.png`),
-            fullPage: false,
-          });
+          Object.assign(row, axe, await page.evaluate(inPage));
+          if (row.worst) {
+            row.worstRoles = {
+              fg: roles(theme, row.worst.fgColor),
+              bg: roles(theme, row.worst.bgColor),
+            };
+          }
+          for (const a of row.adjacentPairs ?? [])
+            a.roles = { box: roles(theme, a.box), parent: roles(theme, a.parent) };
+          if (shots && (w !== 1280 || bigShots.has(id) || arg('--allshots'))) {
+            mkdirSync(shots, { recursive: true });
+            await page.screenshot({
+              path: join(shots, `${id}__${theme}__${w}.png`),
+              fullPage: false,
+            });
+          }
+        } catch (e) {
+          row.error = String(e.message ?? e).split('\n')[0];
         }
-      } catch (e) {
-        row.error = String(e.message ?? e).split('\n')[0];
+        results.push(row);
+        await ctx.close();
+        process.stderr.write(
+          `${id} ${theme} ${w}: ${row.error ?? `${row.failures} axe, ${row.adjacent} adj`}\n`,
+        );
       }
-      results.push(row);
-      await ctx.close();
-      process.stderr.write(
-        `${id} ${theme} ${w}: ${row.error ?? `${row.failures} axe, ${row.adjacent} adj`}\n`,
-      );
     }
   }
-}
+};
+await Promise.all(Array.from({ length: workers }, worker));
+results.sort(
+  (a, b) => a.id.localeCompare(b.id) || a.theme.localeCompare(b.theme) || a.width - b.width,
+);
 await browser.close();
 server.close();
 
@@ -203,10 +255,10 @@ const L = [
 ];
 for (const r of results) {
   const w = r.worst
-    ? `${r.worst.contrastRatio} (${r.worst.fgColor} on ${r.worst.bgColor}, need ${r.worst.expectedContrastRatio})`
+    ? `${r.worst.contrastRatio} (${r.worst.fgColor} [${r.worstRoles.fg}] on ${r.worst.bgColor} [${r.worstRoles.bg}], need ${r.worst.expectedContrastRatio})`
     : '—';
   const a = r.adjacentPairs?.[0]
-    ? `${r.adjacentPairs[0].ratio}: ${r.adjacentPairs[0].box} on ${r.adjacentPairs[0].parent} (${r.adjacentPairs[0].el})`
+    ? `${r.adjacentPairs[0].ratio}: ${r.adjacentPairs[0].box} [${r.adjacentPairs[0].roles.box}] on ${r.adjacentPairs[0].parent} [${r.adjacentPairs[0].roles.parent}]`
     : '—';
   L.push(
     r.error
