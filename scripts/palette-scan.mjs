@@ -149,6 +149,32 @@ const inPage = async () => {
   };
 };
 
+// Deterministic settle (AIN-689): fonts loaded, then the DOM node count and the story root's
+// bounding box unchanged across several consecutive animation frames (bounded at 15 s).
+const settle = async (page) => {
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const sig = () => {
+          const r = document.querySelector('#storybook-root')?.getBoundingClientRect();
+          return `${document.querySelectorAll('*').length}|${r ? [r.x, r.y, r.width, r.height].join(',') : ''}`;
+        };
+        const start = performance.now();
+        let last = sig();
+        let stable = 0;
+        const tick = () => {
+          const now = sig();
+          stable = now === last ? stable + 1 : 0;
+          last = now;
+          if (stable >= 30 || performance.now() - start > 15000) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+};
+
 const browser = await chromium.launch();
 const results = [];
 const queue = ids.flatMap((id) => ['light', 'dark'].map((theme) => ({ id, theme })));
@@ -187,7 +213,7 @@ const worker = async () => {
               { timeout: 10000 },
             )
             .catch(() => {});
-          await page.waitForTimeout(1000);
+          await settle(page);
           row.dataTheme = await page.evaluate(
             () =>
               document.documentElement.getAttribute('data-theme') ??

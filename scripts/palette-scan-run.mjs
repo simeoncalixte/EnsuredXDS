@@ -16,13 +16,14 @@ run('git', ['checkout', sha], join(work, 'ui'));
 run('npm', ['ci', '--no-audit', '--no-fund'], join(work, 'ui'));
 run('npx', ['storybook', 'build', '-o', join(work, 'sb'), '--quiet'], join(work, 'ui'));
 run('npm', ['run', 'build']);
+// The `playwright` npm package does not download a browser. Skip when a module/browser is supplied.
+if (!process.env.PLAYWRIGHT_MODULE && !process.env.SKIP_BROWSER_INSTALL)
+  run('npx', ['playwright', 'install', 'chromium']);
 run('node', [
   'scripts/palette-scan.mjs',
   '--storybook',
   join(work, 'sb'),
   '--index',
-  '--axe',
-  join(work, 'ui', 'node_modules', 'axe-core', 'axe.min.js'),
   '--out',
   'docs/palette-scan',
 ]);
