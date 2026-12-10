@@ -1,0 +1,786 @@
+[
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#17191d",
+      "bgColor": "#9c2918",
+      "contrastRatio": 2.29,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "light",
+    "width": 768,
+    "dataTheme": "light",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#17191d",
+      "bgColor": "#9c2918",
+      "contrastRatio": 2.29,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "light",
+    "width": 375,
+    "dataTheme": "light",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#17191d",
+      "bgColor": "#9c2918",
+      "contrastRatio": 2.29,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#f3f1ea",
+      "bgColor": "#ff563b",
+      "contrastRatio": 2.79,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "dark",
+    "width": 768,
+    "dataTheme": "dark",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#f3f1ea",
+      "bgColor": "#ff563b",
+      "contrastRatio": 2.79,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--classified-documents",
+    "theme": "dark",
+    "width": 375,
+    "dataTheme": "dark",
+    "failures": 31,
+    "worst": {
+      "fgColor": "#f3f1ea",
+      "bgColor": "#ff563b",
+      "contrastRatio": 2.79,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--empty",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 21,
+    "worst": {
+      "fgColor": "#17191d",
+      "bgColor": "#9c2918",
+      "contrastRatio": 2.29,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-dashboard-submission-documents--empty",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 21,
+    "worst": {
+      "fgColor": "#f3f1ea",
+      "bgColor": "#ff563b",
+      "contrastRatio": 2.79,
+      "fontSize": "9.0pt (12px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".badge",
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-landingpage--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 9,
+    "adjacentPairs": [
+      {
+        "ratio": 1.053,
+        "box": "#EFEBE2",
+        "parent": "#F3F1EA",
+        "el": "div.sc-furwPO"
+      },
+      {
+        "ratio": 1.123,
+        "box": "#E8E4DA",
+        "parent": "#F3F1EA",
+        "el": "nav.sc-eicrwV"
+      },
+      {
+        "ratio": 1.126,
+        "box": "#D6E7EC",
+        "parent": "#F3F1EA",
+        "el": "button.sc-ieedpP"
+      },
+      {
+        "ratio": 1.213,
+        "box": "#D5D0C3",
+        "parent": "#E8E4DA",
+        "el": "a.sc-kHxSrM"
+      }
+    ]
+  },
+  {
+    "id": "pages-landingpage--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 4,
+    "adjacentPairs": [
+      {
+        "ratio": 1.066,
+        "box": "#101215",
+        "parent": "#17191D",
+        "el": "div.sc-jivBYC"
+      },
+      {
+        "ratio": 1.076,
+        "box": "#1D2024",
+        "parent": "#17191D",
+        "el": "div.sc-furwPO"
+      },
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "nav.sc-eicrwV"
+      }
+    ]
+  },
+  {
+    "id": "pages-insurer-dashboard--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 8,
+    "adjacentPairs": [
+      {
+        "ratio": 1.097,
+        "box": "#D6E7EC",
+        "parent": "#DEDACF",
+        "el": "button.sc-bdvwhi"
+      },
+      {
+        "ratio": 1.102,
+        "box": "#DEDACF",
+        "parent": "#D5D0C3",
+        "el": "span.sc-jNHiYx"
+      },
+      {
+        "ratio": 1.21,
+        "box": "#D6E7EC",
+        "parent": "#D5D0C3",
+        "el": "button.sc-bdvwhi"
+      },
+      {
+        "ratio": 1.213,
+        "box": "#E8E4DA",
+        "parent": "#D5D0C3",
+        "el": "nav.sc-jPGfrS"
+      },
+      {
+        "ratio": 1.213,
+        "box": "#D5D0C3",
+        "parent": "#E8E4DA",
+        "el": "a.sc-flAiJd"
+      }
+    ]
+  },
+  {
+    "id": "pages-insurer-dashboard--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 14,
+    "adjacentPairs": [
+      {
+        "ratio": 1.066,
+        "box": "#101215",
+        "parent": "#17191D",
+        "el": "div.sc-clIAoS"
+      },
+      {
+        "ratio": 1.147,
+        "box": "#1D2024",
+        "parent": "#101215",
+        "el": "section.sc-jQbSCe"
+      }
+    ]
+  },
+  {
+    "id": "pages-insurer-workspace-submission-quotes--draft-approval-and-delivery",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-insurer-workspace-submission-quotes--draft-approval-and-delivery",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-underwriting-incoming-submissions--move-sends-expected-version",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 1,
+    "worst": {
+      "fgColor": "#d5d0c3",
+      "bgColor": "#d7c7bc",
+      "contrastRatio": 1.06,
+      "fontSize": "10.0pt (13.3333px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".sc-bePaQk",
+    "adjacent": 7,
+    "adjacentPairs": [
+      {
+        "ratio": 1.1,
+        "box": "#DEDACF",
+        "parent": "#E8E4DA",
+        "el": "button.sc-fvpurI"
+      },
+      {
+        "ratio": 1.123,
+        "box": "#E8E4DA",
+        "parent": "#F3F1EA",
+        "el": "div.sc-eySzLJ"
+      },
+      {
+        "ratio": 1.126,
+        "box": "#D6E7EC",
+        "parent": "#F3F1EA",
+        "el": "button.sc-eCIkAO"
+      },
+      {
+        "ratio": 1.236,
+        "box": "#DEDACF",
+        "parent": "#F3F1EA",
+        "el": "span.sc-fTxQUN"
+      }
+    ]
+  },
+  {
+    "id": "pages-underwriting-incoming-submissions--move-sends-expected-version",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 1,
+    "worst": {
+      "fgColor": "#6e3027",
+      "bgColor": "#2a1b1b",
+      "contrastRatio": 1.66,
+      "fontSize": "10.0pt (13.3333px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".sc-bePaQk",
+    "adjacent": 5,
+    "adjacentPairs": [
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "span.sc-fTxQUN"
+      }
+    ]
+  },
+  {
+    "id": "pages-underwriting-new-submission--risk-class-required",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 3,
+    "adjacentPairs": [
+      {
+        "ratio": 1.053,
+        "box": "#EFEBE2",
+        "parent": "#F3F1EA",
+        "el": "section.sc-gsFBvc"
+      },
+      {
+        "ratio": 1.067,
+        "box": "#E8E4DA",
+        "parent": "#EFEBE2",
+        "el": "select.sc-fKVoIy"
+      }
+    ]
+  },
+  {
+    "id": "pages-underwriting-new-submission--risk-class-required",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 1,
+    "adjacentPairs": [
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "section.sc-gsFBvc"
+      }
+    ]
+  },
+  {
+    "id": "pages-marketplace--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 8,
+    "worst": {
+      "fgColor": "#d5d0c3",
+      "bgColor": "#efebe2",
+      "contrastRatio": 1.29,
+      "fontSize": "8.3pt (11px)",
+      "fontWeight": "bold",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".sc-fXErrr",
+    "adjacent": 11,
+    "adjacentPairs": [
+      {
+        "ratio": 1.053,
+        "box": "#EFEBE2",
+        "parent": "#F3F1EA",
+        "el": "div.sc-jeqZuJ"
+      },
+      {
+        "ratio": 1.1,
+        "box": "#DEDACF",
+        "parent": "#E8E4DA",
+        "el": "button.sc-gWWZvT"
+      },
+      {
+        "ratio": 1.123,
+        "box": "#E8E4DA",
+        "parent": "#F3F1EA",
+        "el": "div.sc-hiCkpJ"
+      },
+      {
+        "ratio": 1.126,
+        "box": "#D6E7EC",
+        "parent": "#F3F1EA",
+        "el": "button.sc-gsDMPd"
+      }
+    ]
+  },
+  {
+    "id": "pages-marketplace--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 7,
+    "adjacentPairs": [
+      {
+        "ratio": 1.076,
+        "box": "#1D2024",
+        "parent": "#17191D",
+        "el": "div.sc-jeqZuJ"
+      },
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "div.sc-hiCkpJ"
+      }
+    ]
+  },
+  {
+    "id": "pages-investors--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 7,
+    "adjacentPairs": [
+      {
+        "ratio": 1.053,
+        "box": "#EFEBE2",
+        "parent": "#F3F1EA",
+        "el": "div"
+      },
+      {
+        "ratio": 1.067,
+        "box": "#E8E4DA",
+        "parent": "#EFEBE2",
+        "el": "div"
+      },
+      {
+        "ratio": 1.123,
+        "box": "#E8E4DA",
+        "parent": "#F3F1EA",
+        "el": "footer.sc-jOxwkF"
+      },
+      {
+        "ratio": 1.19,
+        "box": "#FFFFFF",
+        "parent": "#EFEBE2",
+        "el": "button.sc-eLwIaL"
+      },
+      {
+        "ratio": 1.236,
+        "box": "#DEDACF",
+        "parent": "#F3F1EA",
+        "el": "section.sc-lcerzc"
+      }
+    ]
+  },
+  {
+    "id": "pages-investors--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 7,
+    "adjacentPairs": [
+      {
+        "ratio": 1.076,
+        "box": "#1D2024",
+        "parent": "#17191D",
+        "el": "div"
+      },
+      {
+        "ratio": 1.076,
+        "box": "#17191D",
+        "parent": "#1D2024",
+        "el": "div"
+      },
+      {
+        "ratio": 1.09,
+        "box": "#24272B",
+        "parent": "#1D2024",
+        "el": "div"
+      },
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "section.sc-lcerzc"
+      }
+    ]
+  },
+  {
+    "id": "pages-admin--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 14,
+    "worst": {
+      "fgColor": "#d5d0c3",
+      "bgColor": "#efebe2",
+      "contrastRatio": 1.29,
+      "fontSize": "13.5pt (18px)",
+      "fontWeight": "bold",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".sc-gKckzE",
+    "adjacent": 1,
+    "adjacentPairs": [
+      {
+        "ratio": 1.162,
+        "box": "#FFFCF6",
+        "parent": "#EFEBE2",
+        "el": "button.sc-bdvwhi"
+      }
+    ]
+  },
+  {
+    "id": "pages-admin--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 2,
+    "adjacentPairs": [
+      {
+        "ratio": 1.066,
+        "box": "#101215",
+        "parent": "#17191D",
+        "el": "div.sc-dkPwfY"
+      },
+      {
+        "ratio": 1.147,
+        "box": "#1D2024",
+        "parent": "#101215",
+        "el": "div.sc-bXdOnr"
+      }
+    ]
+  },
+  {
+    "id": "pages-claims-dashboard--interim",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-claims-dashboard--interim",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 0,
+    "adjacentPairs": []
+  },
+  {
+    "id": "pages-registration-businessconstitution--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 3,
+    "worst": {
+      "fgColor": "#87847d",
+      "bgColor": "#efebe2",
+      "contrastRatio": 3.13,
+      "fontSize": "8.3pt (11px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": "section:nth-child(1) > .sc-fFelbd.iAOlvY > .sc-ieedpP.cQEHpo > .sc-hGPAwl.dDnEuD",
+    "adjacent": 5,
+    "adjacentPairs": [
+      {
+        "ratio": 1.053,
+        "box": "#EFEBE2",
+        "parent": "#F3F1EA",
+        "el": "section.sc-cTAoCz"
+      },
+      {
+        "ratio": 1.067,
+        "box": "#E8E4DA",
+        "parent": "#EFEBE2",
+        "el": "select.sc-crHjOq"
+      }
+    ]
+  },
+  {
+    "id": "pages-registration-businessconstitution--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 1,
+    "worst": {
+      "fgColor": "#777b80",
+      "bgColor": "#1d2024",
+      "contrastRatio": 3.83,
+      "fontSize": "8.3pt (11px)",
+      "fontWeight": "normal",
+      "messageKey": null,
+      "expectedContrastRatio": "4.5:1"
+    },
+    "sample": ".sc-cNKpwA",
+    "adjacent": 5,
+    "adjacentPairs": [
+      {
+        "ratio": 1.076,
+        "box": "#1D2024",
+        "parent": "#17191D",
+        "el": "section.sc-cTAoCz"
+      },
+      {
+        "ratio": 1.09,
+        "box": "#24272B",
+        "parent": "#1D2024",
+        "el": "select.sc-crHjOq"
+      }
+    ]
+  },
+  {
+    "id": "pages-insurer-dashboard-settings--default",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 2,
+    "adjacentPairs": [
+      {
+        "ratio": 1.102,
+        "box": "#DEDACF",
+        "parent": "#D5D0C3",
+        "el": "span.banner-icon"
+      }
+    ]
+  },
+  {
+    "id": "pages-insurer-dashboard-settings--default",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 5,
+    "adjacentPairs": [
+      {
+        "ratio": 1.066,
+        "box": "#101215",
+        "parent": "#17191D",
+        "el": "div.sc-fFelbd"
+      },
+      {
+        "ratio": 1.066,
+        "box": "#17191D",
+        "parent": "#101215",
+        "el": "select.sc-eggkz"
+      }
+    ]
+  },
+  {
+    "id": "pages-parties-workflows--directory-search",
+    "theme": "light",
+    "width": 1280,
+    "dataTheme": "light",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 9,
+    "adjacentPairs": [
+      {
+        "ratio": 1.104,
+        "box": "#FFFCF6",
+        "parent": "#F3F1EA",
+        "el": "div.sc-iqsgXZ"
+      },
+      {
+        "ratio": 1.24,
+        "box": "#E8E4DA",
+        "parent": "#FFFCF6",
+        "el": "button.sc-dkPwfY"
+      }
+    ]
+  },
+  {
+    "id": "pages-parties-workflows--directory-search",
+    "theme": "dark",
+    "width": 1280,
+    "dataTheme": "dark",
+    "failures": 0,
+    "worst": null,
+    "sample": null,
+    "adjacent": 5,
+    "adjacentPairs": [
+      {
+        "ratio": 1.173,
+        "box": "#24272B",
+        "parent": "#17191D",
+        "el": "div.sc-iqsgXZ"
+      }
+    ]
+  }
+]

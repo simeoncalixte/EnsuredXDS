@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+// AIN-675 AC4: renders EnsuredUI page stories in light and dark and runs axe `color-contrast`
+// plus an adjacent-surface check (a filled box whose background is < 1.25:1 against its parent).
+// Usage:
+//   node scripts/palette-scan.mjs --storybook <static build dir> --axe <axe.min.js> \
+//        --stories <ids.txt|comma list> --out docs/palette-scan [--shots <dir>]
+// Needs PLAYWRIGHT_MODULE (path to playwright/index.mjs). Deterministic fixtures: stories only.
+import { createServer } from 'node:http';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { join, extname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const arg = (n, d) => {
+  const i = process.argv.indexOf(n);
+  return i > -1 ? process.argv[i + 1] : d;
+};
+const sbDir = resolve(arg('--storybook'));
+const axePath = resolve(arg('--axe'));
+const out = resolve(arg('--out', 'docs/palette-scan'));
+const shots = arg('--shots');
+const spec = arg('--stories');
+const ids = (existsSync(spec) ? readFileSync(spec, 'utf8') : spec)
+  .split(/[\n,]/)
+  .map((s) => s.trim())
+  .filter(Boolean);
+const bigShots = new Set((arg('--wide', '') || '').split(',').filter(Boolean));
+const { chromium } = await import(
+  pathToFileURL(process.env.PLAYWRIGHT_MODULE ?? 'playwright').href
+);
+
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+const server = createServer((req, res) => {
+  const p = join(sbDir, decodeURIComponent(req.url.split('?')[0]));
+  if (!p.startsWith(sbDir) || !existsSync(p) || statSync(p).isDirectory()) {
+    res.writeHead(404).end();
+    return;
+  }
+  res
+    .writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' })
+    .end(readFileSync(p));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}`;
+const axeSrc = readFileSync(axePath, 'utf8');
+
+const inPage = async () => {
+  const parse = (c) => {
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1]
+      .split(/[ ,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    return { r, g, b, a };
+  };
+  const lum = ({ r, g, b }) => {
+    const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const ratio = (a, b) => {
+    const x = lum(a),
+      y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const hex = (c) =>
+    '#' +
+    [c.r, c.g, c.b]
+      .map((v) => Math.round(v).toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+  const effBg = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const c = parse(getComputedStyle(e).backgroundColor);
+      if (c && c.a > 0.95) return c;
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  };
+  const adj = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    const c = parse(cs.backgroundColor);
+    if (!c || c.a < 0.95 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24) continue;
+    const parent = el.parentElement ? effBg(el.parentElement) : null;
+    if (!parent) continue;
+    const q = ratio(c, parent);
+    if (q > 1.001 && q < 1.25)
+      adj.push({
+        ratio: +q.toFixed(3),
+        box: hex(c),
+        parent: hex(parent),
+        el:
+          el.tagName.toLowerCase() +
+          (el.className && typeof el.className === 'string'
+            ? '.' + el.className.split(' ')[0]
+            : ''),
+      });
+  }
+  // keep distinct box/parent colour pairs only
+  const seen = new Map();
+  for (const a of adj) seen.set(a.box + '|' + a.parent, seen.get(a.box + '|' + a.parent) ?? a);
+  return {
+    adjacent: adj.length,
+    adjacentPairs: [...seen.values()].sort((x, y) => x.ratio - y.ratio).slice(0, 5),
+  };
+};
+
+const browser = await chromium.launch();
+const results = [];
+for (const id of ids) {
+  for (const theme of ['light', 'dark']) {
+    const widths = bigShots.has(id) ? [1280, 768, 375] : [1280];
+    for (const w of widths) {
+      const ctx = await browser.newContext({
+        viewport: { width: w, height: 900 },
+        deviceScaleFactor: 1,
+        reducedMotion: 'reduce',
+      });
+      await ctx.addInitScript((t) => {
+        try {
+          localStorage.setItem('ensured-xds-theme', t);
+        } catch {
+          /* none */
+        }
+      }, theme);
+      const page = await ctx.newPage();
+      const row = { id, theme, width: w };
+      try {
+        await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`, {
+          waitUntil: 'networkidle',
+          timeout: 45000,
+        });
+        await page.waitForSelector('#storybook-root > *', { timeout: 20000 });
+        await page
+          .waitForFunction(
+            () =>
+              document.documentElement.hasAttribute('data-theme') ||
+              document.documentElement.hasAttribute('data-xds-theme'),
+            null,
+            { timeout: 10000 },
+          )
+          .catch(() => {});
+        await page.waitForTimeout(1000);
+        row.dataTheme = await page.evaluate(
+          () =>
+            document.documentElement.getAttribute('data-theme') ??
+            document.documentElement.getAttribute('data-xds-theme'),
+        );
+        await page.addScriptTag({ content: axeSrc });
+        const axe = await page.evaluate(async () => {
+          const r = await window.axe.run(document.body, {
+            runOnly: ['color-contrast'],
+            resultTypes: ['violations'],
+          });
+          const nodes = r.violations.flatMap((v) => v.nodes);
+          const data = nodes.map((n) => n.any[0]?.data ?? {}).filter((d) => d.contrastRatio);
+          data.sort((a, b) => a.contrastRatio - b.contrastRatio);
+          return {
+            failures: nodes.length,
+            worst: data[0] ?? null,
+            sample: nodes[0]?.target?.[0] ?? null,
+          };
+        });
+        Object.assign(row, axe, await page.evaluate(inPage));
+        if (shots && (w !== 1280 || bigShots.has(id) || arg('--allshots'))) {
+          mkdirSync(shots, { recursive: true });
+          await page.screenshot({
+            path: join(shots, `${id}__${theme}__${w}.png`),
+            fullPage: false,
+          });
+        }
+      } catch (e) {
+        row.error = String(e.message ?? e).split('\n')[0];
+      }
+      results.push(row);
+      await ctx.close();
+      process.stderr.write(
+        `${id} ${theme} ${w}: ${row.error ?? `${row.failures} axe, ${row.adjacent} adj`}\n`,
+      );
+    }
+  }
+}
+await browser.close();
+server.close();
+
+mkdirSync(out, { recursive: true });
+writeFileSync(join(out, 'results.json'), JSON.stringify(results, null, 2) + '\n');
+const L = [
+  '# Palette scan: rendered contrast per page story',
+  '',
+  'Generated by `scripts/palette-scan.mjs` (axe `color-contrast` + adjacent-surface check, targets: 1.25:1 adjacent surfaces). Worst pair is the lowest axe ratio on the page with its foreground / background colours and the CSS target of the first failing node.',
+  '',
+  '| Story | Theme | Width | axe failures | Worst contrast (fg on bg, expected) | Adjacent-surface hits | Closest adjacent pair (box on parent) |',
+  '|---|---|---|---|---|---|---|',
+];
+for (const r of results) {
+  const w = r.worst
+    ? `${r.worst.contrastRatio} (${r.worst.fgColor} on ${r.worst.bgColor}, need ${r.worst.expectedContrastRatio})`
+    : '—';
+  const a = r.adjacentPairs?.[0]
+    ? `${r.adjacentPairs[0].ratio}: ${r.adjacentPairs[0].box} on ${r.adjacentPairs[0].parent} (${r.adjacentPairs[0].el})`
+    : '—';
+  L.push(
+    r.error
+      ? `| ${r.id} | ${r.theme} | ${r.width} | ERROR: ${r.error} | | | |`
+      : `| ${r.id} | ${r.theme} | ${r.width} | ${r.failures} | ${w} | ${r.adjacent} | ${a} |`,
+  );
+}
+writeFileSync(join(out, 'results.md'), L.join('\n') + '\n');
