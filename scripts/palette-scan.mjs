@@ -59,7 +59,9 @@ const roles = (t, hex) =>
   (hex && roleMap[t].get(String(hex).toUpperCase())?.join('/')) || 'unmapped';
 const bigShots = new Set((arg('--wide', '') || '').split(',').filter(Boolean));
 const { chromium } = await import(
-  pathToFileURL(process.env.PLAYWRIGHT_MODULE ?? 'playwright').href
+  process.env.PLAYWRIGHT_MODULE
+    ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href
+    : 'playwright'
 );
 
 const types = {

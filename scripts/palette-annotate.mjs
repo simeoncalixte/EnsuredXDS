@@ -14,7 +14,7 @@ const arg = (n, d) => {
   return i > -1 ? process.argv[i + 1] : d;
 };
 const sbDir = resolve(arg('--storybook'));
-const axeSrc = readFileSync(resolve(arg('--axe')), 'utf8');
+const axeSrc = readFileSync(resolve(arg('--axe') ?? 'node_modules/axe-core/axe.min.js'), 'utf8');
 const out = resolve(arg('--out'));
 mkdirSync(out, { recursive: true });
 const jobs = arg('--stories')
@@ -33,7 +33,9 @@ for (const t of ['light', 'dark']) {
       (roleMap[t][v.toUpperCase()] ??= []).push(k);
 }
 const { chromium } = await import(
-  pathToFileURL(process.env.PLAYWRIGHT_MODULE ?? 'playwright').href
+  process.env.PLAYWRIGHT_MODULE
+    ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href
+    : 'playwright'
 );
 const types = {
   '.html': 'text/html',
