@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import Button from './Button.js';
-import CurrencyInput from './CurrencyInput.js';
+import CurrencyInput, { currencyMinorUnits } from './CurrencyInput.js';
 import ValidationMessage from './ValidationMessage.js';
 
 export type RequestedCoverage = Record<string, any> & {
@@ -193,6 +193,33 @@ const monetary = (value: unknown) =>
   value === '' ||
   typeof value === 'number' ||
   (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value));
+
+/** Display text for a stored amount: strings pass through untouched; legacy numbers show `String(n)`. */
+const amountText = (v: unknown): string | null =>
+  typeof v === 'string' ? (v === '' ? null : v) : typeof v === 'number' ? String(v) : null;
+const unsafeNumber = (v: unknown) => typeof v === 'number' && Math.abs(v) > Number.MAX_SAFE_INTEGER;
+
+/**
+ * Validation message for a stored amount, or `undefined` when valid. Amounts are exact decimal
+ * strings (non-negative, no exponent, no more decimals than the currency's minor units).
+ * Consumers use this to build `fieldErrors` with the same wording as the editor.
+ */
+export function requestedCoverageAmountError(
+  value: unknown,
+  currencyCode?: string | null,
+): string | undefined {
+  if (value == null || value === '') return undefined;
+  const text = amountText(value);
+  if (text === null || !/^\d+(\.\d+)?$/.test(text))
+    return 'Enter the amount as a positive number, for example 250000.50.';
+  const units = currencyMinorUnits(currencyCode);
+  const decimals = text.split('.')[1]?.length ?? 0;
+  if (units !== null && decimals > units)
+    return units === 0
+      ? `${currencyCode} amounts have no decimal places.`
+      : `${currencyCode} amounts allow at most ${units} decimal places.`;
+  return undefined;
+}
 
 export function RequestedCoverageEditor({
   value,
@@ -400,7 +427,14 @@ export function RequestedCoverageEditor({
                       <CurrencyInput
                         disabled={readOnly}
                         invalid={!!errorOf(index, key)}
-                        describedBy={errorOf(index, key) ? errorIdOf(index, key) : undefined}
+                        describedBy={
+                          [
+                            errorOf(index, key) ? errorIdOf(index, key) : '',
+                            unsafeNumber(row[key]) ? `${baseId}-coverage-${index}-${key}-note` : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ') || undefined
+                        }
                         renderInput={
                           renderInput
                             ? (input, control) =>
@@ -413,9 +447,9 @@ export function RequestedCoverageEditor({
                             : undefined
                         }
                         label={`${name} ${label.toLowerCase()}`}
-                        value={row[key]}
+                        valueDecimal={amountText(row[key])}
                         currencyCode={row[currencyKey] ?? row.currencyCode ?? ''}
-                        onChange={(amount) => update(index, { ...row, [key]: amount })}
+                        onDecimalChange={(amount) => update(index, { ...row, [key]: amount })}
                         onCurrencyChange={(code) => update(index, { ...row, [currencyKey]: code })}
                       />
                     ) : typeof row[key] === 'string' ? (
@@ -433,6 +467,11 @@ export function RequestedCoverageEditor({
                       )
                     ) : (
                       <p>See additional parameters below.</p>
+                    )}
+                    {unsafeNumber(row[key]) && (
+                      <span id={`${baseId}-coverage-${index}-${key}-note`} role="note">
+                        This amount was stored as a number and may have lost digits. Re-enter it.
+                      </span>
                     )}
                     {errorMessage(index, key)}
                   </Field>
