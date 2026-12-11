@@ -159,6 +159,57 @@ const OPTIONS = [
     },
     series: [178, 38, 222, 2, 96, 310],
   },
+  {
+    id: 'pine-reserve',
+    name: 'Pine Reserve',
+    rationale:
+      'Deep pine green on cool stone. Green is the oldest colour of ledgers and reserves, and here it belongs to the brand alone: success moves to a cyan-teal and info to a clear blue, so "bound" is never confused with "primary action". Reads as stability and capital held back for the loss.',
+    notStock:
+      'Brand 150° at 55% is a dark pine, not Material green (#4CAF50), Tailwind green-600 or Bootstrap success (#198754). Success is a cyan-teal at 184°, an unusual choice that keeps it apart from the brand; surfaces carry a 160° stone tint.',
+    neutral: { h: 160, s: 0.07 },
+    hues: {
+      brand: { h: 150, s: 0.55 },
+      danger: { h: 8, s: 0.76 },
+      warning: { h: 40, s: 0.9 },
+      success: { h: 186, s: 0.8 },
+      info: { h: 226, s: 0.75 },
+    },
+    series: [150, 40, 226, 8, 186, 300],
+  },
+  {
+    id: 'claret-treaty',
+    name: 'Claret Treaty',
+    rationale:
+      "Claret (deep wine red) on bone-white. It evokes the leather-bound treaty folio and the Lloyd's underwriting room: heritage, authority, signature. Because the brand is red-adjacent, danger shifts to a hot orange-vermilion so a declined item still outranks a primary button on sight.",
+    notStock:
+      'Brand 338° at 58% is a wine crimson, not Material pink (#E91E63), Tailwind rose-600 or Bootstrap danger (#DC3545). Danger is an orange-vermilion at 16°, not a stock red; surfaces use a 30° bone tint.',
+    neutral: { h: 30, s: 0.08 },
+    hues: {
+      brand: { h: 338, s: 0.58 },
+      danger: { h: 16, s: 0.85 },
+      warning: { h: 48, s: 0.95 },
+      success: { h: 160, s: 0.7 },
+      info: { h: 212, s: 0.8 },
+    },
+    series: [338, 48, 160, 212, 16, 270],
+  },
+  {
+    id: 'steel-mono',
+    name: 'Steel Mono',
+    rationale:
+      'A near-monochrome steel brand on cool grey. When the interface is nearly colourless, every status colour and every money figure is the loudest thing on the screen. It suits the densest comparison tables and long review sessions, and it is the most conservative option for a regulated tool.',
+    notStock:
+      'Brand 210° at 28% is a desaturated steel, not Material blue-grey (#607D8B), Tailwind slate-600 or Bootstrap secondary (#6C757D). Status hues are spread around the wheel (danger 4°, warning 42°, success 164°, info 236°) instead of the stock set.',
+    neutral: { h: 210, s: 0.12 },
+    hues: {
+      brand: { h: 210, s: 0.28 },
+      danger: { h: 4, s: 0.78 },
+      warning: { h: 42, s: 0.92 },
+      success: { h: 164, s: 0.72 },
+      info: { h: 236, s: 0.7 },
+    },
+    series: [236, 42, 164, 4, 300, 190],
+  },
 ];
 
 // Target luminance per theme. Light fills are dark (white on-fill >=7). Dark fills are light (near-black on-fill >=7).
