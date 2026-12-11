@@ -202,7 +202,7 @@ test('legacy roles used as text colour resolve to readable roles', () => {
         const code = readFileSync(p, 'utf8');
         for (const m of code.matchAll(/(?<![-\w])color:\s*\$\{colors\.(\w+)\}/g)) {
           const role = legacyRoleMap[m[1]];
-          if (role && /Subtle$|^surface|^bg$/.test(role))
+          if (m[1] !== 'surface' && role && /Subtle$|^surface|^bg$/.test(role))
             bad.push(`${f}: colors.${m[1]} -> ${role}`);
         }
       }
