@@ -138,6 +138,8 @@ spacing:
   column-margin: 2rem
 ---
 
+> **SUPERSEDED (AIN-676, 2026-12-11).** The XDS palette is now defined by `docs/palette.md` (Pine Reserve, owner decision on AIN-676). This file is kept for history only; do not take colour values from it. Tokens in `src/palette.ts` change under AIN-677.
+
 > Historical visual brief: the color values below are superseded by the Digital Vermilion palette in `palette.ts`. Use the semantic tokens and generated `colors.css` described in the package README. Typography and layout guidance remain applicable.
 
 ## Brand & Style
