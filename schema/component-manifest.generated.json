@@ -19634,6 +19634,18 @@
                 },
                 "label": {
                   "type": "string"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "number"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false,
