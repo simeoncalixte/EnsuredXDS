@@ -89,3 +89,103 @@ test('FormField label token reaches 4.5:1 on every surface level in both themes'
   assert.match(source, /const FIELD_LABEL = colors\.onSurfaceVariant;/);
   assert.match(source, /color: \$\{FIELD_LABEL\};/);
 });
+
+// AIN-677 / AIN-674: Pine Reserve role set, deprecated-alias mapping and contrast gate.
+import { pineReserve, legacyRoleMap } from '../dist/palette.js';
+import { readdirSync, statSync } from 'node:fs';
+
+const hue = (hex) => {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((x) => parseInt(x, 16) / 255);
+  const max = Math.max(r, g, b),
+    d = max - Math.min(r, g, b);
+  if (!d) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+};
+const SURFACES = ['bg', 'surface1', 'surface2', 'surface3'];
+const FILLS = ['brand', 'brandHover', 'danger', 'warning', 'success', 'info'];
+const SUBTLES = ['brandSubtle', 'dangerSubtle', 'warningSubtle', 'successSubtle', 'infoSubtle'];
+
+for (const [name, r] of Object.entries(pineReserve)) {
+  const check = (fg, bg, target) =>
+    assert.ok(
+      contrast(r[fg], r[bg]) >= target,
+      `${name} ${fg} on ${bg}: ${contrast(r[fg], r[bg]).toFixed(2)} < ${target}`,
+    );
+  test(`${name}: Pine Reserve meets every AIN-674 contrast target`, () => {
+    for (const s of SURFACES) {
+      check('textPrimary', s, 7);
+      check('textSecondary', s, 4.5);
+      check('border', s, 3);
+      check('focus', s, 3);
+    }
+    for (const s of ['bg', 'surface1', 'surface2'])
+      for (const m of ['moneyPositive', 'moneyNegative']) check(m, s, 7);
+    for (const f of FILLS) check('onFill', f, 7);
+    for (const f of FILLS) check(f, 'surface1', 4.5);
+    for (const s of SUBTLES) check('textPrimary', s, 7);
+    for (const f of ['danger', 'warning', 'success', 'info']) check(f, f + 'Subtle', 4.5);
+    for (let i = 1; i <= 6; i++)
+      for (const s of ['bg', 'surface1', 'surface2']) check('series' + i, s, 3);
+  });
+  test(`${name}: adjacent surfaces are at least 1.25:1 apart`, () => {
+    for (const [a, b] of [
+      ['bg', 'surface1'],
+      ['surface1', 'surface2'],
+      ['surface2', 'surface3'],
+    ])
+      assert.ok(
+        contrast(r[a], r[b]) >= 1.25,
+        `${name} ${a}/${b}: ${contrast(r[a], r[b]).toFixed(2)}`,
+      );
+  });
+  test(`${name}: brand and danger fills differ in contrast or hue family`, () => {
+    const c = contrast(r.brand, r.danger);
+    const delta = Math.abs(hue(r.brand) - hue(r.danger));
+    const hueGap = Math.min(delta, 360 - delta);
+    assert.ok(
+      c >= 3 || hueGap >= 60,
+      `${name} brand/danger: ${c.toFixed(2)}:1, ${hueGap.toFixed(0)}deg`,
+    );
+  });
+  test(`${name}: success and info are distinct fills (they need labels/icons too)`, () => {
+    assert.notEqual(r.success.toLowerCase(), r.info.toLowerCase());
+  });
+}
+
+test('every legacy role still resolves, through the mapping table, to its new role', () => {
+  assert.equal(Object.keys(legacyRoleMap).length, 48);
+  for (const theme of Object.values(xdsThemes))
+    for (const [legacy, role] of Object.entries(legacyRoleMap))
+      assert.equal(theme.colors[legacy], pineReserve[theme.name][role], `${theme.name} ${legacy}`);
+});
+
+test('colors.css carries every Pine Reserve role in both themes', () => {
+  const css = readFileSync(new URL('../dist/colors.css', import.meta.url), 'utf8').toLowerCase();
+  for (const theme of ['dark', 'light'])
+    for (const [role, value] of Object.entries(pineReserve[theme])) {
+      const key = '--xds-role-' + role.replace(/[A-Z0-9]+/g, (m) => '-' + m.toLowerCase());
+      assert.ok(css.includes(`${key}: ${value.toLowerCase()};`), `${theme} ${key}`);
+    }
+});
+
+test('no hard-coded colour literal in src/components (code, not comments)', () => {
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((f) => {
+      const p = `${dir}/${f}`;
+      return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : [];
+    });
+  const root = new URL('../src/components', import.meta.url).pathname;
+  const found = [];
+  for (const file of walk(root)) {
+    const code = readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\brgba?\(\s*\d/g))
+      found.push(`${file.replace(root, '')}: ${m[0]}`);
+  }
+  assert.deepEqual(found, []);
+});

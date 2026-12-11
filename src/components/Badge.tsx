@@ -63,7 +63,7 @@ type VariantTheme = {
 const variantThemes: Record<XdsBadgeVariant, VariantTheme> = {
   // --- Original variants: preserve exact computed styles ---
   primary: {
-    background: withAlpha(colors.primary, 0.12),
+    background: withAlpha(colors.primary, 0.05),
     // primarySoft equals primary in the light theme and is lighter in the dark theme,
     // where primary on its own 12% tint is below 4.5:1.
     color: colors.primarySoft,
@@ -87,22 +87,22 @@ const variantThemes: Record<XdsBadgeVariant, VariantTheme> = {
 
   // --- New semantic tones mapped to colors.ts ---
   success: {
-    background: withAlpha(colors.success, 0.12),
+    background: withAlpha(colors.success, 0.05),
     color: colors.success,
     border: `1px solid ${withAlpha(colors.success, 0.2)}`,
   },
   warning: {
-    background: withAlpha(colors.warning, 0.12),
+    background: withAlpha(colors.warning, 0.05),
     color: colors.warning,
     border: `1px solid ${withAlpha(colors.warning, 0.2)}`,
   },
   danger: {
-    background: withAlpha(colors.danger, 0.12),
+    background: withAlpha(colors.danger, 0.05),
     color: colors.danger,
     border: `1px solid ${withAlpha(colors.danger, 0.2)}`,
   },
   info: {
-    background: withAlpha(colors.info, 0.12),
+    background: withAlpha(colors.info, 0.05),
     color: colors.info,
     border: `1px solid ${withAlpha(colors.info, 0.2)}`,
   },
