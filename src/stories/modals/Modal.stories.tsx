@@ -60,7 +60,7 @@ export const Default = () => {
               background: 'rgba(11,18,32,0.6)',
               padding: 12,
               borderRadius: 8,
-              borderLeft: `2px solid ${colors.brand[500]}`,
+              borderLeft: `2px solid ${colors.roles.brand}`,
               fontSize: 12,
               color: 'var(--text-secondary)',
             }}

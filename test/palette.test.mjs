@@ -219,3 +219,52 @@ test('Log out button text (errorSoft) meets 4.5:1 on surface1 in both themes', (
       theme.name,
     );
 });
+
+// AIN-725: components read Pine Reserve roles only; the deprecated raw ramps must not be referenced
+// (property access, destructuring, or imported from palette/colors).
+test('no src/components file references the deprecated raw ramps (palette, brand, neutral, dataViz)', () => {
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((f) => {
+      const p = `${dir}/${f}`;
+      return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : [];
+    });
+  const root = new URL('../src/components', import.meta.url).pathname;
+  const found = [];
+  for (const file of walk(root)) {
+    const code = readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(/\bcolors\s*\.\s*(dataViz|brand|neutral|palette)\b/g))
+      found.push(`${file.replace(root, '')}: ${m[0]}`);
+    for (const m of code.matchAll(
+      /import\s*\{([^}]*)\}\s*from\s*['"][^'"]*(?:palette|colors)(?:\.js)?['"]/g,
+    ))
+      for (const name of m[1].split(',').map((n) => n.trim().split(/\s+as\s+/)[0]))
+        if (['dataViz', 'brand', 'neutral', 'palette'].includes(name))
+          found.push(`${file.replace(root, '')}: import ${name}`);
+    for (const m of code.matchAll(
+      /\{[^}]*\b(dataViz|brand|neutral|palette)\b[^}]*\}\s*=\s*colors\b/g,
+    ))
+      found.push(`${file.replace(root, '')}: destructure ${m[1]}`);
+  }
+  assert.deepEqual(found, []);
+});
+
+test('chart series roles keep contrast >= 3:1 against bg, surface1 and surface2 in both themes', () => {
+  const lum = (hex) => {
+    const c = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const theme of ['light', 'dark'])
+    for (let i = 1; i <= 6; i++)
+      for (const surface of ['bg', 'surface1', 'surface2']) {
+        const r = ratio(pineReserve[theme][`series${i}`], pineReserve[theme][surface]);
+        assert.ok(r >= 3, `${theme} series${i} on ${surface} = ${r.toFixed(2)}`);
+      }
+});

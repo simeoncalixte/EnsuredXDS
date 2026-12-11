@@ -70,14 +70,14 @@ const variantThemes: Record<XdsBadgeVariant, VariantTheme> = {
     border: `1px solid ${withAlpha(colors.primary, 0.2)}`,
   },
   secondary: {
-    background: withAlpha(colors.dataViz.green, 0.08),
+    background: withAlpha(colors.roles.series1, 0.08),
     color: colors.secondary,
-    border: `1px solid ${withAlpha(colors.dataViz.green, 0.12)}`,
+    border: `1px solid ${withAlpha(colors.roles.series1, 0.12)}`,
   },
   tertiary: {
     background: colors.tertiaryContainer,
     color: colors.onSurfaceVariant,
-    border: `1px solid ${withAlpha(colors.neutral[400], 0.08)}`,
+    border: `1px solid ${withAlpha(colors.roles.border, 0.08)}`,
   },
   surface: {
     background: colors.surfaceContainerHigh,

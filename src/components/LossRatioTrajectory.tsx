@@ -142,11 +142,11 @@ export function LossRatioTrajectory({
           {
             key: 'incomingRatio',
             label: 'Incoming · Expected',
-            color: colors.dataViz.purple,
+            color: colors.roles.series6,
             dashed: true,
           },
-          { key: 'boundRatio', label: 'Bound · Expected', color: colors.dataViz.green },
-          { key: 'claimsRatio', label: 'Claims · Ultimate', color: colors.dataViz.orange },
+          { key: 'boundRatio', label: 'Bound · Expected', color: colors.roles.series1 },
+          { key: 'claimsRatio', label: 'Claims · Ultimate', color: colors.roles.series2 },
         ]}
         tooltipContent={<LossTooltip currency={trajectoryData.currency} />}
         yFormatter={percent}
