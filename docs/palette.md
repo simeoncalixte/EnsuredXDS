@@ -4,7 +4,7 @@
 
 **Implementation (AIN-677):** `src/paletteRoles.ts` holds these values and the legacy mapping; `src/palette.ts` derives the 48 legacy theme roles and every CSS variable (`--xds-role-*` plus the old `--xds-*` aliases) from it, and `colors.css` is generated from that. `test/palette.test.mjs` enforces every contrast target in both themes.
 
-**Deviations from the mapping table below (readability, found by existing tests):** `primarySoft` resolves to `brand` (it is used as accent text; `brandSubtle` is a near-background tint) and `surfaceElevated` resolves to `surface2` (brand/status text on `surface3` falls to 3.7-4.3:1). The three "removed" roles keep resolving: `dangerDeep` to `danger`, `tertiaryContainer` to `surface2`, `textAccent` to `brand`.
+**Deviations from the mapping table below (readability, found by existing tests):** `primarySoft` resolves to `brand` (it is used as accent text; `brandSubtle` is a near-background tint) and `errorSoft` resolves to `danger` (the SideNavBar Log out button uses it as text; `dangerSubtle` measured 1.1:1), and `surfaceElevated` resolves to `surface2` (brand/status text on `surface3` falls to 3.7-4.3:1). The three "removed" roles keep resolving: `dangerDeep` to `danger`, `tertiaryContainer` to `surface2`, `textAccent` to `brand`.
 
 **Carry into AIN-677:** in Pine Reserve, `success` is blue (`#005D8C` / `#6BCEFF`) next to a blue `info` (`#023CB8` / `#81A8FE`). Wherever success and info appear together they must carry distinct labels and icons; colour alone never distinguishes them. The AIN-675 per-page contrast scan is the baseline AIN-679 must bring to zero failures.
 

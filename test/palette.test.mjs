@@ -189,3 +189,33 @@ test('no hard-coded colour literal in src/components (code, not comments)', () =
   }
   assert.deepEqual(found, []);
 });
+
+// AIN-724: a legacy role used as a *text* colour (colors.surface is allowed: glyphs drawn on a filled control) must not resolve to a tint, surface or bg role.
+test('legacy roles used as text colour resolve to readable roles', () => {
+  const root = new URL('../src/components/', import.meta.url).pathname;
+  const bad = [];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir)) {
+      const p = dir + f;
+      if (statSync(p).isDirectory()) walk(p + '/');
+      else if (/\.tsx?$/.test(f)) {
+        const code = readFileSync(p, 'utf8');
+        for (const m of code.matchAll(/(?<![-\w])color:\s*\$\{colors\.(\w+)\}/g)) {
+          const role = legacyRoleMap[m[1]];
+          if (role && /Subtle$|^surface|^bg$/.test(role))
+            bad.push(`${f}: colors.${m[1]} -> ${role}`);
+        }
+      }
+    }
+  };
+  walk(root);
+  assert.deepEqual(bad, []);
+});
+
+test('Log out button text (errorSoft) meets 4.5:1 on surface1 in both themes', () => {
+  for (const theme of Object.values(xdsThemes))
+    assert.ok(
+      contrast(theme.colors.errorSoft, theme.colors.surfaceLow ?? theme.colors.surface) >= 4.5,
+      theme.name,
+    );
+});

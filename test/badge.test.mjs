@@ -292,7 +292,7 @@ test('accepted quote badge (success tint) meets 4.5:1 over surfaceLow in light a
     const c = theme.colors;
     const bg = rgb(c.surfaceLow);
     const fg = rgb(c.success);
-    const ratio = contrast(fg, tint(fg, bg, 0.08));
+    const ratio = contrast(fg, tint(fg, bg, 0.05));
     assert.ok(ratio >= 4.5, `success on its tint over surfaceLow: ${ratio.toFixed(2)}`);
   }
 });

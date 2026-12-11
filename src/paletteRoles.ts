@@ -141,7 +141,7 @@ export const legacyRoleMap = {
   error: 'danger',
   errorContainer: 'dangerSubtle',
   onErrorContainer: 'textPrimary',
-  errorSoft: 'dangerSubtle',
+  errorSoft: 'danger', // used as text (SideNavBar Log out); a Subtle tint is unreadable
   dangerBright: 'danger',
   onSurface: 'textPrimary',
   onSurfaceVariant: 'textSecondary',

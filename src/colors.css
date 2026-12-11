@@ -110,7 +110,7 @@
   --xds-error: #fa9c9c;
   --xds-error-container: #682d2d;
   --xds-on-error-container: #eff1f1;
-  --xds-error-soft: #682d2d;
+  --xds-error-soft: #fa9c9c;
   --xds-danger-bright: #fa9c9c;
   --xds-on-surface: #eff1f1;
   --xds-on-surface-variant: #b3bfbb;
@@ -271,7 +271,7 @@
   --xds-error: #670505;
   --xds-error-container: #f9ebec;
   --xds-on-error-container: #191d1c;
-  --xds-error-soft: #f9ebec;
+  --xds-error-soft: #670505;
   --xds-danger-bright: #670505;
   --xds-on-surface: #191d1c;
   --xds-on-surface-variant: #3e4945;

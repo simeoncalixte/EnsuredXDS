@@ -1,3 +1,5 @@
+> **SUPERSEDED (AIN-677).** This file describes the retired "Institutional Sovereign Gazette" palette. The current palette is Pine Reserve; see `docs/palette.md` and `src/paletteRoles.ts`.
+
 ---
 name: Institutional Sovereign Gazette
 colors:
