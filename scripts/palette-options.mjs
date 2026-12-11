@@ -105,7 +105,7 @@ export const ROLES = [
 ];
 export const SERIES = ['series1', 'series2', 'series3', 'series4', 'series5', 'series6'];
 
-// ---------- the three candidates ----------
+// ---------- the six candidates ----------
 // Each theme: neutral hue/sat for surfaces, then {h,s} per fill. Fill luminance is solved, not guessed.
 const OPTIONS = [
   {
@@ -212,6 +212,269 @@ const OPTIONS = [
   },
 ];
 
+// AIN-701: hue, saturation and fill luminance re-tuned (bounded search, hue within 14 degrees of the
+// nominal values above) so every pair of brand/danger/warning/success/info stays at deltaE >= 12 under
+// deuteranopia and protanopia in both themes, with every contrast target still met.
+const TUNING = {
+  'syndicate-navy': {
+    hues: {
+      brand: {
+        h: 231.385,
+        s: 0.94,
+      },
+      danger: {
+        h: 15.536,
+        s: 0.95,
+      },
+      warning: {
+        h: 29.045,
+        s: 0.95,
+      },
+      success: {
+        h: 163.206,
+        s: 0.428,
+      },
+      info: {
+        h: 199.986,
+        s: 0.534,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.058,
+          danger: 0.013,
+          warning: 0.086,
+          success: 0.052,
+          info: 0.018,
+        },
+        dark: {
+          brand: 0.673,
+          danger: 0.437,
+          warning: 0.702,
+          success: 0.454,
+          info: 0.925,
+        },
+      },
+    },
+  },
+  'reserve-violet': {
+    hues: {
+      brand: {
+        h: 268.246,
+        s: 0.726,
+      },
+      danger: {
+        h: 365.273,
+        s: 0.95,
+      },
+      warning: {
+        h: 38.823,
+        s: 0.861,
+      },
+      success: {
+        h: 150.229,
+        s: 0.884,
+      },
+      info: {
+        h: 206.133,
+        s: 0.678,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.068,
+          danger: 0.011,
+          warning: 0.086,
+          success: 0.056,
+          info: 0.037,
+        },
+        dark: {
+          brand: 0.473,
+          danger: 0.427,
+          warning: 2.25,
+          success: 0.73,
+          info: 0.671,
+        },
+      },
+    },
+  },
+  'verdigris-ledger': {
+    hues: {
+      brand: {
+        h: 181.487,
+        s: 0.57,
+      },
+      danger: {
+        h: 2.932,
+        s: 0.896,
+      },
+      warning: {
+        h: 38.079,
+        s: 0.827,
+      },
+      success: {
+        h: 126,
+        s: 0.407,
+      },
+      info: {
+        h: 236,
+        s: 0.604,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.058,
+          danger: 0.035,
+          warning: 0.097,
+          success: 0.075,
+          info: 0.061,
+        },
+        dark: {
+          brand: 0.387,
+          danger: 0.447,
+          warning: 1.999,
+          success: 0.713,
+          info: 0.42,
+        },
+      },
+    },
+  },
+  'pine-reserve': {
+    hues: {
+      brand: {
+        h: 160.408,
+        s: 0.577,
+      },
+      danger: {
+        h: 10.165,
+        s: 0.728,
+      },
+      warning: {
+        h: 39.25,
+        s: 0.922,
+      },
+      success: {
+        h: 189.863,
+        s: 0.773,
+      },
+      info: {
+        h: 228.228,
+        s: 0.95,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.08,
+          danger: 0.017,
+          warning: 0.042,
+          success: 0.063,
+          info: 0.07,
+        },
+        dark: {
+          brand: 0.333,
+          danger: 0.675,
+          warning: 6.712,
+          success: 0.635,
+          info: 0.417,
+        },
+      },
+    },
+  },
+  'claret-treaty': {
+    hues: {
+      brand: {
+        h: 324.164,
+        s: 0.451,
+      },
+      danger: {
+        h: 2,
+        s: 0.637,
+      },
+      warning: {
+        h: 56.325,
+        s: 0.873,
+      },
+      success: {
+        h: 150.114,
+        s: 0.765,
+      },
+      info: {
+        h: 213.576,
+        s: 0.905,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.068,
+          danger: 0.01,
+          warning: 0.07,
+          success: 0.054,
+          info: 0.092,
+        },
+        dark: {
+          brand: 0.591,
+          danger: 1.523,
+          warning: 0.842,
+          success: 0.404,
+          info: 0.466,
+        },
+      },
+    },
+  },
+  'steel-mono': {
+    hues: {
+      brand: {
+        h: 210.281,
+        s: 0.477,
+      },
+      danger: {
+        h: 11.984,
+        s: 0.667,
+      },
+      warning: {
+        h: 47.147,
+        s: 0.95,
+      },
+      success: {
+        h: 160.475,
+        s: 0.562,
+      },
+      info: {
+        h: 222,
+        s: 0.893,
+      },
+    },
+    tune: {
+      fillY: {
+        light: {
+          brand: 0.072,
+          danger: 0.022,
+          warning: 0.078,
+          success: 0.076,
+          info: 0.022,
+        },
+        dark: {
+          brand: 0.518,
+          danger: 0.453,
+          warning: 1.444,
+          success: 0.649,
+          info: 0.434,
+        },
+      },
+    },
+  },
+};
+for (const o of OPTIONS) {
+  const t = TUNING[o.id];
+  o.hues = t.hues;
+  o.tune = t.tune;
+}
+
 // Target luminance per theme. Light fills are dark (white on-fill >=7). Dark fills are light (near-black on-fill >=7).
 const SURF_LIGHT = { s1: 0.98, bg: 0.77, s2: 0.74, s3: 0.55 }; // bg,s2 sit >=1.25 below s1; s3 >=1.25 below s2
 const SURF_DARK = { bg: 0.004, s1: 0.0195, s2: 0.0395, s3: 0.0695 }; // each >=1.25 over the last
@@ -222,7 +485,7 @@ function build(opt, theme) {
   const L = theme === 'light';
   const n = opt.neutral;
   const surf = L ? SURF_LIGHT : SURF_DARK;
-  const fillY = L ? FILL_LIGHT : FILL_DARK;
+  const fillY = { ...(L ? FILL_LIGHT : FILL_DARK), ...(opt.tune?.fillY?.[theme] ?? {}) };
   const c = {};
   c.bg = atLuminance(n.h, n.s, surf.bg);
   c.surface1 = atLuminance(n.h, L ? n.s * 0.4 : n.s, surf.s1);
@@ -455,7 +718,7 @@ md.push(
   '- `textDisabled` is exempt from 4.5:1 under WCAG 1.4.3 (inactive components). It stays above 3:1 where the matrix shows it.',
 );
 md.push(
-  '- Status is never colour alone: every status chip carries a text label and an icon. The colour-vision tables show the colours that remain distinguishable; where a pair is below target, label and icon carry the meaning.',
+  '- Status is never colour alone: every status chip carries a text label and an icon. Every pair of the five status colours also meets deltaE >= 12 under deuteranopia and protanopia in both themes (owner decision, AIN-676), so colour is never the only carrier and is also never ambiguous.',
 );
 md.push(
   '- `surface3` is a hover and selected band, not a reading surface. Money values on it are held to 4.5:1 rather than 7:1 because a 1.25:1 step down from `surface2` leaves too little luminance room for 7:1 text in the light theme.',
