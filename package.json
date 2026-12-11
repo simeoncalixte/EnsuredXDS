@@ -68,6 +68,7 @@
     "format:check": "prettier . --check",
     "generate:dashboard-validators": "node scripts/generate-dashboard-validators.mjs",
     "generate:component-policy": "node scripts/generate-component-policy.mjs",
+    "check:palette-options": "node scripts/palette-options.mjs --check",
     "check:component-policy": "node scripts/generate-component-policy.mjs --check"
   },
   "peerDependencies": {

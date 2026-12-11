@@ -169,7 +169,7 @@ function Sample({ c }: { c: Colors }) {
 }
 
 function Cvd({ option, theme }: { option: Option; theme: Theme }) {
-  const sw = option.themes[theme].cvd.swatches as unknown as Record<string, Colors>;
+  const sw = option.themes[theme].cvd.swatches as Record<string, Colors>;
   return (
     <div
       style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: 13 }}
@@ -218,7 +218,7 @@ function Options({ onlyTheme }: { onlyTheme?: Theme }) {
                     {t} · contrast failures: {fails} · colour-vision pairs below target:{' '}
                     {th.cvd.pairs.filter((p) => !p.pass).length}
                   </h3>
-                  <Sample c={th.colors as unknown as Colors} />
+                  <Sample c={th.colors} />
                   <Cvd option={o} theme={t} />
                 </div>
               );
