@@ -107,21 +107,21 @@ Rendered comparison: Storybook `Foundations/Palette options`.
 | textSecondary | #39485C | #B0BCCE |
 | textDisabled  | #697D9B | #697D9B |
 | border        | #4C678C | #899FBF |
-| focus         | #0C2DEC | #C4CCFC |
-| brand         | #0623D1 | #CED4FD |
-| brandHover    | #061FB8 | #B6C1FD |
-| brandSubtle   | #ECEEFA | #313B73 |
+| focus         | #0D2CEE | #C4CCFC |
+| brand         | #0019B2 | #95A4FF |
+| brandHover    | #001ABE | #B6C1FF |
+| brandSubtle   | #ECEEFA | #313A73 |
 | onFill        | #FFFFFF | #0A0D12 |
-| danger        | #3B1002 | #FB9673 |
-| dangerSubtle  | #F8EDE8 | #5C3528 |
-| warning       | #834103 | #FDD2AB |
-| warningSubtle | #F7EEE4 | #533B24 |
-| success       | #1D473C | #6AC3AB |
-| successSubtle | #DBF5ED | #1E463B |
-| info          | #102733 | #F1F7FB |
-| infoSubtle    | #E3F1F7 | #244353 |
-| moneyPositive | #084533 | #74F0CD |
-| moneyNegative | #72270D | #F6C3B2 |
+| danger        | #661601 | #FE9175 |
+| dangerSubtle  | #F9ECE9 | #5E3428 |
+| warning       | #6B5602 | #D2A803 |
+| warningSubtle | #F4EFD9 | #473F1F |
+| success       | #075827 | #A7F8C7 |
+| successSubtle | #DBF5E5 | #1F472F |
+| info          | #035B94 | #74C8FD |
+| infoSubtle    | #E5F1F8 | #254355 |
+| moneyPositive | #084520 | #7DF1AB |
+| moneyNegative | #75220D | #F7C2B5 |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #1945AE | #8CA9EB |
 | series2       | #774B11 | #EDC899 |
@@ -132,147 +132,177 @@ Rendered comparison: Storybook `Foundations/Palette options`.
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.17 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.53 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.75 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.64  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.23  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.08  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.00  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.29  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.54  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.73 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.27  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.11  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.18 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.85  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.25  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.94  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.50  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.65  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.36  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.29  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.27  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 7.87  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.07  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.59  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 9.68  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.08 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 16.65 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 7.71  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 10.40 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 15.44 | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 9.44  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 16.24 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 7.52  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 10.15 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 15.06 | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.67 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.75 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.78 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.77 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.68 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 14.49 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 6.72  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 9.06  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 13.38 | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.52  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.18  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.31  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.83  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.64  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.31  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.92  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.11  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.47  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.87  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.30  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.81  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.55  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.60  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 5.97  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.50  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.78  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.26  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.30  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.09  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.17  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.53  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.75  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.64   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.23   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.08   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.00   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.29   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.67   | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.88  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.39   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.19   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.29  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.93   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.34   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 6.00   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.50   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.65   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.36   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.29   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.25   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.84   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.05   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.57   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 11.79  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.10  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 12.50  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 7.10   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 8.63   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 7.17   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 11.49  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 12.19  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 6.93   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 8.41   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 7.00   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.67  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.69  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.69  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.69  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.75  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 10.83  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.15   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 7.48   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 6.24   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.52   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.18   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.31   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.83   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.32   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.64   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.31   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.92   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.11   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.47   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.87   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.30   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.81   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.55   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.60   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 5.97   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.50   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.78   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 94.40  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 90.30  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 120.56 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 46.92  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 52.80  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 90.62  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 44.76  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 57.78  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 76.38  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 41.06  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 49.56  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 78.62  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 37.56  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 41.05  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 72.07  | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.26   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.30   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.09   | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.11 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.32 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.46 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.74  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.07 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 7.84  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.16  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.55  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 13.90 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.82 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.50  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.32 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.59  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.53  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.29  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.57  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.17  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.58  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.38  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.24  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.34 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.60  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.54  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.58  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 13.40 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.15 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 9.00  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 13.88 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 9.27  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 18.01 | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 10.37 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 6.97  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 10.75 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 7.18  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 13.94 | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.27  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.31  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.20  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.31  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.27  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 4.87  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 7.42  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 5.02  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 9.71  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.28  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.45  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 5.06  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.28 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.56  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.51  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.25  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.70  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.11 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 7.87  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.18  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.14  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.56  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.36  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.16 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.68  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.82  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.27  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.35  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.59  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.11 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.32 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.46 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.74  | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.07 | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 7.84  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.16  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.55  | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 13.86 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.79 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.47  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.29 | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.57  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.51  | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.27  | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.56  | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.17  | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.58  | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.38  | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.24  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.34 | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.60  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.54  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.58  | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 8.37  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.18 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 8.82  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 8.66  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 15.65 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 10.58 | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 6.48  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 6.83  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 6.70  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 12.12 | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 8.19  | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.36  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.30  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.29  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.28  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.23  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 4.77  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 4.67  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 8.44  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 5.68  | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.28  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.45  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 5.06  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.28 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.56  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.51  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.32  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.25  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.70  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.11 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 7.87  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.18  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.14  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.56  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.36  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.16 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.68  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.82  | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 49.90 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 54.22 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 69.63 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 50.50 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 57.10 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 78.85 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 73.40 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 79.41 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 97.53 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 38.10 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 39.27 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 86.48 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 35.58 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 37.95 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 68.42 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.28  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.27  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.35  | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.59  | 3      | pass   |
 
 All targets met.
 
@@ -282,33 +312,33 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
 | ----------------- | ------ | ------------ | ---------- | ------ | ------ |
-| brand / danger    | 111.74 | 110.32       | 98.47      | 98.47  | pass   |
-| brand / warning   | 135.76 | 132.92       | 120.85     | 120.85 | pass   |
-| brand / success   | 117.19 | 91.55        | 87.88      | 87.88  | pass   |
-| brand / info      | 100.00 | 82.08        | 76.21      | 76.21  | pass   |
-| danger / warning  | 36.95  | 35.51        | 36.39      | 35.51  | pass   |
-| danger / success  | 43.68  | 22.57        | 21.22      | 21.22  | pass   |
-| danger / info     | 36.98  | 30.68        | 23.12      | 23.12  | pass   |
-| warning / success | 60.54  | 45.55        | 35.03      | 35.03  | pass   |
-| warning / info    | 65.70  | 61.19        | 52.62      | 52.62  | pass   |
-| success / info    | 22.26  | 17.47        | 20.10      | 17.47  | pass   |
+| brand / danger    | 111.50 | 113.10       | 97.24      | 97.24  | pass   |
+| brand / warning   | 134.26 | 123.48       | 115.94     | 115.94 | pass   |
+| brand / success   | 133.36 | 99.86        | 99.54      | 99.54  | pass   |
+| brand / info      | 68.35  | 45.43        | 41.93      | 41.93  | pass   |
+| danger / warning  | 39.45  | 17.30        | 28.65      | 17.30  | pass   |
+| danger / success  | 70.65  | 15.74        | 17.92      | 15.74  | pass   |
+| danger / info     | 79.15  | 74.95        | 62.85      | 62.85  | pass   |
+| warning / success | 42.44  | 25.46        | 17.01      | 17.01  | pass   |
+| warning / info    | 82.32  | 84.32        | 78.77      | 78.77  | pass   |
+| success / info    | 68.96  | 60.12        | 62.17      | 60.12  | pass   |
 
 ### Colour-vision check, dark
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
-| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 63.63  | 59.95        | 52.96      | 52.96 | pass   |
-| brand / warning   | 45.83  | 47.26        | 44.37      | 44.37 | pass   |
-| brand / success   | 47.54  | 26.01        | 31.25      | 26.01 | pass   |
-| brand / info      | 22.55  | 21.56        | 21.64      | 21.56 | pass   |
-| danger / warning  | 30.59  | 17.88        | 18.57      | 17.88 | pass   |
-| danger / success  | 73.81  | 37.28        | 21.72      | 21.72 | pass   |
-| danger / info     | 57.36  | 46.32        | 42.96      | 42.96 | pass   |
-| warning / success | 49.28  | 30.37        | 18.02      | 18.02 | pass   |
-| warning / info    | 31.32  | 30.18        | 28.41      | 28.41 | pass   |
-| success / info    | 39.92  | 25.72        | 24.36      | 24.36 | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
+| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
+| brand / danger    | 82.50  | 85.82        | 71.02      | 71.02  | pass   |
+| brand / warning   | 121.05 | 119.39       | 116.17     | 116.17 | pass   |
+| brand / success   | 84.17  | 65.40        | 69.64      | 65.40  | pass   |
+| brand / info      | 31.90  | 13.68        | 17.34      | 13.68  | pass   |
+| danger / warning  | 53.87  | 33.94        | 45.46      | 33.94  | pass   |
+| danger / success  | 77.69  | 28.60        | 27.92      | 27.92  | pass   |
+| danger / info     | 83.16  | 73.84        | 57.97      | 57.97  | pass   |
+| warning / success | 71.81  | 60.48        | 56.23      | 56.23  | pass   |
+| warning / info    | 108.28 | 107.65       | 102.20     | 102.20 | pass   |
+| success / info    | 56.78  | 52.07        | 52.93      | 52.07  | pass   |
 
 ## 4. Reserve Violet
 
@@ -328,21 +358,21 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 | textSecondary | #4C4355 | #C0B8C8 |
 | textDisabled  | #83768F | #83768F |
 | border        | #6F5F80 | #A698B3 |
-| focus         | #6A0BD4 | #DEC4FC |
-| brand         | #641CB3 | #CBA9F1 |
-| brandHover    | #521793 | #D4B8F4 |
-| brandSubtle   | #F3ECFA | #4F3171 |
+| focus         | #4E0DEE | #D6C7FC |
+| brand         | #3C00D0 | #D0BEFF |
+| brandHover    | #3700BE | #CEB9FF |
+| brandSubtle   | #F1EDFA | #463376 |
 | onFill        | #FFFFFF | #0F0B14 |
-| danger        | #3B0702 | #FC9287 |
-| dangerSubtle  | #F9ECEA | #65302B |
-| warning       | #704C08 | #FFFFFF |
-| warningSubtle | #F6EEDF | #4D3D21 |
-| success       | #054D29 | #74F6B5 |
-| successSubtle | #DBF5E8 | #1E4633 |
-| info          | #113857 | #BADAF2 |
-| infoSubtle    | #E6F0F8 | #254257 |
-| moneyPositive | #084527 | #7CF0B6 |
-| moneyNegative | #7D180E | #F8C1BC |
+| danger        | #69000A | #FF9AA4 |
+| dangerSubtle  | #F9EBED | #682D32 |
+| warning       | #843D18 | #E69A72 |
+| warningSubtle | #F8ECE7 | #593726 |
+| success       | #02613C | #9DFCD8 |
+| successSubtle | #DBF5EB | #1E4637 |
+| info          | #0250C3 | #74ABFD |
+| infoSubtle    | #E9EFF9 | #294060 |
+| moneyPositive | #08452E | #76F0C1 |
+| moneyNegative | #800E19 | #F8C0C6 |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #681BBF | #C099ED |
 | series2       | #7D4712 | #EEC8A1 |
@@ -353,147 +383,177 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.11 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.53 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.63 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.56  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.31  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.21  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.04  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.33  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.66  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.92 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.34  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.15  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.28 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.85  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.31  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.94  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.52  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.70  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.35  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.29  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.27  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 7.91  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.04  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.57  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 8.90  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.04 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 17.25 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 7.70  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 10.00 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 12.16 | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 8.75  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 16.96 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 7.57  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 9.83  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 11.95 | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.57 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.59 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.59 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.61 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.56 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 14.96 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 6.68  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 8.68  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 10.53 | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.56  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.27  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.31  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.89  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.42  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.67  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.24  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.86  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.01  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.41  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.82  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.21  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.84  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.62  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.59  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 6.09  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.67  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.86  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.26  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.31  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.17  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.11  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.53  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.63  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.56   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.31   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.21   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.04   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.33   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.61   | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.86  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.30   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.21   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.35  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.91   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.28   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.98   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.52   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.70   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.35   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.29   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.26   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.89   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.03   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.56   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 9.99   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.02  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 13.08  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 7.89   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 7.56   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 7.15   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 9.82   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 12.86  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 7.76   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 7.43   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 7.03   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.60  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.52  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.53  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.63  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.56  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 11.30  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.82   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 6.58   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 6.19   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.56   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.27   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.31   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.89   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.42   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.67   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.24   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.86   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.01   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.41   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.82   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.21   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.84   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.62   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.59   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 6.09   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.67   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.86   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 111.69 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 107.73 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 132.42 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 49.74  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 50.44  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 93.49  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 45.37  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 52.66  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 79.02  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 37.24  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 48.79  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 73.65  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 70.37  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 70.37  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 93.80  | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.26   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.31   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.17   | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.12 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.40 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.36 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.82  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.09 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 7.90  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.11  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.61  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 13.85 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.83 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.38  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.32 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.64  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.46  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.32  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.63  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.17  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.61  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.34  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.27  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.38 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.68  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.49  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.65  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 9.72  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.09 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 8.90  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 19.48 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 14.46 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 13.35 | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 7.57  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 6.93  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 15.17 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 11.26 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 10.40 | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.23  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.22  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.25  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.37  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.29  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 4.77  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 10.47 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 7.88  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 7.22  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.33  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.52  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 5.04  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.38 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.69  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.49  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.35  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.66  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.09 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 7.89  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.10  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.20  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.63  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.35  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.09 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.68  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.71  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.29  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.58  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.12 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.40 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.36 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.82  | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.09 | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 7.90  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.11  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.61  | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 13.85 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.84 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.38  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.32 | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.64  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.46  | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.33  | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.63  | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.17  | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.61  | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.34  | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.27  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.40 | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.70  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.51  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.67  | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 11.58 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.14 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 9.65  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 8.56  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 16.09 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.33  | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 9.02  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 7.52  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 6.67  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 12.53 | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 6.49  | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.29  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.23  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.28  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.34  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.29  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 5.18  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 4.62  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 8.73  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 4.50  | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.33  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.52  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 5.04  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.38 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.69  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.49  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.35  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.32  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.66  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.09 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 7.89  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.10  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.20  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.63  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.35  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.09 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.68  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.71  | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 35.28 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 36.19 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 71.33 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 40.37 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 44.70 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 70.25 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 40.49 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 47.98 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 69.61 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 36.94 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 38.78 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 88.38 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 46.45 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 51.46 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 68.14 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.28  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.29  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32  | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.58  | 3      | pass   |
 
 All targets met.
 
@@ -503,16 +563,16 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
 | ----------------- | ------ | ------------ | ---------- | ------ | ------ |
-| brand / danger    | 89.34  | 84.31        | 81.00      | 81.00  | pass   |
-| brand / warning   | 117.75 | 104.57       | 107.90     | 104.57 | pass   |
-| brand / success   | 120.38 | 78.50        | 87.49      | 78.50  | pass   |
-| brand / info      | 74.46  | 43.27        | 48.43      | 43.27  | pass   |
-| danger / warning  | 40.30  | 34.38        | 42.84      | 34.38  | pass   |
-| danger / success  | 57.88  | 15.71        | 26.63      | 15.71  | pass   |
-| danger / info     | 47.00  | 42.09        | 34.51      | 34.51  | pass   |
-| warning / success | 47.82  | 28.63        | 21.39      | 21.39  | pass   |
-| warning / info    | 66.24  | 66.37        | 63.00      | 63.00  | pass   |
-| success / info    | 48.14  | 38.11        | 41.66      | 38.11  | pass   |
+| brand / danger    | 117.99 | 119.20       | 102.73     | 102.73 | pass   |
+| brand / warning   | 130.31 | 125.31       | 114.87     | 114.87 | pass   |
+| brand / success   | 145.53 | 101.37       | 102.00     | 101.37 | pass   |
+| brand / info      | 49.14  | 23.94        | 25.85      | 23.94  | pass   |
+| danger / warning  | 22.00  | 15.02        | 22.74      | 15.02  | pass   |
+| danger / success  | 78.88  | 21.69        | 23.86      | 21.69  | pass   |
+| danger / info     | 94.89  | 100.05       | 83.62      | 83.62  | pass   |
+| warning / success | 65.95  | 25.50        | 14.87      | 14.87  | pass   |
+| warning / info    | 101.02 | 105.71       | 94.55      | 94.55  | pass   |
+| success / info    | 100.10 | 81.00        | 80.93      | 80.93  | pass   |
 
 ### Colour-vision check, dark
 
@@ -520,16 +580,16 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
 | ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 56.20  | 58.43        | 50.50      | 50.50 | pass   |
-| brand / warning   | 48.07  | 39.81        | 42.87      | 39.81 | pass   |
-| brand / success   | 93.54  | 49.13        | 64.28      | 49.13 | pass   |
-| brand / info      | 36.96  | 17.34        | 23.91      | 17.34 | pass   |
-| danger / warning  | 53.40  | 37.57        | 36.92      | 36.92 | pass   |
-| danger / success  | 90.94  | 16.08        | 27.42      | 16.08 | pass   |
-| danger / info     | 60.21  | 45.42        | 35.82      | 35.82 | pass   |
-| warning / success | 55.81  | 21.63        | 29.14      | 21.63 | pass   |
-| warning / info    | 21.71  | 22.56        | 19.19      | 19.19 | pass   |
-| success / info    | 57.70  | 33.58        | 41.90      | 33.58 | pass   |
+| brand / danger    | 45.70  | 44.60        | 35.46      | 35.46 | pass   |
+| brand / warning   | 63.23  | 64.56        | 60.00      | 60.00 | pass   |
+| brand / success   | 68.01  | 36.58        | 45.80      | 36.58 | pass   |
+| brand / info      | 24.37  | 23.22        | 15.76      | 15.76 | pass   |
+| danger / warning  | 26.32  | 20.14        | 24.76      | 20.14 | pass   |
+| danger / success  | 77.03  | 16.90        | 26.67      | 16.90 | pass   |
+| danger / info     | 66.70  | 64.52        | 47.23      | 47.23 | pass   |
+| warning / success | 68.44  | 34.40        | 31.85      | 31.85 | pass   |
+| warning / info    | 81.03  | 83.58        | 71.90      | 71.90 | pass   |
+| success / info    | 72.00  | 59.18        | 61.19      | 59.18 | pass   |
 
 ## 5. Verdigris Ledger
 
@@ -549,21 +609,21 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 | textSecondary | #4A463F | #BFBCB4 |
 | textDisabled  | #817B70 | #817B70 |
 | border        | #6B6557 | #A59D8F |
-| focus         | #055A5C | #0CE4EA |
-| brand         | #154B4D | #33B8BC |
-| brandHover    | #134344 | #6AD4D6 |
-| brandSubtle   | #DAF4F4 | #1E4546 |
+| focus         | #055B44 | #0CE9AF |
+| brand         | #00654A | #94FFE2 |
+| brandHover    | #004533 | #00DEA3 |
+| brandSubtle   | #DBF5EE | #1E463C |
 | onFill        | #FFFFFF | #0F0D08 |
-| danger        | #6D0B06 | #F99892 |
-| dangerSubtle  | #F9EBEB | #662E2C |
-| warning       | #78500B | #FFFFFF |
-| warningSubtle | #F6EEDF | #4D3D21 |
-| success       | #25572A | #C1E5C4 |
-| successSubtle | #DCF5DF | #1F4723 |
-| info          | #2B34AF | #A4A8E9 |
-| infoSubtle    | #EDEDFA | #343979 |
-| moneyPositive | #08460E | #86F290 |
-| moneyNegative | #7E140E | #F8C2BF |
+| danger        | #981831 | #EF98A9 |
+| dangerSubtle  | #F9EBEE | #672C38 |
+| warning       | #664F06 | #F8DA7E |
+| warningSubtle | #F5EFDB | #483E1F |
+| success       | #123F0F | #3BCD30 |
+| successSubtle | #DDF5DC | #22471F |
+| info          | #193A98 | #90A8ED |
+| infoSubtle    | #EBEFF9 | #2E3D6B |
+| moneyPositive | #0C4608 | #8AF183 |
+| moneyNegative | #800E25 | #F8C0CB |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #0C5754 | #21BCB7 |
 | series2       | #714E10 | #EBCA90 |
@@ -574,147 +634,177 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.28 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.70 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.78 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.67  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.33  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.21  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.05  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.34  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.67  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.90 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.34  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.23  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.35 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.92  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.31  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.99  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.53  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.69  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.36  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.30  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.25  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 7.86  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.02  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.56  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 9.79  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 10.97 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 12.35 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 7.12  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 8.48  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 9.49  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 9.62  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 12.13 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 6.99  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 8.34  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 9.32  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.76 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.66 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.74 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.71 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.65 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 10.65 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 6.17  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 7.34  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 8.18  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.54  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.23  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.30  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.86  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.37  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.64  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.26  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.87  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.02  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.47  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.88  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.26  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.83  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.59  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.57  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 6.04  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.60  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.81  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.26  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.31  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.13  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.28 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.70 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.78 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.67  | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.33  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.21  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.05  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.34  | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.66  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.89 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.33  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.17  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.28 | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.87  | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.31  | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.95  | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.53  | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.69  | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.36  | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.30  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.34  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.98  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.11  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.62  | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 7.09  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.06 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 8.37  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 7.82  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 12.04 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 10.00 | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 6.97  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 8.22  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 7.68  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 11.83 | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 9.83  | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.82 | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.69 | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.77 | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.71 | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.77 | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 7.23  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.80  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 10.42 | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 8.69  | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.54  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.23  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.30  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.86  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.37  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.64  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.26  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.87  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.02  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.47  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.88  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.26  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.83  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.59  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.57  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 6.04  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.60  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.81  | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 33.70 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 43.05 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 70.26 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 55.44 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 58.89 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 86.39 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 41.36 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 45.98 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 76.31 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 35.64 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 36.41 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 84.27 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 60.10 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 64.68 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 93.47 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.26  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.31  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32  | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.13  | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.19 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.35 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.36 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.69  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.25 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 7.96  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.18  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.59  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 14.00 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.87 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.44  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.46 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.68  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.51  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.26  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.58  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.24  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.62  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.36  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.24  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.32 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.57  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.42  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.51  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 8.07  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.10 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 9.19  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 19.42 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 14.12 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 8.65  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 6.27  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 7.14  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 15.10 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 10.98 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 6.73  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.31  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.32  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.26  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.36  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.25  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 4.99  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 10.47 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 7.70  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 4.66  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.28  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.43  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 4.99  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.39 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.62  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.47  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.42  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.68  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.20 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 7.92  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.15  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.24  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.63  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.37  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.12 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.64  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.71  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.29  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.29  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.35  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.60  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.19  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.35  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.36  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.69   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.25  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 7.96   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.18   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.59   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 13.88  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.78  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.37   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.40  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.63   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.48   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.21   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.55   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.24   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.62   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.36   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.24   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.31  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.56   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.42   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.51   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 16.33  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.08  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 9.00   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 14.17  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 9.21   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.33   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 12.70  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 7.00   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 11.02  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 7.16   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 6.48   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.30   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.31   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.36   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.34   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.30   | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 4.88   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 7.72   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 5.01   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 4.51   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.28   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.43   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 4.99   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.39  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.62   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.47   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.42   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.32   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.68   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.20  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 7.92   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.15   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.24   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.63   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.37   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.12  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.64   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.71   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 37.77  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 37.38  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 86.50  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 35.07  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 42.18  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 66.57  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 48.80  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 48.40  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 85.80  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 90.64  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 92.47  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 105.66 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 38.22  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 46.83  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 68.09  | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.29   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.29   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.35   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.60   | 3      | pass   |
 
 All targets met.
 
@@ -722,18 +812,18 @@ All targets met.
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
-| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
-| brand / danger    | 68.16  | 42.19        | 28.99      | 28.99  | pass   |
-| brand / warning   | 56.92  | 51.66        | 47.14      | 47.14  | pass   |
-| brand / success   | 29.87  | 27.27        | 30.01      | 27.27  | pass   |
-| brand / info      | 81.72  | 61.64        | 60.28      | 60.28  | pass   |
-| danger / warning  | 35.31  | 16.11        | 29.14      | 16.11  | pass   |
-| danger / success  | 69.55  | 16.60        | 18.91      | 16.60  | pass   |
-| danger / info     | 96.98  | 102.31       | 86.70      | 86.70  | pass   |
-| warning / success | 44.59  | 24.52        | 17.21      | 17.21  | pass   |
-| warning / info    | 112.66 | 110.47       | 105.91     | 105.91 | pass   |
-| success / info    | 109.93 | 87.45        | 89.26      | 87.45  | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
+| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
+| brand / danger    | 85.28  | 20.11        | 14.40      | 14.40 | pass   |
+| brand / warning   | 48.45  | 34.58        | 29.95      | 29.95 | pass   |
+| brand / success   | 22.57  | 21.67        | 22.91      | 21.67 | pass   |
+| brand / info      | 85.88  | 63.14        | 65.33      | 63.14 | pass   |
+| danger / warning  | 53.38  | 14.52        | 34.49      | 14.52 | pass   |
+| danger / success  | 78.72  | 15.32        | 21.32      | 15.32 | pass   |
+| danger / info     | 79.48  | 82.66        | 60.85      | 60.85 | pass   |
+| warning / success | 35.80  | 22.78        | 15.52      | 15.52 | pass   |
+| warning / info    | 98.70  | 96.79        | 93.72      | 93.72 | pass   |
+| success / info    | 94.13  | 78.97        | 81.85      | 78.97 | pass   |
 
 ### Colour-vision check, dark
 
@@ -741,16 +831,16 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
 | ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 75.49  | 39.67        | 19.32      | 19.32 | pass   |
-| brand / warning   | 47.31  | 37.19        | 29.38      | 29.38 | pass   |
-| brand / success   | 34.57  | 33.59        | 27.78      | 27.78 | pass   |
-| brand / info      | 50.65  | 18.04        | 26.66      | 18.04 | pass   |
-| danger / warning  | 48.65  | 33.59        | 33.96      | 33.59 | pass   |
-| danger / success  | 56.04  | 16.86        | 20.49      | 16.86 | pass   |
-| danger / info     | 56.50  | 56.47        | 45.80      | 45.80 | pass   |
-| warning / success | 24.98  | 16.79        | 18.82      | 16.79 | pass   |
-| warning / info    | 46.04  | 44.78        | 44.17      | 44.17 | pass   |
-| success / info    | 57.43  | 47.17        | 51.50      | 47.17 | pass   |
+| brand / danger    | 75.30  | 18.64        | 29.27      | 18.64 | pass   |
+| brand / warning   | 57.82  | 48.02        | 42.19      | 42.19 | pass   |
+| brand / success   | 67.77  | 58.81        | 70.29      | 58.81 | pass   |
+| brand / info      | 66.36  | 45.79        | 52.14      | 45.79 | pass   |
+| danger / warning  | 58.85  | 42.89        | 54.38      | 42.89 | pass   |
+| danger / success  | 115.81 | 47.62        | 77.95      | 47.62 | pass   |
+| danger / info     | 49.62  | 47.69        | 35.63      | 35.63 | pass   |
+| warning / success | 67.79  | 19.49        | 28.33      | 19.49 | pass   |
+| warning / info    | 88.48  | 89.95        | 88.19      | 88.19 | pass   |
+| success / info    | 124.33 | 94.75        | 113.12     | 94.75 | pass   |
 
 ## 6. Pine Reserve
 
@@ -770,21 +860,21 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 | textSecondary | #3E4945 | #B3BFBB |
 | textDisabled  | #6F807A | #6F807A |
 | border        | #556963 | #8DA29B |
-| focus         | #055B3F | #0CEBA2 |
-| brand         | #185B45 | #2FB086 |
-| brandHover    | #124333 | #6AD7B4 |
-| brandSubtle   | #DBF5EC | #1E4639 |
+| focus         | #055D38 | #0CEC90 |
+| brand         | #06653E | #91F8CE |
+| brandHover    | #04462B | #0EE089 |
+| brandSubtle   | #DBF5EA | #1E4636 |
 | onFill        | #FFFFFF | #080E0C |
-| danger        | #43140A | #F6CDC5 |
-| dangerSubtle  | #F9ECE9 | #603329 |
-| warning       | #4F3503 | #FFFFFF |
-| warningSubtle | #F6EEDE | #4D3D21 |
-| success       | #0C4E5C | #86DEEF |
-| successSubtle | #DFF2F6 | #20454C |
-| info          | #062FD8 | #94A8FC |
-| infoSubtle    | #ECEFF9 | #303C6F |
-| moneyPositive | #09424E | #9CE6F4 |
-| moneyNegative | #771F0D | #F7C2B8 |
+| danger        | #670505 | #FA9C9C |
+| dangerSubtle  | #F9EBEC | #682D2D |
+| warning       | #69571D | #DDC783 |
+| warningSubtle | #F5EEDC | #493F1F |
+| success       | #005D8C | #6BCEFF |
+| successSubtle | #E3F1F7 | #244353 |
+| info          | #023CB8 | #81A8FE |
+| infoSubtle    | #EAEEF9 | #2C3E67 |
+| moneyPositive | #0A405C | #B4E1F7 |
+| moneyNegative | #800E0F | #F8C2C2 |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #0D5933 | #22C172 |
 | series2       | #6E4F10 | #EACA8B |
@@ -795,147 +885,177 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.30 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.70 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.78 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.75  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.31  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.18  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.03  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.36  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.63  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.84 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.30  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.26  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.38 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.94  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.33  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 6.06  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.57  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.74  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.40  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.35  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.37  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 8.00  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.13  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.67  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 8.01  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.19 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 15.64 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 11.39 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 9.29  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 8.73  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 7.86  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 15.34 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 11.18 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 9.12  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 8.57  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.82 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.75 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.75 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.73 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.82 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 13.55 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 9.88  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 8.04  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 7.60  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.58  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.26  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.88  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.39  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.65  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.29  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.90  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.05  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.47  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.86  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.25  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.92  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.69  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.65  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 6.03  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.58  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.80  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.26  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.31  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.31  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.09  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.30  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.70  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.78  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.75   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.31   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.18   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.03   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.36   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.63   | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.84  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.30   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.26   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.37  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.93   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.33   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 6.05   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.57   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.74   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.40   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.35   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.24   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.84   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.00   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.58   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 7.15   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 10.96  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 13.12  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 7.04   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 7.13   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.97   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 7.01   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 12.87  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 6.91   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 7.00   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 8.80   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.80  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.69  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.71  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.74  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.67  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 11.32  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.09   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 6.18   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 7.73   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.58   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.26   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.32   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.88   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.39   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.65   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.29   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.90   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.05   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.47   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.86   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.25   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.92   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.69   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.65   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 6.03   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.58   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.80   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 38.30  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 45.24  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 72.70  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 49.13  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 51.78  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 93.36  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 35.13  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 44.55  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 70.94  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 32.87  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 42.38  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 70.00  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 77.39  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 81.14  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 103.12 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.26   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.31   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.31   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.09   | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.17 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.23 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.31 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.75  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.27 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 7.92  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.17  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.64  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 13.94 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.75 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.37  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.39 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.55  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.44  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.29  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.59  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.20  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.55  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.33  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.25  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.44 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.59  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.47  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.62  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 7.12  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.12 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 13.41 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 19.47 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 12.71 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 8.59  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 5.48  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 10.33 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 15.01 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 9.80  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 6.62  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.31  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.25  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.24  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.18  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.25  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 7.22  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 10.47 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 6.80  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 4.63  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.28  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.39  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 4.98  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.34 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.52  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.42  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.45  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.29  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.68  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.17 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 7.84  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.11  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.28  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.61  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.37  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.18 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.62  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.72  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.30  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.33  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.60  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.17 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.23 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.31 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.75  | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.27 | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 7.92  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.17  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.64  | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 13.95 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.76 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.38  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.50 | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.64  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.51  | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.30  | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.64  | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.20  | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.55  | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.33  | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.25  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.43 | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.59  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.47  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.62  | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 15.32 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.17 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 9.55  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 11.66 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 11.03 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.31  | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 11.81 | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 7.36  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 8.98  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 8.50  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 6.41  | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.33  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.25  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.20  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.25  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.30  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 5.15  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.24  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 5.94  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 4.50  | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.28  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.39  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 4.98  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.34 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.52  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.42  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.45  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.29  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.68  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.17 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 7.84  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.11  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.28  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.61  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.37  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.18 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.62  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.72  | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 40.84 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 40.51 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 84.04 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 38.07 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 44.16 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 71.28 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 36.87 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 39.77 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 74.69 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 36.17 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 39.21 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 72.47 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 47.80 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 54.16 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 72.79 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.30  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.28  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.33  | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.60  | 3      | pass   |
 
 All targets met.
 
@@ -945,16 +1065,16 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
 | ----------------- | ------ | ------------ | ---------- | ------ | ------ |
-| brand / danger    | 53.82  | 22.70        | 25.14      | 22.70  | pass   |
-| brand / warning   | 43.60  | 28.33        | 25.02      | 25.02  | pass   |
-| brand / success   | 24.47  | 21.27        | 22.02      | 21.27  | pass   |
-| brand / info      | 123.52 | 94.89        | 91.43      | 91.43  | pass   |
-| danger / warning  | 23.93  | 16.00        | 22.54      | 16.00  | pass   |
-| danger / success  | 50.25  | 37.69        | 32.01      | 32.01  | pass   |
-| danger / info     | 109.93 | 110.03       | 98.20      | 98.20  | pass   |
-| warning / success | 51.27  | 48.15        | 43.98      | 43.98  | pass   |
-| warning / info    | 128.25 | 120.72       | 113.18     | 113.18 | pass   |
-| success / info    | 99.79  | 75.58        | 70.94      | 70.94  | pass   |
+| brand / danger    | 78.25  | 23.52        | 25.36      | 23.52  | pass   |
+| brand / warning   | 40.67  | 22.19        | 16.89      | 16.89  | pass   |
+| brand / success   | 56.41  | 47.84        | 50.05      | 47.84  | pass   |
+| brand / info      | 109.84 | 85.08        | 85.61      | 85.08  | pass   |
+| danger / warning  | 43.94  | 15.25        | 29.00      | 15.25  | pass   |
+| danger / success  | 77.77  | 68.64        | 55.39      | 55.39  | pass   |
+| danger / info     | 98.18  | 104.33       | 87.42      | 87.42  | pass   |
+| warning / success | 67.82  | 69.91        | 66.79      | 66.79  | pass   |
+| warning / info    | 109.94 | 106.48       | 101.94     | 101.94 | pass   |
+| success / info    | 54.63  | 39.66        | 36.95      | 36.95  | pass   |
 
 ### Colour-vision check, dark
 
@@ -962,16 +1082,16 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 | Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
 | ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 61.57  | 24.39        | 19.80      | 19.80 | pass   |
-| brand / warning   | 58.19  | 38.41        | 37.32      | 37.32 | pass   |
-| brand / success   | 40.92  | 33.55        | 35.91      | 33.55 | pass   |
-| brand / info      | 80.82  | 54.06        | 60.86      | 54.06 | pass   |
-| danger / warning  | 21.64  | 17.07        | 17.62      | 17.07 | pass   |
-| danger / success  | 43.91  | 30.43        | 19.96      | 19.96 | pass   |
-| danger / info     | 55.48  | 58.96        | 51.51      | 51.51 | pass   |
-| warning / success | 32.10  | 26.56        | 18.67      | 18.67 | pass   |
-| warning / info    | 54.74  | 55.07        | 51.32      | 51.32 | pass   |
-| success / info    | 47.05  | 29.16        | 33.52      | 29.16 | pass   |
+| brand / danger    | 76.38  | 16.91        | 24.67      | 16.91 | pass   |
+| brand / warning   | 46.86  | 30.64        | 25.37      | 25.37 | pass   |
+| brand / success   | 51.22  | 45.19        | 45.29      | 45.19 | pass   |
+| brand / info      | 78.66  | 60.37        | 64.37      | 60.37 | pass   |
+| danger / warning  | 43.31  | 18.95        | 30.57      | 18.95 | pass   |
+| danger / success  | 69.49  | 55.04        | 38.15      | 38.15 | pass   |
+| danger / info     | 66.81  | 68.69        | 52.88      | 52.88 | pass   |
+| warning / success | 70.97  | 73.40        | 65.20      | 65.20 | pass   |
+| warning / info    | 85.16  | 87.40        | 82.22      | 82.22 | pass   |
+| success / info    | 30.20  | 15.78        | 19.79      | 15.78 | pass   |
 
 ## 7. Claret Treaty
 
@@ -991,21 +1111,21 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 | textSecondary | #4C453F | #C1BBB4 |
 | textDisabled  | #847A70 | #847A70 |
 | border        | #6F6357 | #A79C90 |
-| focus         | #9B0860 | #FBBCE2 |
-| brand         | #7A2E5B | #E7BFD6 |
-| brandHover    | #63264A | #E4B7D2 |
-| brandSubtle   | #F9EAF3 | #652B4D |
+| focus         | #9F0841 | #FCBDD5 |
+| brand         | #63082A | #F798BC |
+| brandHover    | #790A33 | #F8AFCB |
+| brandSubtle   | #F9EBF1 | #652B41 |
 | onFill        | #FFFFFF | #100C09 |
-| danger        | #320D0B | #FFFFFF |
-| dangerSubtle  | #F9ECEB | #672E2C |
-| warning       | #514D06 | #F7F08B |
-| warningSubtle | #F2F0D4 | #43411D |
-| success       | #0A4B2B | #1AC36F |
-| successSubtle | #DBF5E8 | #1E4632 |
-| info          | #0952B0 | #86B9F9 |
-| infoSubtle    | #E8EFF8 | #29415F |
-| moneyPositive | #084527 | #7CF0B6 |
-| moneyNegative | #80120E | #F8C1C0 |
+| danger        | #8C4406 | #FAC08E |
+| dangerSubtle  | #F7EDE5 | #543A24 |
+| warning       | #533402 | #FAAE2E |
+| warningSubtle | #F6EEE0 | #4D3C21 |
+| success       | #076732 | #0EC560 |
+| successSubtle | #DBF5E6 | #1E4731 |
+| info          | #003DB5 | #80ABFF |
+| infoSubtle    | #E9EFF9 | #2B3E65 |
+| moneyPositive | #084524 | #7DF1B1 |
+| moneyNegative | #62330B | #F4C59D |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #971645 | #EB8DB0 |
 | series2       | #65530E | #E5CE6E |
@@ -1016,147 +1136,177 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.24 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.65 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.74 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.69  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.36  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.25  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.08  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.38  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.68  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.91 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.35  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.16  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.26 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.85  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.35  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.97  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.56  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.73  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.39  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.34  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.32  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 7.94  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.08  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.62  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 8.86  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.01 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 17.53 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 8.70  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 10.22 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 7.38  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 8.71  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 17.22 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 8.55  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 10.04 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 7.25  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.60 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.71 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.68 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.72 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.63 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 15.21 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 7.54  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 8.88  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 6.37  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.52  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.20  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.27  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.87  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.38  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.65  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.33  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.97  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.10  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.48  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.89  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.27  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.80  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.55  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.54  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 6.09  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.66  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.86  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.26  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.31  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.13  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.24  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.65  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.74  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.69   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.36   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.25   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.08   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.38   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.69   | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.93  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.37   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.21   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.33  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.90   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.36   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 6.01   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.56   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.73   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.39   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.34   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.35   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.98   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.11   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.64   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 13.14  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.03  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 7.13   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 11.29  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 7.01   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.99   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 12.91  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 7.01   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 11.09  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 6.89   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 8.84   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.67  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.69  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.71  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.70  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.67  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 6.18   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 9.80   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 6.08   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 7.79   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.52   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.20   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.27   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.87   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.38   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.65   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.33   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.97   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.10   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.48   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.89   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.27   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.80   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.55   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.54   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 6.09   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.66   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.86   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 40.27  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 40.21  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 88.96  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 52.95  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 57.45  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 81.29  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 34.80  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 35.61  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 82.19  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 44.63  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 52.23  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 75.75  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 75.06  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 79.06  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 101.81 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.26   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.31   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.13   | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.31 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.50 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.41 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.85  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.27 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 8.01  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.18  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.66  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 13.96 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.88 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.39  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.45 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.71  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.49  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.33  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.65  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.26  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.66  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.37  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.29  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.46 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.72  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.50  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.65  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 11.89 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.13 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 19.47 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 16.50 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 8.42  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 9.57  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 9.30  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 15.24 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 12.91 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 6.59  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 7.49  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.27  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.28  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.24  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.41  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.23  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 10.48 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 8.84  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 4.59  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 5.12  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.35  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.51  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 5.02  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.46 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.71  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.49  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.44  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.36  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.68  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.25 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 7.99  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.16  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.26  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.66  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.37  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.18 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.72  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.72  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.30  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.33  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.63  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.31 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.50 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.41 | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.85  | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.27 | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 8.01  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.18  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.66  | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 14.04 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.95 | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.45  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.40 | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.67  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.46  | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.37  | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.62  | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.26  | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.66  | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.37  | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.29  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.45 | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.71  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.49  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.65  | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 9.43  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.11 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 12.05 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 10.35 | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 8.51  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 8.52  | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 7.38  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 9.43  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 8.10  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 6.66  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 6.67  | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.42  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.27  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.38  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.30  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.40  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 6.47  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 5.62  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 4.59  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 4.64  | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.35  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.51  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 5.02  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.46 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.71  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.49  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.44  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.36  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.68  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.25 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 7.99  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.16  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.26  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.66  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.37  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.18 | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.72  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.72  | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 40.27 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 45.86 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 70.83 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 36.28 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 37.75 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 74.94 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 73.12 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 74.45 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 93.68 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 74.03 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 77.62 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 91.81 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 46.82 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 54.03 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 73.95 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.28  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.30  | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.33  | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.63  | 3      | pass   |
 
 All targets met.
 
@@ -1164,35 +1314,35 @@ All targets met.
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
-| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 35.77  | 29.28        | 31.00      | 29.28 | pass   |
-| brand / warning   | 66.08  | 42.63        | 57.38      | 42.63 | pass   |
-| brand / success   | 70.72  | 19.56        | 34.69      | 19.56 | pass   |
-| brand / info      | 50.03  | 52.80        | 37.82      | 37.82 | pass   |
-| danger / warning  | 44.75  | 33.20        | 43.09      | 33.20 | pass   |
-| danger / success  | 50.46  | 16.31        | 25.72      | 16.31 | pass   |
-| danger / info     | 70.38  | 74.47        | 66.99      | 66.99 | pass   |
-| warning / success | 32.67  | 25.01        | 22.75      | 22.75 | pass   |
-| warning / info    | 96.72  | 94.73        | 93.39      | 93.39 | pass   |
-| success / info    | 83.33  | 71.28        | 71.34      | 71.28 | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
+| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
+| brand / danger    | 45.41  | 39.84        | 49.38      | 39.84  | pass   |
+| brand / warning   | 41.36  | 23.72        | 36.63      | 23.72  | pass   |
+| brand / success   | 82.08  | 16.69        | 40.95      | 16.69  | pass   |
+| brand / info      | 73.88  | 81.47        | 63.73      | 63.73  | pass   |
+| danger / warning  | 24.69  | 18.88        | 14.51      | 14.51  | pass   |
+| danger / success  | 69.28  | 26.51        | 14.65      | 14.65  | pass   |
+| danger / info     | 113.08 | 115.92       | 104.81     | 104.81 | pass   |
+| warning / success | 50.95  | 17.47        | 17.10      | 17.10  | pass   |
+| warning / info    | 103.60 | 103.62       | 95.79      | 95.79  | pass   |
+| success / info    | 115.32 | 90.46        | 91.86      | 90.46  | pass   |
 
 ### Colour-vision check, dark
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
-| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 26.63  | 18.50        | 22.03      | 18.50 | pass   |
-| brand / warning   | 64.01  | 54.42        | 62.61      | 54.42 | pass   |
-| brand / success   | 86.24  | 34.62        | 49.30      | 34.62 | pass   |
-| brand / info      | 36.44  | 35.78        | 26.17      | 26.17 | pass   |
-| danger / warning  | 51.18  | 48.82        | 52.81      | 48.82 | pass   |
-| danger / success  | 73.18  | 41.90        | 48.17      | 41.90 | pass   |
-| danger / info     | 45.17  | 47.95        | 42.32      | 42.32 | pass   |
-| warning / success | 56.19  | 33.86        | 23.40      | 23.40 | pass   |
-| warning / info    | 89.26  | 90.16        | 88.73      | 88.73 | pass   |
-| success / info    | 90.06  | 66.06        | 74.73      | 66.06 | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
+| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
+| brand / danger    | 45.39  | 35.27        | 42.77      | 35.27  | pass   |
+| brand / warning   | 77.66  | 70.11        | 83.62      | 70.11  | pass   |
+| brand / success   | 111.47 | 34.50        | 59.59      | 34.50  | pass   |
+| brand / info      | 53.46  | 49.62        | 32.28      | 32.28  | pass   |
+| danger / warning  | 38.22  | 35.98        | 42.42      | 35.98  | pass   |
+| danger / success  | 78.62  | 15.69        | 18.86      | 15.69  | pass   |
+| danger / info     | 80.43  | 84.77        | 74.16      | 74.16  | pass   |
+| warning / success | 87.00  | 38.05        | 24.10      | 24.10  | pass   |
+| warning / info    | 117.60 | 119.41       | 115.69     | 115.69 | pass   |
+| success / info    | 110.90 | 82.59        | 91.64      | 82.59  | pass   |
 
 ## 8. Steel Mono
 
@@ -1212,21 +1362,21 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 | textSecondary | #3D4752 | #B3BDC6 |
 | textDisabled  | #6E7D8D | #6E7D8D |
 | border        | #55677A | #8EA0B1 |
-| focus         | #085098 | #ABD3FB |
-| brand         | #294E74 | #A5C1DF |
-| brandHover    | #203D5B | #ACC6E2 |
-| brandSubtle   | #E7EFF8 | #27415C |
+| focus         | #0A44BF | #B9CFFB |
+| brand         | #003DC0 | #80A9FF |
+| brandHover    | #00319A | #A8C4FF |
+| brandSubtle   | #EAEFF9 | #2C3F66 |
 | onFill        | #FFFFFF | #090D12 |
-| danger        | #4A1A0F | #E9A391 |
-| dangerSubtle  | #F9ECE9 | #5F3329 |
-| warning       | #614D02 | #FFFFFF |
-| warningSubtle | #F4EFDA | #473F1F |
-| success       | #195843 | #96E1C9 |
-| successSubtle | #DBF5EC | #1E4639 |
-| info          | #062366 | #90AFF9 |
-| infoSubtle    | #EAEFF9 | #2D3E68 |
-| moneyPositive | #084531 | #74F0C7 |
-| moneyNegative | #75220D | #F7C3B5 |
+| danger        | #691310 | #EE918F |
+| dangerSubtle  | #F9EBEB | #672E2C |
+| warning       | #605A0B | #DACD1A |
+| warningSubtle | #F2F0D4 | #43411D |
+| success       | #096544 | #64F0BD |
+| successSubtle | #DBF5EB | #1E4638 |
+| info          | #1A32FF | #B6BEFF |
+| infoSubtle    | #ECEEFA | #323A75 |
+| moneyPositive | #08452E | #75F0C2 |
+| moneyNegative | #80110E | #F8C2C0 |
 | scrim         | #0B0D12 | #0B0D12 |
 | series1       | #202DDF | #9EA4EE |
 | series2       | #6C510F | #EACB85 |
@@ -1237,147 +1387,177 @@ Five colours (brand, danger, warning, success, info) simulated (Machado 2009, fu
 
 ### Contrast matrix, light
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 13.25 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 16.63 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 12.76 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 9.70  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 7.39  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 9.28  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 7.12  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 5.41  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 8.62  | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.81 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.30  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 8.25  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 10.35 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.94  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.31  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 6.04  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 4.55  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.71  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.38  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.33  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 6.29  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 7.89  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 6.06  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 4.60  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 8.62  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.17 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 14.52 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 8.17  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 8.34  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 14.58 | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 8.46  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 14.25 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 8.02  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 8.18  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 14.31 | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 14.61 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 14.69 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 14.69 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 14.76 | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 14.70 | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 12.59 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 7.08  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 7.26  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 12.65 | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 6.56  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 8.24  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 6.32  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 5.82  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 7.30  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 5.61  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 6.39  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 8.02  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 6.16  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 5.42  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 6.80  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 5.22  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 6.82  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 8.56  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 6.57  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 6.10  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 7.66  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 5.88  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.25  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.30  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.32  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 4.14  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 13.25  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 16.63  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 12.76  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 9.70   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 7.39   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 9.28   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 7.12   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 5.41   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 8.64   | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.84  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.32   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 8.19   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 10.28  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.89   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.32   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 6.00   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 4.55   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.71   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.38   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.33   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 6.33   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 7.95   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 6.10   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 4.64   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 8.65   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.02  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 12.34  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 7.08   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 7.10   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 7.13   | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 8.49   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 12.11  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 6.95   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 6.97   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 7.00   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 14.70  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 14.62  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 14.68  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 14.75  | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 14.67  | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 10.65  | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.14   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 6.18   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 6.17   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 6.56   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 8.24   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 6.32   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 5.82   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 7.30   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 5.61   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 6.39   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 8.02   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 6.16   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 5.42   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 6.80   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 5.22   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 6.82   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 8.56   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 6.57   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 6.10   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 7.66   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 5.88   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 81.19  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 81.49  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 105.37 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 45.20  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 49.12  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 89.69  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 42.23  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 52.88  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 74.82  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 35.46  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 45.02  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 71.11  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 119.13 | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 119.78 | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 134.32 | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.25   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.30   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.32   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 4.14   | 3      | pass   |
 
 All targets met.
 
 ### Contrast matrix, dark
 
-| Check                                     | Foreground    | Background    | Ratio | Target | Result |
-| ----------------------------------------- | ------------- | ------------- | ----- | ------ | ------ |
-| Body text 7:1                             | textPrimary   | bg            | 17.31 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface1      | 13.55 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface2      | 10.55 | 7      | pass   |
-| Body text 7:1                             | textPrimary   | surface3      | 7.89  | 7      | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | bg            | 10.19 | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface1      | 7.98  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface2      | 6.21  | 4.5    | pass   |
-| Secondary text and placeholders 4.5:1     | textSecondary | surface3      | 4.65  | 4.5    | pass   |
-| Money 7:1                                 | moneyPositive | bg            | 13.92 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface1      | 10.89 | 7      | pass   |
-| Money 7:1                                 | moneyPositive | surface2      | 8.48  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | bg            | 12.43 | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface1      | 9.73  | 7      | pass   |
-| Money 7:1                                 | moneyNegative | surface2      | 7.57  | 7      | pass   |
-| Money 4.5:1 (hover band)                  | moneyPositive | surface3      | 6.34  | 4.5    | pass   |
-| Money 4.5:1 (hover band)                  | moneyNegative | surface3      | 5.67  | 4.5    | pass   |
-| Border 3:1                                | border        | bg            | 7.23  | 3      | pass   |
-| Border 3:1                                | border        | surface1      | 5.66  | 3      | pass   |
-| Border 3:1                                | border        | surface2      | 4.41  | 3      | pass   |
-| Border 3:1                                | border        | surface3      | 3.30  | 3      | pass   |
-| Focus ring 3:1                            | focus         | bg            | 12.45 | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface1      | 9.74  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface2      | 7.58  | 3      | pass   |
-| Focus ring 3:1                            | focus         | surface3      | 5.67  | 3      | pass   |
-| On-fill text 7:1                          | onFill        | brand         | 10.48 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | brandHover    | 11.07 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | danger        | 9.38  | 7      | pass   |
-| On-fill text 7:1                          | onFill        | warning       | 19.48 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | success       | 12.90 | 7      | pass   |
-| On-fill text 7:1                          | onFill        | info          | 8.99  | 7      | pass   |
-| Fill as UI / text on surface1 4.5:1       | brand         | surface1      | 8.18  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | danger        | surface1      | 7.33  | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | warning       | surface1      | 15.22 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | success       | surface1      | 10.08 | 4.5    | pass   |
-| Fill as UI / text on surface1 4.5:1       | info          | surface1      | 7.02  | 4.5    | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | brandSubtle   | 9.36  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | dangerSubtle  | 9.39  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | warningSubtle | 9.36  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | successSubtle | 9.40  | 7      | pass   |
-| Text on subtle fill 7:1                   | textPrimary   | infoSubtle    | 9.35  | 7      | pass   |
-| Status colour on own subtle 4.5:1         | danger        | dangerSubtle  | 5.08  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | warning       | warningSubtle | 10.51 | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | success       | successSubtle | 6.99  | 4.5    | pass   |
-| Status colour on own subtle 4.5:1         | info          | infoSubtle    | 4.84  | 4.5    | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | bg            | 8.33  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface1      | 6.52  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series1       | surface2      | 5.08  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | bg            | 12.39 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface1      | 9.69  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series2       | surface2      | 7.55  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | bg            | 9.37  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface1      | 7.33  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series3       | surface2      | 5.71  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | bg            | 10.23 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface1      | 8.00  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series4       | surface2      | 6.23  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | bg            | 7.20  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface1      | 5.64  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series5       | surface2      | 4.39  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | bg            | 11.12 | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface1      | 8.70  | 3      | pass   |
-| Data series as graphics 3:1 (WCAG 1.4.11) | series6       | surface2      | 6.78  | 3      | pass   |
-| Adjacent surfaces 1.25:1                  | bg            | surface1      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface1      | surface2      | 1.28  | 1.25   | pass   |
-| Adjacent surfaces 1.25:1                  | surface2      | surface3      | 1.34  | 1.25   | pass   |
-| Disabled text (exempt)                    | textDisabled  | surface1      | 3.61  | 3      | pass   |
+| Check                                                          | Foreground    | Background    | Ratio  | Target | Result |
+| -------------------------------------------------------------- | ------------- | ------------- | ------ | ------ | ------ |
+| Body text 7:1                                                  | textPrimary   | bg            | 17.31  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface1      | 13.55  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface2      | 10.55  | 7      | pass   |
+| Body text 7:1                                                  | textPrimary   | surface3      | 7.89   | 7      | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | bg            | 10.19  | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface1      | 7.98   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface2      | 6.21   | 4.5    | pass   |
+| Secondary text and placeholders 4.5:1                          | textSecondary | surface3      | 4.65   | 4.5    | pass   |
+| Money 7:1                                                      | moneyPositive | bg            | 13.89  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface1      | 10.87  | 7      | pass   |
+| Money 7:1                                                      | moneyPositive | surface2      | 8.46   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | bg            | 12.47  | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface1      | 9.76   | 7      | pass   |
+| Money 7:1                                                      | moneyNegative | surface2      | 7.60   | 7      | pass   |
+| Money 4.5:1 (hover band)                                       | moneyPositive | surface3      | 6.33   | 4.5    | pass   |
+| Money 4.5:1 (hover band)                                       | moneyNegative | surface3      | 5.68   | 4.5    | pass   |
+| Border 3:1                                                     | border        | bg            | 7.23   | 3      | pass   |
+| Border 3:1                                                     | border        | surface1      | 5.66   | 3      | pass   |
+| Border 3:1                                                     | border        | surface2      | 4.41   | 3      | pass   |
+| Border 3:1                                                     | border        | surface3      | 3.30   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | bg            | 12.39  | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface1      | 9.70   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface2      | 7.55   | 3      | pass   |
+| Focus ring 3:1                                                 | focus         | surface3      | 5.65   | 3      | pass   |
+| On-fill text 7:1                                               | onFill        | brand         | 8.38   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | brandHover    | 11.14  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | danger        | 8.43   | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | warning       | 11.81  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | success       | 13.68  | 7      | pass   |
+| On-fill text 7:1                                               | onFill        | info          | 10.95  | 7      | pass   |
+| Fill as UI / text on surface1 4.5:1                            | brand         | surface1      | 6.55   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | danger        | surface1      | 6.58   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | warning       | surface1      | 9.22   | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | success       | surface1      | 10.68  | 4.5    | pass   |
+| Fill as UI / text on surface1 4.5:1                            | info          | surface1      | 8.55   | 4.5    | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | brandSubtle   | 9.30   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | dangerSubtle  | 9.33   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | warningSubtle | 9.29   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | successSubtle | 9.40   | 7      | pass   |
+| Text on subtle fill 7:1                                        | textPrimary   | infoSubtle    | 9.36   | 7      | pass   |
+| Status colour on own subtle 4.5:1                              | danger        | dangerSubtle  | 4.53   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | warning       | warningSubtle | 6.32   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | success       | successSubtle | 7.41   | 4.5    | pass   |
+| Status colour on own subtle 4.5:1                              | info          | infoSubtle    | 5.91   | 4.5    | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | bg            | 8.33   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface1      | 6.52   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series1       | surface2      | 5.08   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | bg            | 12.39  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface1      | 9.69   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series2       | surface2      | 7.55   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | bg            | 9.37   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface1      | 7.33   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series3       | surface2      | 5.71   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | bg            | 10.23  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface1      | 8.00   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series4       | surface2      | 6.23   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | bg            | 7.20   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface1      | 5.64   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series5       | surface2      | 4.39   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | bg            | 11.12  | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface1      | 8.70   | 3      | pass   |
+| Data series as graphics 3:1 (WCAG 1.4.11)                      | series6       | surface2      | 6.78   | 3      | pass   |
+| Status fill chroma C* >= 30                                    | brand         | -             | 47.85  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | textPrimary   | 53.81  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | brand         | surface1      | 70.23  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | danger        | -             | 38.43  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | textPrimary   | 46.80  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | danger        | surface1      | 68.20  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | warning       | -             | 79.33  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | textPrimary   | 81.23  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | warning       | surface1      | 106.22 | 12     | pass   |
+| Status fill chroma C* >= 30                                    | success       | -             | 51.55  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | textPrimary   | 52.07  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | success       | surface1      | 88.50  | 12     | pass   |
+| Status fill chroma C* >= 30                                    | info          | -             | 34.82  | 30     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | textPrimary   | 38.24  | 12     | pass   |
+| Status fill deltaE >= 12 from text and surface (normal vision) | info          | surface1      | 70.80  | 12     | pass   |
+| Adjacent surfaces 1.25:1                                       | bg            | surface1      | 1.28   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface1      | surface2      | 1.28   | 1.25   | pass   |
+| Adjacent surfaces 1.25:1                                       | surface2      | surface3      | 1.34   | 1.25   | pass   |
+| Disabled text (exempt)                                         | textDisabled  | surface1      | 3.61   | 3      | pass   |
 
 All targets met.
 
@@ -1385,35 +1565,35 @@ All targets met.
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
-| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 52.00  | 49.28        | 43.57      | 43.57 | pass   |
-| brand / warning   | 67.23  | 67.39        | 65.02      | 65.02 | pass   |
-| brand / success   | 40.89  | 31.65        | 34.35      | 31.65 | pass   |
-| brand / info      | 29.92  | 23.35        | 22.05      | 22.05 | pass   |
-| danger / warning  | 35.34  | 25.54        | 32.50      | 25.54 | pass   |
-| danger / success  | 51.84  | 20.90        | 21.59      | 20.90 | pass   |
-| danger / info     | 60.64  | 64.11        | 54.61      | 54.61 | pass   |
-| warning / success | 44.11  | 35.83        | 30.85      | 30.85 | pass   |
-| warning / info    | 87.11  | 85.42        | 81.55      | 81.55 | pass   |
-| success / info    | 68.05  | 50.83        | 52.51      | 50.83 | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
+| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
+| brand / danger    | 98.34  | 104.08       | 88.23      | 88.23  | pass   |
+| brand / warning   | 122.13 | 114.92       | 111.73     | 111.73 | pass   |
+| brand / success   | 109.97 | 85.20        | 84.59      | 84.59  | pass   |
+| brand / info      | 39.59  | 29.27        | 24.89      | 24.89  | pass   |
+| danger / warning  | 49.16  | 17.49        | 33.59      | 17.49  | pass   |
+| danger / success  | 73.55  | 22.50        | 22.88      | 22.50  | pass   |
+| danger / info     | 129.39 | 131.82       | 112.25     | 112.25 | pass   |
+| warning / success | 40.03  | 30.89        | 28.09      | 28.09  | pass   |
+| warning / info    | 158.60 | 141.71       | 134.23     | 134.23 | pass   |
+| success / info    | 148.96 | 112.74       | 107.43     | 107.43 | pass   |
 
 ### Colour-vision check, dark
 
 Five colours (brand, danger, warning, success, info) simulated (Machado 2009, full severity). Pair distance is CIE76 deltaE; target >= 12.
 
-| Pair              | Normal | Deuteranopia | Protanopia | Min   | Result |
-| ----------------- | ------ | ------------ | ---------- | ----- | ------ |
-| brand / danger    | 46.33  | 41.56        | 32.98      | 32.98 | pass   |
-| brand / warning   | 29.41  | 30.69        | 27.63      | 27.63 | pass   |
-| brand / success   | 34.82  | 21.84        | 26.65      | 21.84 | pass   |
-| brand / info      | 25.04  | 23.16        | 22.67      | 22.67 | pass   |
-| danger / warning  | 40.83  | 33.50        | 33.58      | 33.50 | pass   |
-| danger / success  | 55.40  | 22.16        | 17.56      | 17.56 | pass   |
-| danger / info     | 61.93  | 64.21        | 54.33      | 54.33 | pass   |
-| warning / success | 32.75  | 17.31        | 16.15      | 16.15 | pass   |
-| warning / info    | 49.64  | 50.99        | 47.09      | 47.09 | pass   |
-| success / info    | 58.76  | 44.96        | 49.23      | 44.96 | pass   |
+| Pair              | Normal | Deuteranopia | Protanopia | Min    | Result |
+| ----------------- | ------ | ------------ | ---------- | ------ | ------ |
+| brand / danger    | 68.06  | 69.61        | 53.87      | 53.87  | pass   |
+| brand / warning   | 127.67 | 124.86       | 124.79     | 124.79 | pass   |
+| brand / success   | 86.07  | 60.97        | 66.75      | 60.97  | pass   |
+| brand / info      | 16.75  | 18.72        | 14.42      | 14.42  | pass   |
+| danger / warning  | 78.99  | 55.58        | 72.56      | 55.58  | pass   |
+| danger / success  | 86.31  | 15.84        | 26.33      | 15.84  | pass   |
+| danger / info     | 55.02  | 53.84        | 43.58      | 43.58  | pass   |
+| warning / success | 75.10  | 65.43        | 61.11      | 61.11  | pass   |
+| warning / info    | 113.80 | 108.30       | 112.38     | 108.30 | pass   |
+| success / info    | 77.14  | 43.35        | 53.12      | 43.35  | pass   |
 
 ## 9. Exceptions and rules that apply to every option
 

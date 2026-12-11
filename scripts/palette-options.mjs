@@ -213,48 +213,49 @@ const OPTIONS = [
   },
 ];
 
-// AIN-701: hue, saturation and fill luminance re-tuned (bounded search, hue within 14 degrees of the
+// AIN-701 (re-tuned after review): every status fill has CIELAB C* >= 30, fillY inside (0, 1), deltaE >= 12 from
+// textPrimary and surface1, plus hue, saturation and fill luminance re-tuned (bounded search, hue within 14 degrees of the
 // nominal values above) so every pair of brand/danger/warning/success/info stays at deltaE >= 12 under
 // deuteranopia and protanopia in both themes, with every contrast target still met.
 const TUNING = {
   'syndicate-navy': {
     hues: {
       brand: {
-        h: 231.385,
-        s: 0.94,
+        h: 231.659,
+        s: 1,
       },
       danger: {
-        h: 15.536,
-        s: 0.95,
+        h: 12.343,
+        s: 0.986,
       },
       warning: {
-        h: 29.045,
-        s: 0.95,
+        h: 48,
+        s: 0.969,
       },
       success: {
-        h: 163.206,
-        s: 0.428,
+        h: 144,
+        s: 0.843,
       },
       info: {
-        h: 199.986,
-        s: 0.534,
+        h: 203.315,
+        s: 0.965,
       },
     },
     tune: {
       fillY: {
         light: {
-          brand: 0.058,
-          danger: 0.013,
-          warning: 0.086,
-          success: 0.052,
-          info: 0.018,
+          brand: 0.039,
+          danger: 0.034,
+          warning: 0.098,
+          success: 0.071,
+          info: 0.098,
         },
         dark: {
-          brand: 0.673,
-          danger: 0.437,
-          warning: 0.702,
-          success: 0.454,
-          info: 0.925,
+          brand: 0.4,
+          danger: 0.427,
+          warning: 0.418,
+          success: 0.789,
+          info: 0.521,
         },
       },
     },
@@ -262,41 +263,41 @@ const TUNING = {
   'reserve-violet': {
     hues: {
       brand: {
-        h: 268.246,
-        s: 0.726,
+        h: 257.398,
+        s: 1,
       },
       danger: {
-        h: 365.273,
-        s: 0.95,
+        h: 354.29,
+        s: 1,
       },
       warning: {
-        h: 38.823,
-        s: 0.861,
+        h: 20.432,
+        s: 0.697,
       },
       success: {
-        h: 150.229,
-        s: 0.884,
+        h: 156.87,
+        s: 0.95,
       },
       info: {
-        h: 206.133,
-        s: 0.678,
+        h: 215.66,
+        s: 0.976,
       },
     },
     tune: {
       fillY: {
         light: {
-          brand: 0.068,
-          danger: 0.011,
-          warning: 0.086,
-          success: 0.056,
-          info: 0.037,
+          brand: 0.055,
+          danger: 0.03,
+          warning: 0.083,
+          success: 0.088,
+          info: 0.098,
         },
         dark: {
-          brand: 0.473,
-          danger: 0.427,
-          warning: 2.25,
-          success: 0.73,
-          info: 0.671,
+          brand: 0.573,
+          danger: 0.471,
+          warning: 0.409,
+          success: 0.822,
+          info: 0.4,
         },
       },
     },
@@ -304,41 +305,41 @@ const TUNING = {
   'verdigris-ledger': {
     hues: {
       brand: {
-        h: 181.487,
-        s: 0.57,
+        h: 164,
+        s: 1,
       },
       danger: {
-        h: 2.932,
-        s: 0.896,
+        h: -11.852,
+        s: 0.724,
       },
       warning: {
-        h: 38.079,
-        s: 0.827,
+        h: 45.574,
+        s: 0.894,
       },
       success: {
-        h: 126,
-        s: 0.407,
+        h: 115.758,
+        s: 0.622,
       },
       info: {
-        h: 236,
-        s: 0.604,
+        h: 224.605,
+        s: 0.714,
       },
     },
     tune: {
       fillY: {
         light: {
-          brand: 0.058,
-          danger: 0.035,
-          warning: 0.097,
-          success: 0.075,
-          info: 0.061,
+          brand: 0.098,
+          danger: 0.075,
+          warning: 0.083,
+          success: 0.038,
+          info: 0.055,
         },
         dark: {
-          brand: 0.387,
-          danger: 0.447,
-          warning: 1.999,
-          success: 0.713,
-          info: 0.42,
+          brand: 0.833,
+          danger: 0.437,
+          warning: 0.718,
+          success: 0.444,
+          info: 0.4,
         },
       },
     },
@@ -346,41 +347,41 @@ const TUNING = {
   'pine-reserve': {
     hues: {
       brand: {
-        h: 160.408,
-        s: 0.577,
+        h: 155.304,
+        s: 0.884,
       },
       danger: {
-        h: 10.165,
-        s: 0.728,
+        h: -0.235,
+        s: 0.907,
       },
       warning: {
-        h: 39.25,
-        s: 0.922,
+        h: 45.249,
+        s: 0.567,
       },
       success: {
-        h: 189.863,
-        s: 0.773,
+        h: 200,
+        s: 1,
       },
       info: {
-        h: 228.228,
-        s: 0.95,
+        h: 221.014,
+        s: 0.982,
       },
     },
     tune: {
       fillY: {
         light: {
-          brand: 0.08,
-          danger: 0.017,
-          warning: 0.042,
-          success: 0.063,
-          info: 0.07,
+          brand: 0.098,
+          danger: 0.03,
+          warning: 0.098,
+          success: 0.097,
+          info: 0.067,
         },
         dark: {
-          brand: 0.333,
-          danger: 0.675,
-          warning: 6.712,
-          success: 0.635,
-          info: 0.417,
+          brand: 0.777,
+          danger: 0.464,
+          warning: 0.574,
+          success: 0.543,
+          info: 0.4,
         },
       },
     },
@@ -388,41 +389,41 @@ const TUNING = {
   'claret-treaty': {
     hues: {
       brand: {
-        h: 324.164,
-        s: 0.451,
+        h: 337.643,
+        s: 0.847,
       },
       danger: {
-        h: 2,
-        s: 0.637,
+        h: 27.896,
+        s: 0.921,
       },
       warning: {
-        h: 56.325,
-        s: 0.873,
+        h: 37.498,
+        s: 0.955,
       },
       success: {
-        h: 150.114,
-        s: 0.765,
+        h: 147.16,
+        s: 0.87,
       },
       info: {
-        h: 213.576,
-        s: 0.905,
+        h: 219.997,
+        s: 1,
       },
     },
     tune: {
       fillY: {
         light: {
-          brand: 0.068,
-          danger: 0.01,
-          warning: 0.07,
-          success: 0.054,
-          info: 0.092,
+          brand: 0.03,
+          danger: 0.098,
+          warning: 0.043,
+          success: 0.098,
+          info: 0.066,
         },
         dark: {
-          brand: 0.591,
-          danger: 1.523,
-          warning: 0.842,
-          success: 0.404,
-          info: 0.466,
+          brand: 0.46,
+          danger: 0.603,
+          warning: 0.508,
+          success: 0.408,
+          info: 0.41,
         },
       },
     },
@@ -430,41 +431,41 @@ const TUNING = {
   'steel-mono': {
     hues: {
       brand: {
-        h: 210.281,
-        s: 0.477,
+        h: 220.785,
+        s: 1,
       },
       danger: {
-        h: 11.984,
-        s: 0.667,
+        h: 1.664,
+        s: 0.736,
       },
       warning: {
-        h: 47.147,
-        s: 0.95,
+        h: 55.823,
+        s: 0.788,
       },
       success: {
-        h: 160.475,
-        s: 0.562,
+        h: 158.0,
+        s: 0.829,
       },
       info: {
-        h: 222,
-        s: 0.893,
+        h: 233.539,
+        s: 1,
       },
     },
     tune: {
       fillY: {
         light: {
           brand: 0.072,
-          danger: 0.022,
-          warning: 0.078,
-          success: 0.076,
-          info: 0.022,
+          danger: 0.035,
+          warning: 0.098,
+          success: 0.098,
+          info: 0.098,
         },
         dark: {
-          brand: 0.518,
-          danger: 0.453,
-          warning: 1.444,
-          success: 0.649,
-          info: 0.434,
+          brand: 0.4,
+          danger: 0.407,
+          warning: 0.584,
+          success: 0.688,
+          info: 0.541,
         },
       },
     },
@@ -487,6 +488,9 @@ function build(opt, theme) {
   const n = opt.neutral;
   const surf = L ? SURF_LIGHT : SURF_DARK;
   const fillY = { ...(L ? FILL_LIGHT : FILL_DARK), ...(opt.tune?.fillY?.[theme] ?? {}) };
+  // AIN-701: a fill luminance outside (0, 1) would be clamped to black or white by atLuminance.
+  for (const [k, y] of Object.entries(fillY))
+    if (!(y > 0 && y < 1)) throw new Error(`${opt.id} ${theme} ${k}: fillY ${y} is outside (0, 1)`);
   const c = {};
   c.bg = atLuminance(n.h, n.s, surf.bg);
   c.surface1 = atLuminance(n.h, L ? n.s * 0.4 : n.s, surf.s1);
@@ -538,6 +542,23 @@ function checks(c) {
   for (let i = 1; i <= 6; i++)
     for (const sf of ['bg', 'surface1', 'surface2'])
       add('Data series as graphics 3:1 (WCAG 1.4.11)', `series${i}`, sf, 3);
+  for (const f of FIVE) {
+    rows.push({
+      group: `Status fill chroma C* >= ${CHROMA_MIN}`,
+      fg: f,
+      bg: '-',
+      target: CHROMA_MIN,
+      value: chroma(c[f]),
+    });
+    for (const b of ['textPrimary', 'surface1'])
+      rows.push({
+        group: `Status fill deltaE >= ${NEUTRAL_MIN_DE} from text and surface (normal vision)`,
+        fg: f,
+        bg: b,
+        target: NEUTRAL_MIN_DE,
+        value: dE(c[f], c[b]),
+      });
+  }
   add('Adjacent surfaces 1.25:1', 'bg', 'surface1', 1.25);
   add('Adjacent surfaces 1.25:1', 'surface1', 'surface2', 1.25);
   add('Adjacent surfaces 1.25:1', 'surface2', 'surface3', 1.25);
@@ -555,6 +576,9 @@ function checks(c) {
 // ---------- colour-blindness ----------
 const FIVE = ['brand', 'danger', 'warning', 'success', 'info'];
 const CVD_MIN_DE = 12;
+const CHROMA_MIN = 30; // CIELAB C* floor for every status fill (AIN-701): no achromatic fills
+const NEUTRAL_MIN_DE = 12; // normal-vision deltaE of every status fill from textPrimary and surface1
+const chroma = (hex) => Math.hypot(lab(hex)[1], lab(hex)[2]);
 function cvd(c) {
   const out = { swatches: {}, pairs: [] };
   for (const kind of ['normal', 'deuteranopia', 'protanopia']) {
