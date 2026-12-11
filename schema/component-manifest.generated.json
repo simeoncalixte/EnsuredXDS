@@ -7256,6 +7256,11 @@
           "reason": "Unresolved, unconstrained, or unsupported type"
         },
         {
+          "name": "key",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
           "name": "label",
           "required": false,
           "reason": "Non-JSON type"
@@ -8099,6 +8104,11 @@
           "name": "onWheelCapture",
           "required": false,
           "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
         },
         {
           "name": "role",
@@ -20756,6 +20766,12 @@
         },
         {
           "name": "rowKey",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
+          "name": "rowSelection",
           "required": false,
           "reason": "Function or constructor supplied by the UI",
           "branch": 1
