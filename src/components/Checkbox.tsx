@@ -22,10 +22,13 @@ const Label = styled.label<{ $align: 'center' | 'start' }>`
   align-items: ${({ $align }) => ($align === 'start' ? 'flex-start' : 'center')};
   gap: ${spacing.sm}px;
   min-height: 24px;
+  min-width: 24px;
+  justify-content: center;
   cursor: pointer;
 
   @media (pointer: coarse), (max-width: 480px) {
     min-height: 44px;
+    min-width: 44px;
   }
 
   /* align="start": keep a single-line label centred in the 44px row by padding, not by centring the box. */
