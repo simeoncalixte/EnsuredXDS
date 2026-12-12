@@ -125,6 +125,23 @@ export const ErrorFocused: Story = {
   },
 };
 
+// AIN-569: a checkbox with no visible label (table row selection) still gets a 24 px target
+// (44 px under a coarse pointer or on narrow viewports), while the box stays 18 px.
+export const UnlabelledTarget: Story = {
+  args: { 'aria-label': 'Select submission SUB-1042' },
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox', {
+      name: 'Select submission SUB-1042',
+    }) as HTMLInputElement;
+    const target = box.parentElement as HTMLElement;
+    const { width, height } = target.getBoundingClientRect();
+    const min = window.matchMedia('(max-width: 480px)').matches ? 44 : 24;
+    await expect(width).toBeGreaterThanOrEqual(min);
+    await expect(height).toBeGreaterThanOrEqual(min);
+    await expect(box.getBoundingClientRect().width).toBe(18);
+  },
+};
+
 // Light: the focus ring is a 2 px solid outline, 2 px offset, distinct from the border.
 export const FocusedLight: Story = {
   render: () => (
@@ -141,6 +158,24 @@ export const FocusedLight: Story = {
     await expect(style.outlineWidth).toBe('2px');
     await expect(style.outlineOffset).toBe('2px');
     await expect(style.outlineColor).not.toBe(style.borderTopColor);
+  },
+};
+
+// AIN-569 review: a labelled row stretched wider than its content stays left-aligned
+// (the unlabelled-target centring must not leak onto labelled boxes).
+export const LabelledFullWidthStaysLeft: Story = {
+  render: () => (
+    <div style={{ display: 'grid', width: 480 }}>
+      <Checkbox label="Select all submissions" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    const row = box.parentElement as HTMLElement;
+    await expect(row.getBoundingClientRect().width).toBeGreaterThan(300);
+    await expect(Math.round(box.getBoundingClientRect().left)).toBe(
+      Math.round(row.getBoundingClientRect().left),
+    );
   },
 };
 

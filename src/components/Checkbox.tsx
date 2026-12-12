@@ -17,15 +17,18 @@ const START_LINE_HEIGHT = 20;
 const START_BOX_OFFSET = (START_LINE_HEIGHT - 18) / 2;
 
 /* The hit area is the whole label row: 24px minimum, 44px on coarse pointers or narrow viewports. */
-const Label = styled.label<{ $align: 'center' | 'start' }>`
+const Label = styled.label<{ $align: 'center' | 'start'; $hasLabel: boolean }>`
   display: inline-flex;
   align-items: ${({ $align }) => ($align === 'start' ? 'flex-start' : 'center')};
   gap: ${spacing.sm}px;
   min-height: 24px;
+  /* Unlabelled boxes (row selection) need a 24px-wide target; labelled rows keep their natural start alignment. */
+  ${({ $hasLabel }) => ($hasLabel ? '' : 'min-width: 24px;\n  justify-content: center;')}
   cursor: pointer;
 
   @media (pointer: coarse), (max-width: 480px) {
     min-height: 44px;
+    ${({ $hasLabel }) => ($hasLabel ? '' : 'min-width: 44px;')}
   }
 
   /* align="start": keep a single-line label centred in the 44px row by padding, not by centring the box. */
@@ -108,7 +111,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Chec
   ref,
 ) {
   return (
-    <Label className={className} $align={align}>
+    <Label className={className} $align={align} $hasLabel={Boolean(label)}>
       <Input
         type="checkbox"
         ref={ref}
