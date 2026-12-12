@@ -126,7 +126,9 @@ export const Field: React.FC<FieldProps> = ({
   const labelId = `${controlId}-label`;
   const hintId = hint ? `${controlId}-hint` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
-  const describedBy = mergeDescribedBy(hintId, errorId);
+  const changedId = changed ? `${controlId}-changed` : undefined;
+  // Order: hint, unsaved state, error. The "Unsaved" text is read when the control takes focus.
+  const describedBy = mergeDescribedBy(hintId, changedId, errorId);
   const invalid = Boolean(error);
 
   const context = React.useMemo<FieldContextValue>(
@@ -151,7 +153,7 @@ export const Field: React.FC<FieldProps> = ({
             {label}
           </Label>
           {required && <Asterisk aria-hidden="true">*</Asterisk>}
-          {changed && <Unsaved>Unsaved</Unsaved>}
+          {changed && <Unsaved id={changedId}>Unsaved</Unsaved>}
         </LabelRow>
         {hint && <Hint id={hintId}>{hint}</Hint>}
         <Body $invalid={invalid} $changed={changed}>

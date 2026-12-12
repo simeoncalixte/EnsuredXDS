@@ -116,7 +116,7 @@ const TagChip = styled.span<{ $tagColor: string }>`
   letter-spacing: 0.04em;
   padding: 1px ${spacing.xs}px;
   border-radius: ${radii.sm}px;
-  color: ${colors.neutral[0]};
+  color: ${colors.roles.onFill};
   background: ${(p) => p.$tagColor};
   white-space: nowrap;
   flex-shrink: 0;
@@ -157,7 +157,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ title, live = false,
           <Item key={`${item.time}-${index}`}>
             <Time>{item.time}</Time>
             {item.tag && (
-              <TagChip $tagColor={item.tagColor ?? colors.neutral[600]}>{item.tag}</TagChip>
+              <TagChip $tagColor={item.tagColor ?? colors.roles.textSecondary}>{item.tag}</TagChip>
             )}
             {item.source && <Source>{item.source}</Source>}
             <Message>{item.message}</Message>

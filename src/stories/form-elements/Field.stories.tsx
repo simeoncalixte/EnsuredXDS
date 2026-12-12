@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, within } from '@storybook/test';
 import Field from '../../components/Field.js';
 import Select from '../../components/Select.js';
 import Textarea from '../../components/Textarea.js';
@@ -40,6 +41,18 @@ export const SelectInvalidChanged: Story = {
       <Construction />
     </Field>
   ),
+  // Unsaved state is announced: hint, then "Unsaved", then the error (AIN-549 review).
+  play: async ({ canvasElement }) => {
+    const select = within(canvasElement).getByRole('combobox', { name: /Construction class/ });
+    const described = (select.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => canvasElement.ownerDocument.getElementById(id)?.textContent);
+    await expect(described).toEqual([
+      'As recorded in the survey report',
+      'Unsaved',
+      'Choose a construction class',
+    ]);
+  },
 };
 
 const CurrencyDecimalDemo = () => {

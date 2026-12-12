@@ -1,6 +1,6 @@
 {
   "name": "@simeoncalixte/ensured-xds",
-  "version": "0.9.0-rc.2",
+  "version": "0.10.0-rc.0",
   "type": "module",
   "description": "Shared React components and themes for Ensured applications",
   "files": [
@@ -49,6 +49,7 @@
   },
   "scripts": {
     "build": "node scripts/clean.mjs && npm run check:component-registry && npm run generate:dashboard-validators && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "palette:scan": "node scripts/palette-scan-run.mjs",
     "dev": "tsc -p tsconfig.build.json --watch",
     "prepare": "npm run build",
     "prepack": "npm run build",
@@ -67,6 +68,7 @@
     "format:check": "prettier . --check",
     "generate:dashboard-validators": "node scripts/generate-dashboard-validators.mjs",
     "generate:component-policy": "node scripts/generate-component-policy.mjs",
+    "check:palette-options": "node scripts/palette-options.mjs --check",
     "check:component-policy": "node scripts/generate-component-policy.mjs --check"
   },
   "peerDependencies": {
@@ -89,10 +91,12 @@
     "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^5.1.3",
     "ajv": "^8.20.0",
+    "axe-core": "4.14.1",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^16.5.0",
+    "playwright": "1.63.0",
     "prettier": "3.9.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

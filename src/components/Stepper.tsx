@@ -33,14 +33,14 @@ const Item = styled.li<{ $state: 'active' | 'completed' | 'upcoming' }>`
   align-items: flex-start;
   gap: ${spacing.xs}px;
   min-width: 0;
-  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.neutral[400])};
+  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.roles.textSecondary)};
 `;
 
 const Number = styled.span<{ $state: 'active' | 'completed' | 'upcoming' }>`
   font-size: ${typography.sizes.lg}px;
   font-weight: ${typography.weights.bold};
   line-height: 1;
-  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.neutral[400])};
+  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.roles.textSecondary)};
 `;
 
 const Label = styled.span`
@@ -53,7 +53,7 @@ const Label = styled.span`
 const Title = styled.span<{ $state: 'active' | 'completed' | 'upcoming' }>`
   font-size: ${typography.sizes.sm}px;
   font-weight: ${typography.weights.semibold};
-  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.neutral[500])};
+  color: ${({ $state }) => ($state === 'active' ? colors.primary : colors.roles.textSecondary)};
 `;
 
 const pad = (n: number): string => String(n).padStart(2, '0');
