@@ -22,17 +22,17 @@ interface Props {
 }
 
 const DEFAULT_THRESHOLDS: Threshold[] = [
-  { upTo: 1.0, color: colors.dataViz.red }, // danger – below minimum solvency
-  { upTo: 1.5, color: colors.dataViz.orange }, // warning
-  { upTo: 2.5, color: colors.dataViz.green }, // healthy
-  { upTo: Infinity, color: colors.dataViz.blue }, // strong
+  { upTo: 1.0, color: colors.roles.danger }, // danger – below minimum solvency
+  { upTo: 1.5, color: colors.roles.warning }, // warning
+  { upTo: 2.5, color: colors.roles.success }, // healthy
+  { upTo: Infinity, color: colors.roles.info }, // strong
 ];
 
 function pickColor(value: number, thresholds: Threshold[]): string {
   for (const t of thresholds) {
     if (value <= t.upTo) return t.color;
   }
-  return thresholds[thresholds.length - 1]?.color ?? colors.dataViz.blue;
+  return thresholds[thresholds.length - 1]?.color ?? colors.roles.info;
 }
 
 export default function GaugeChart({

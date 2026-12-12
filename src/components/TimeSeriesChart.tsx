@@ -67,7 +67,7 @@ export default function TimeSeriesChart({ points, height = 160 }: Props) {
           <Line
             type="monotone"
             dataKey="value"
-            stroke={colors.dataViz.blue}
+            stroke={colors.roles.series1}
             strokeWidth={2}
             dot={{ r: 2 }}
           />

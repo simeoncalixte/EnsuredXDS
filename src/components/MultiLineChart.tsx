@@ -90,11 +90,11 @@ export default function MultiLineChart({
           {refLine !== undefined && (
             <ReferenceLine
               y={refLine}
-              stroke={colors.dataViz.red}
+              stroke={colors.roles.danger}
               strokeDasharray="5 3"
               label={{
                 value: refLineLabel ?? String(refLine),
-                fill: colors.dataViz.red,
+                fill: colors.roles.danger,
                 fontSize: 10,
               }}
             />

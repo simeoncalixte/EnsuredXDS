@@ -95,3 +95,121 @@ export const Narrow375: Story = {
     );
   },
 };
+
+const STATUS_TABS = [
+  { id: 'general', label: 'General information' },
+  { id: 'locations', label: 'Locations', status: { errors: 2 } },
+  { id: 'coverages', label: 'Coverages', status: { changed: true } },
+  { id: 'loss-history', label: 'Loss history', status: { errors: 1, changed: true } },
+  { id: 'documents', label: 'Documents', status: { errors: 120 } },
+  { id: 'clean', label: 'Referrals', status: { errors: 0, changed: false } },
+];
+
+const StatusHarness = ({ tabs = STATUS_TABS }: { tabs?: typeof STATUS_TABS }) => {
+  const [active, setActive] = useState('general');
+  return (
+    <SubNavigation tabs={tabs} activeId={active} onChange={setActive} label="Submission sections" />
+  );
+};
+
+/** AIN-634: no status, errors, changed, both, 99+, and an empty status all in one row. */
+export const WithStatus: Story = {
+  name: 'Per-tab status (errors, changed)',
+  parameters: storyViewport(1280),
+  render: () => <StatusHarness />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Locations, 2 errors' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Coverages, changed' })).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Loss history, 1 error, changed' }),
+    ).toBeVisible();
+    // Above 99 the count reads "99+" but the accessible name keeps the exact number.
+    const documents = canvas.getByRole('button', { name: 'Documents, 120 errors' });
+    await expect(documents).toHaveTextContent('Documents99+');
+    // The count is visible text, not colour alone.
+    await expect(canvas.getByRole('button', { name: 'Locations, 2 errors' })).toHaveTextContent(
+      '2',
+    );
+    // No errors and not changed: identical to a tab with no status (plain name, no badge).
+    const clean = canvas.getByRole('button', { name: 'Referrals' });
+    await expect(clean).toHaveTextContent(/^Referrals$/);
+    await expect(clean).not.toHaveAttribute('aria-label');
+    await expect(canvas.getByRole('button', { name: 'General information' })).toHaveTextContent(
+      /^General information$/,
+    );
+    // Labels are never truncated.
+    for (const name of ['Locations, 2 errors', 'Documents, 120 errors']) {
+      const tab = canvas.getByRole('button', { name });
+      await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth);
+    }
+    // aria-current behaviour is unchanged.
+    await userEvent.click(canvas.getByRole('button', { name: 'Locations, 2 errors' }));
+    await expect(canvas.getByRole('button', { name: 'Locations, 2 errors' })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+  },
+};
+
+/** Status updates the accessible name without moving focus. */
+export const StatusUpdatesKeepFocus: Story = {
+  name: 'Status changes keep focus',
+  parameters: storyViewport(1280),
+  render: () => {
+    const Live = () => {
+      const [errors, setErrors] = useState(0);
+      return (
+        <div>
+          <SubNavigation
+            tabs={[
+              { id: 'a', label: 'Locations', status: { errors } },
+              { id: 'b', label: 'Coverages' },
+            ]}
+            activeId="a"
+            label="Submission sections"
+          />
+          <button type="button" onClick={() => setErrors(3)}>
+            Add errors
+          </button>
+        </div>
+      );
+    };
+    return <Live />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Add errors' });
+    trigger.focus();
+    await userEvent.click(trigger);
+    await expect(canvas.getByRole('button', { name: 'Locations, 3 errors' })).toBeVisible();
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+export const WithStatusNarrow375: Story = {
+  name: 'Per-tab status (375): scrolls, active tab in view',
+  parameters: storyViewport(375),
+  render: () => (
+    <div style={{ padding: 16 }}>
+      <StatusHarness />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole('region', { name: 'Submission sections' });
+    await waitFor(() => expect(row).toHaveAttribute('data-xds-scroll-region', 'overflowing'));
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    await userEvent.click(canvas.getByRole('button', { name: 'Documents, 120 errors' }));
+    await waitFor(() => {
+      const rect = canvas
+        .getByRole('button', { name: 'Documents, 120 errors' })
+        .getBoundingClientRect();
+      const bounds = row.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
+    });
+  },
+};

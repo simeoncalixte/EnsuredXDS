@@ -106,15 +106,21 @@ const LabelText = styled.span<{ $align: 'center' | 'start' }>`
   }
 `;
 
-const Checkbox: React.FC<CheckboxProps> = ({ label, className, align = 'center', ...rest }) => (
-  <Label className={className} $align={align}>
-    <Input
-      type="checkbox"
-      {...rest}
-      style={align === 'start' ? { marginTop: START_BOX_OFFSET, ...rest.style } : rest.style}
-    />
-    {label ? <LabelText $align={align}>{label}</LabelText> : null}
-  </Label>
-);
+const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+  { label, className, align = 'center', ...rest },
+  ref,
+) {
+  return (
+    <Label className={className} $align={align}>
+      <Input
+        type="checkbox"
+        ref={ref}
+        {...rest}
+        style={align === 'start' ? { marginTop: START_BOX_OFFSET, ...rest.style } : rest.style}
+      />
+      {label ? <LabelText $align={align}>{label}</LabelText> : null}
+    </Label>
+  );
+});
 
 export default Checkbox;
