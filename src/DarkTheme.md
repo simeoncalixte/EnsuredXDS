@@ -1,141 +1,144 @@
+> **SUPERSEDED (AIN-677).** This file describes the retired "Institutional Sovereign Gazette" palette. The current palette is Pine Reserve; see `docs/palette.md` and `src/paletteRoles.ts`.
+
 ---
+
 name: Institutional Sovereign Gazette
 colors:
-  surface: '#0f141b'
-  surface-dim: '#0f141b'
-  surface-bright: '#343941'
-  surface-container-lowest: '#090f15'
-  surface-container-low: '#171c23'
-  surface-container: '#1b2027'
-  surface-container-high: '#252a32'
-  surface-container-highest: '#30353d'
-  on-surface: '#dee2ec'
-  on-surface-variant: '#bfc9c1'
-  inverse-surface: '#dee2ec'
-  inverse-on-surface: '#2c3138'
-  outline: '#8a938c'
-  outline-variant: '#404943'
-  surface-tint: '#95d4b3'
-  primary: '#95d4b3'
-  on-primary: '#003824'
-  primary-container: '#2d6a4f'
-  on-primary-container: '#a8e7c5'
-  inverse-primary: '#2c694e'
-  secondary: '#e9c349'
-  on-secondary: '#3c2f00'
-  secondary-container: '#af8d11'
-  on-secondary-container: '#342800'
-  tertiary: '#ffb3ae'
-  on-tertiary: '#68000c'
-  tertiary-container: '#ae3032'
-  on-tertiary-container: '#ffceca'
-  error: '#ffb4ab'
-  on-error: '#690005'
-  error-container: '#93000a'
-  on-error-container: '#ffdad6'
-  primary-fixed: '#b1f0ce'
-  primary-fixed-dim: '#95d4b3'
-  on-primary-fixed: '#002114'
-  on-primary-fixed-variant: '#0e5138'
-  secondary-fixed: '#ffe088'
-  secondary-fixed-dim: '#e9c349'
-  on-secondary-fixed: '#241a00'
-  on-secondary-fixed-variant: '#574500'
-  tertiary-fixed: '#ffdad7'
-  tertiary-fixed-dim: '#ffb3ae'
-  on-tertiary-fixed: '#410005'
-  on-tertiary-fixed-variant: '#8c161d'
-  background: '#0f141b'
-  on-background: '#dee2ec'
-  surface-variant: '#30353d'
+surface: '#0f141b'
+surface-dim: '#0f141b'
+surface-bright: '#343941'
+surface-container-lowest: '#090f15'
+surface-container-low: '#171c23'
+surface-container: '#1b2027'
+surface-container-high: '#252a32'
+surface-container-highest: '#30353d'
+on-surface: '#dee2ec'
+on-surface-variant: '#bfc9c1'
+inverse-surface: '#dee2ec'
+inverse-on-surface: '#2c3138'
+outline: '#8a938c'
+outline-variant: '#404943'
+surface-tint: '#95d4b3'
+primary: '#95d4b3'
+on-primary: '#003824'
+primary-container: '#2d6a4f'
+on-primary-container: '#a8e7c5'
+inverse-primary: '#2c694e'
+secondary: '#e9c349'
+on-secondary: '#3c2f00'
+secondary-container: '#af8d11'
+on-secondary-container: '#342800'
+tertiary: '#ffb3ae'
+on-tertiary: '#68000c'
+tertiary-container: '#ae3032'
+on-tertiary-container: '#ffceca'
+error: '#ffb4ab'
+on-error: '#690005'
+error-container: '#93000a'
+on-error-container: '#ffdad6'
+primary-fixed: '#b1f0ce'
+primary-fixed-dim: '#95d4b3'
+on-primary-fixed: '#002114'
+on-primary-fixed-variant: '#0e5138'
+secondary-fixed: '#ffe088'
+secondary-fixed-dim: '#e9c349'
+on-secondary-fixed: '#241a00'
+on-secondary-fixed-variant: '#574500'
+tertiary-fixed: '#ffdad7'
+tertiary-fixed-dim: '#ffb3ae'
+on-tertiary-fixed: '#410005'
+on-tertiary-fixed-variant: '#8c161d'
+background: '#0f141b'
+on-background: '#dee2ec'
+surface-variant: '#30353d'
 typography:
-  headline-xl:
-    fontFamily: Libre Caslon Text
-    fontSize: 48px
-    fontWeight: '700'
-    lineHeight: 56px
-    letterSpacing: -0.02em
-  headline-xl-mobile:
-    fontFamily: Libre Caslon Text
-    fontSize: 32px
-    fontWeight: '700'
-    lineHeight: 38px
-    letterSpacing: -0.015em
-  headline-lg:
-    fontFamily: Libre Caslon Text
-    fontSize: 36px
-    fontWeight: '600'
-    lineHeight: 44px
-    letterSpacing: -0.015em
-  headline-lg-mobile:
-    fontFamily: Libre Caslon Text
-    fontSize: 26px
-    fontWeight: '600'
-    lineHeight: 32px
-    letterSpacing: -0.01em
-  headline-md:
-    fontFamily: Libre Caslon Text
-    fontSize: 26px
-    fontWeight: '600'
-    lineHeight: 34px
-    letterSpacing: -0.01em
-  headline-sm:
-    fontFamily: Libre Caslon Text
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-  title-editorial:
-    fontFamily: Libre Caslon Text
-    fontSize: 17px
-    fontWeight: '700'
-    lineHeight: 24px
-    letterSpacing: 0.04em
-  body-lg:
-    fontFamily: Source Serif 4
-    fontSize: 17px
-    fontWeight: '400'
-    lineHeight: 28px
-  body-md:
-    fontFamily: Source Serif 4
-    fontSize: 15px
-    fontWeight: '400'
-    lineHeight: 24px
-  body-sm:
-    fontFamily: Source Serif 4
-    fontSize: 13px
-    fontWeight: '400'
-    lineHeight: 20px
-  label-md:
-    fontFamily: JetBrains Mono
-    fontSize: 12px
-    fontWeight: '500'
-    lineHeight: 16px
-    letterSpacing: 0.06em
-  label-sm:
-    fontFamily: JetBrains Mono
-    fontSize: 10px
-    fontWeight: '500'
-    lineHeight: 14px
-    letterSpacing: 0.08em
-  numeric-metric:
-    fontFamily: JetBrains Mono
-    fontSize: 24px
-    fontWeight: '600'
-    lineHeight: 30px
-    letterSpacing: -0.02em
+headline-xl:
+fontFamily: Libre Caslon Text
+fontSize: 48px
+fontWeight: '700'
+lineHeight: 56px
+letterSpacing: -0.02em
+headline-xl-mobile:
+fontFamily: Libre Caslon Text
+fontSize: 32px
+fontWeight: '700'
+lineHeight: 38px
+letterSpacing: -0.015em
+headline-lg:
+fontFamily: Libre Caslon Text
+fontSize: 36px
+fontWeight: '600'
+lineHeight: 44px
+letterSpacing: -0.015em
+headline-lg-mobile:
+fontFamily: Libre Caslon Text
+fontSize: 26px
+fontWeight: '600'
+lineHeight: 32px
+letterSpacing: -0.01em
+headline-md:
+fontFamily: Libre Caslon Text
+fontSize: 26px
+fontWeight: '600'
+lineHeight: 34px
+letterSpacing: -0.01em
+headline-sm:
+fontFamily: Libre Caslon Text
+fontSize: 20px
+fontWeight: '600'
+lineHeight: 28px
+title-editorial:
+fontFamily: Libre Caslon Text
+fontSize: 17px
+fontWeight: '700'
+lineHeight: 24px
+letterSpacing: 0.04em
+body-lg:
+fontFamily: Source Serif 4
+fontSize: 17px
+fontWeight: '400'
+lineHeight: 28px
+body-md:
+fontFamily: Source Serif 4
+fontSize: 15px
+fontWeight: '400'
+lineHeight: 24px
+body-sm:
+fontFamily: Source Serif 4
+fontSize: 13px
+fontWeight: '400'
+lineHeight: 20px
+label-md:
+fontFamily: JetBrains Mono
+fontSize: 12px
+fontWeight: '500'
+lineHeight: 16px
+letterSpacing: 0.06em
+label-sm:
+fontFamily: JetBrains Mono
+fontSize: 10px
+fontWeight: '500'
+lineHeight: 14px
+letterSpacing: 0.08em
+numeric-metric:
+fontFamily: JetBrains Mono
+fontSize: 24px
+fontWeight: '600'
+lineHeight: 30px
+letterSpacing: -0.02em
 spacing:
-  hairline: 1px
-  rule-space: 4px
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2rem
-  space-2xl: 3rem
-  space-3xl: 4.5rem
-  gutter-mobile: 1rem
-  gutter-desktop: 1.5rem
-  column-margin: 2rem
+hairline: 1px
+rule-space: 4px
+space-xs: 0.25rem
+space-sm: 0.5rem
+space-md: 1rem
+space-lg: 1.5rem
+space-xl: 2rem
+space-2xl: 3rem
+space-3xl: 4.5rem
+gutter-mobile: 1rem
+gutter-desktop: 1.5rem
+column-margin: 2rem
 ---
 
 > **SUPERSEDED (AIN-676, 2026-12-11).** The XDS palette is now defined by `docs/palette.md` (Pine Reserve, owner decision on AIN-676). This file is kept for history only; do not take colour values from it. Tokens in `src/palette.ts` change under AIN-677.

@@ -53,7 +53,7 @@ const Knob = styled.span<{ $checked: boolean }>`
   width: ${KNOB_SIZE}px;
   height: ${KNOB_SIZE}px;
   border-radius: ${radii.round}px;
-  background: ${colors.neutral[0]};
+  background: ${colors.roles.surface1};
   box-shadow: 0 1px 2px ${withAlpha(colors.black, 0.25)};
   transform: translateX(${({ $checked }) => ($checked ? KNOB_TRAVEL : 0)}px);
   transition: transform 0.2s ease;

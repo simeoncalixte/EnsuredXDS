@@ -1,4 +1,6 @@
 import {
+  pineReserve,
+  type XdsRoleName,
   darkTheme,
   xdsThemes,
   type XdsThemeName,
@@ -18,7 +20,18 @@ const themed = (name: string): string => {
   return `var(--xds-${name}, ${darkTheme.colors[key]})`;
 };
 
+const roleVar = (role: XdsRoleName): string => {
+  const kebab = role.replace(/[A-Z0-9]+/g, (m) => '-' + m.toLowerCase());
+  return `var(--xds-role-${kebab}, ${pineReserve.dark[role]})`;
+};
+
+/** Pine Reserve semantic roles as CSS variables (AIN-677). Components read these, not the raw ramps. */
+export const roles = Object.fromEntries(
+  (Object.keys(pineReserve.dark) as XdsRoleName[]).map((role) => [role, roleVar(role)]),
+) as Record<XdsRoleName, string>;
+
 export const colors = {
+  roles,
   palette,
   // Brand
   brand,

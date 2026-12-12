@@ -52,11 +52,11 @@ const StatusBadge = styled.span<{ $variant?: 'verified' | 'uploaded' | 'default'
   gap: 4px;
   background: ${(p) => {
     if (p.$variant === 'verified' || p.$variant === 'uploaded')
-      return withAlpha(colors.dataViz.emerald, 0.12);
+      return withAlpha(colors.roles.success, 0.12);
     return withAlpha(colors.primary, 0.12);
   }};
   color: ${(p) => {
-    if (p.$variant === 'verified' || p.$variant === 'uploaded') return colors.dataViz.emerald;
+    if (p.$variant === 'verified' || p.$variant === 'uploaded') return colors.roles.success;
     return colors.primary;
   }};
   font-size: 10px;

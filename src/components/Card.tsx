@@ -7,8 +7,8 @@ import { radii, spacing } from '../tokens.js';
  * Card surface container.
  *
  * Backward-compatible:
- * - `elevated` keeps its exact original visuals (raised surface fill #2d3449).
- * - Default (non-elevated) keeps its exact original visuals (base surface fill #171f33).
+ * - `elevated` keeps its exact original visuals (raised surface fill).
+ * - Default (non-elevated) keeps its exact original visuals (base surface fill).
  * - `style`, `className` and all native div attributes still forward through.
  *
  * Additive (all optional, default to the original look):

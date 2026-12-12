@@ -321,7 +321,7 @@ const HeaderCell = styled.th<{ $align?: Align }>`
 `;
 
 const BodyRow = styled.tr`
-  border-top: 1px solid ${withAlpha(colors.neutral[400], 0.06)};
+  border-top: 1px solid ${withAlpha(colors.roles.border, 0.06)};
   cursor: pointer;
 `;
 
@@ -343,7 +343,7 @@ const StatusBadge = styled.span<{ $statusVariant?: 'secondary' | 'primary' | 'er
       ? withAlpha(colors.primary, 0.08)
       : p.$statusVariant === 'error'
         ? withAlpha(colors.error, 0.08)
-        : withAlpha(colors.neutral[500], 0.06)};
+        : withAlpha(colors.roles.border, 0.06)};
   color: ${(p) =>
     p.$statusVariant === 'error'
       ? colors.error
@@ -555,7 +555,7 @@ const Caption = styled.caption<{ $hidden: boolean }>`
 `;
 
 const GenericRow = styled.tr<{ $muted: boolean; $paired?: boolean; $highlight?: boolean }>`
-  border-top: 1px solid ${withAlpha(colors.neutral[400], 0.06)};
+  border-top: 1px solid ${withAlpha(colors.roles.border, 0.06)};
   /* A row in the current pair gets a subtle tint; the checked radio is the primary cue. */
   ${({ $paired }) => ($paired ? `background: ${withAlpha(colors.primary, 0.07)};` : '')}
 

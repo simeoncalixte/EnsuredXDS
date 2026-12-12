@@ -18,7 +18,7 @@ const TabRow = styled.div<{ $fadeLeft: boolean; $fadeRight: boolean }>`
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  border-bottom: 1px solid ${withAlpha(colors.neutral[400], 0.15)};
+  border-bottom: 1px solid ${withAlpha(colors.roles.border, 0.15)};
   &::-webkit-scrollbar {
     display: none;
   }
