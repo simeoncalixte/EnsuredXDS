@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { spacing, typography } from '../tokens.js';
+import { useFieldContext } from './Field.js';
 
 export const coverageCurrencies = [
   'USD',
@@ -209,13 +210,18 @@ export function CurrencyInput({
   onDecimalChange,
   currencyCode = '',
   currencies = coverageCurrencies,
-  disabled,
-  invalid = false,
-  describedBy,
+  disabled: disabledProp,
+  invalid: invalidProp,
+  describedBy: describedByProp,
   onChange,
   onCurrencyChange,
   renderInput,
 }: CurrencyInputProps) {
+  // Inside a Field the group and amount are named by the Field's visible label.
+  const field = useFieldContext();
+  const invalid = invalidProp ?? field?.invalid ?? false;
+  const describedBy = describedByProp ?? field?.describedBy;
+  const disabled = disabledProp ?? (field?.disabled || undefined);
   const decimalMode = valueDecimal !== undefined || onDecimalChange !== undefined;
   const display = () => (decimalMode ? formatCurrencyDecimal(valueDecimal) : format(value));
   const [focused, setFocused] = useState(false);
@@ -253,7 +259,7 @@ export function CurrencyInput({
       control
     );
   const group = (
-    <Group $invalid={invalid}>
+    <Group $invalid={invalid} role={field ? 'group' : undefined} aria-labelledby={field?.labelId}>
       {decorate(
         'currencyCode',
         <select
@@ -273,9 +279,13 @@ export function CurrencyInput({
       {decorate(
         'amount',
         <input
-          aria-label={`${label} amount`}
+          id={field?.controlId}
+          aria-label={field ? undefined : `${label} amount`}
+          aria-labelledby={field?.labelId}
+          aria-required={field?.required ? true : undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={amountDescribedBy}
+          type="text"
           inputMode="decimal"
           placeholder="Amount"
           value={draft}

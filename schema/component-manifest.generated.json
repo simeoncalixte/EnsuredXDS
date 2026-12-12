@@ -14786,6 +14786,56 @@
       ]
     },
     {
+      "id": "xds.field",
+      "version": 1,
+      "export": "@ensured/xds/components/Field",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Labelled wrapper for Select, CurrencyInput, Textarea or any control: visible label, required marker, hint, error and an \"Unsaved\" cue, with id, aria-describedby, aria-invalid and aria-required supplied to the child through context. Layout wrapper, not a form-catalog field type.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "description": "Unsaved edit. Shown as the text \"Unsaved\" next to the label, never by colour alone."
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string",
+            "description": "Validation message. Sets `aria-invalid` on the control for as long as it is present."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Help text, read after the label."
+          },
+          "id": {
+            "type": "string",
+            "description": "Control id. Generated when omitted."
+          },
+          "label": {
+            "type": "string",
+            "description": "Visible label. It is also the control's accessible name."
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "excludedProps": [
+        {
+          "name": "children",
+          "required": true,
+          "reason": "Owned by the UI renderer/data binding"
+        }
+      ]
+    },
+    {
       "id": "xds.button",
       "version": 1,
       "export": "@ensured/xds/components/Button",

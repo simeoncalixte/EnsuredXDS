@@ -231,6 +231,14 @@
       "description": "Labeled HTML input with an inline validation error."
     },
     {
+      "id": "xds.field",
+      "version": 1,
+      "export": "@ensured/xds/components/Field",
+      "kind": "layout",
+      "fieldTypes": [],
+      "description": "Labelled wrapper for Select, CurrencyInput, Textarea or any control: visible label, required marker, hint, error and an \"Unsaved\" cue, with id, aria-describedby, aria-invalid and aria-required supplied to the child through context. Layout wrapper, not a form-catalog field type."
+    },
+    {
       "id": "xds.button",
       "version": 1,
       "export": "@ensured/xds/components/Button",

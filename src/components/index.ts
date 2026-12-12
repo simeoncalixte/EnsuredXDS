@@ -36,6 +36,7 @@ export { default as Select } from './Select.js';
 export { default as SegmentedSwitch } from './SegmentedSwitch.js';
 
 // Form Components
+export { default as Field } from './Field.js';
 export { default as FormField } from './FormField.js';
 export { default as ValidationMessage } from './ValidationMessage.js';
 export { default as RadioGroup } from './RadioGroup.js';
