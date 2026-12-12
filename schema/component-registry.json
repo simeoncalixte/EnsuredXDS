@@ -344,7 +344,7 @@
       "export": "@ensured/xds/components/FormSection",
       "kind": "layout",
       "fieldTypes": [],
-      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"\u2713 Complete\", or \"\u25cf N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
+      "description": "Single (non-repeatable) form section: a role=group labelled by a real heading (level 2, 3 or 4 from depth) whose title is the disclosure toggle, an optional description, and a text status read with the toggle (\"✓ Complete\", or \"● N issues\" plus a summary such as \"5 rows\"). Controlled collapsed state; the body stays mounted while collapsed so a validation-summary link can expand it and focus a field. Follows the xds.collapsible-section disclosure contract without changing that component."
     },
     {
       "id": "xds.section-header",
@@ -448,7 +448,7 @@
       "export": "@ensured/xds/components/KeyValueList",
       "kind": "display",
       "fieldTypes": [],
-      "description": "Read-only dl/dt/dd list of terms and values in 1, 2 or 3 responsive columns, with a \u2014 placeholder for empty values, date-only formatting that never goes through Date, and a skeleton state."
+      "description": "Read-only dl/dt/dd list of terms and values in 1, 2 or 3 responsive columns, with a — placeholder for empty values, date-only formatting that never goes through Date, and a skeleton state."
     },
     {
       "id": "xds.info-card",
@@ -1267,6 +1267,22 @@
           }
         }
       }
+    },
+    {
+      "id": "xds.toggletip",
+      "version": 1,
+      "export": "@ensured/xds/components/Toggletip",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "Accessible button-triggered disclosure for short supplementary text: click, Enter, Space and hover open it, Escape closes it, content announced politely."
+    },
+    {
+      "id": "xds.converted-value",
+      "version": 1,
+      "export": "@ensured/xds/components/ConvertedValue",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "A money figure in its own currency with the viewer-currency conversion beside it: a Converted marker discloses rate, source and date; stale, no-rate, rates-disagree and FX-moved states; never summed or averaged."
     }
   ],
   "policyVersion": 1,
