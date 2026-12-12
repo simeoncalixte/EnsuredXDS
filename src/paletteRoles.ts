@@ -83,7 +83,7 @@ export const pineReserve: { light: XdsRoleSet; dark: XdsRoleSet } = {
     brandHover: '#0EE089',
     brandSubtle: '#1E4636',
     onFill: '#080E0C',
-    danger: '#FA9C9C',
+    danger: '#FFAAAA',
     dangerSubtle: '#682D2D',
     warning: '#DDC783',
     warningSubtle: '#493F1F',

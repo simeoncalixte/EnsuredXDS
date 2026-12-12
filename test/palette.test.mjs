@@ -268,3 +268,20 @@ test('chart series roles keep contrast >= 3:1 against bg, surface1 and surface2 
         assert.ok(r >= 3, `${theme} series${i} on ${surface} = ${r.toFixed(2)}`);
       }
 });
+
+// AIN-782: danger text (ValidationMessage -> dangerBright / danger) must reach 4.5:1 on every surface level in both themes.
+test('danger text reaches 4.5:1 on every surface level in both themes', () => {
+  const surfaces = [
+    'surface',
+    'surfaceVariant',
+    'surfaceContainer',
+    'surfaceContainerHigh',
+    'surfaceContainerHighest',
+  ];
+  for (const theme of Object.values(xdsThemes))
+    for (const role of ['danger', 'dangerBright', 'error'])
+      for (const surface of surfaces) {
+        const ratio = contrast(theme.colors[role], theme.colors[surface]);
+        assert.ok(ratio >= 4.5, `${theme.name} ${role} on ${surface}: ${ratio.toFixed(2)}`);
+      }
+});
