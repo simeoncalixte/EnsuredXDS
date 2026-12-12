@@ -18,7 +18,7 @@ const TabRow = styled.div<{ $fadeLeft: boolean; $fadeRight: boolean }>`
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  border-bottom: 1px solid ${withAlpha(colors.neutral[400], 0.15)};
+  border-bottom: 1px solid ${withAlpha(colors.roles.border, 0.15)};
   &::-webkit-scrollbar {
     display: none;
   }
@@ -67,7 +67,62 @@ const TabButton = styled.button<{ $active: boolean }>`
   }
 `;
 
-export type Tab = { id: string; label: string };
+/**
+ * Optional per-tab status (AIN-634). `errors` is shown as visible text (never colour alone) and
+ * `changed` as a marker whose meaning is carried by the tab's accessible name.
+ */
+export type TabStatus = { errors?: number; changed?: boolean };
+
+export type Tab = { id: string; label: string; status?: TabStatus };
+
+const MAX_VISIBLE_ERRORS = 99;
+
+/** Normalises a status: zero errors and `changed: false` render exactly like no status. */
+const readStatus = (status?: TabStatus) => {
+  const errors =
+    status?.errors !== undefined && Number.isFinite(status.errors) && status.errors > 0
+      ? Math.floor(status.errors)
+      : 0;
+  return { errors, changed: status?.changed === true };
+};
+
+/** "Locations, 2 errors" / "Coverages, changed" / "Locations, 1 error, changed". */
+const accessibleName = (label: string, errors: number, changed: boolean) => {
+  const parts = [label];
+  if (errors > 0) parts.push(`${errors} ${errors === 1 ? 'error' : 'errors'}`);
+  if (changed) parts.push('changed');
+  return parts.join(', ');
+};
+
+const TabLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${spacing.sm}px;
+`;
+
+const ErrorCount = styled.span`
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid ${colors.error};
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: ${colors.error};
+`;
+
+/** A diamond (not a circle) so it is not mistaken for a notification count. */
+const ChangedMarker = styled.span`
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: ${colors.text.accent};
+`;
 
 export const SubNavigation: React.FC<{
   tabs: Tab[];
@@ -140,15 +195,30 @@ export const SubNavigation: React.FC<{
       >
         {tabs.map((t) => {
           const active = t.id === activeId;
+          const { errors, changed } = readStatus(t.status);
+          const hasStatus = errors > 0 || changed;
           return (
             <TabButton
               key={t.id}
               type="button"
               $active={active}
               aria-current={active ? 'step' : undefined}
+              {...(hasStatus ? { 'aria-label': accessibleName(t.label, errors, changed) } : {})}
               onClick={() => onChange?.(t.id)}
             >
-              {t.label}
+              {hasStatus ? (
+                <TabLabel>
+                  {t.label}
+                  {errors > 0 ? (
+                    <ErrorCount aria-hidden="true" data-xds-tab-errors={errors}>
+                      {errors > MAX_VISIBLE_ERRORS ? `${MAX_VISIBLE_ERRORS}+` : errors}
+                    </ErrorCount>
+                  ) : null}
+                  {changed ? <ChangedMarker aria-hidden="true" data-xds-tab-changed="" /> : null}
+                </TabLabel>
+              ) : (
+                t.label
+              )}
             </TabButton>
           );
         })}

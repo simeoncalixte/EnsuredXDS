@@ -7256,6 +7256,11 @@
           "reason": "Unresolved, unconstrained, or unsupported type"
         },
         {
+          "name": "key",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
           "name": "label",
           "required": false,
           "reason": "Non-JSON type"
@@ -8099,6 +8104,11 @@
           "name": "onWheelCapture",
           "required": false,
           "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "ref",
+          "required": false,
+          "reason": "Owned by the UI renderer/data binding"
         },
         {
           "name": "role",
@@ -19634,6 +19644,18 @@
                 },
                 "label": {
                   "type": "string"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "number"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false,
@@ -19750,6 +19772,10 @@
                     "other"
                   ],
                   "description": "Plural noun used in the compact summary, e.g. \"changes\" gives \"· 3 changes\".\nLeave it out to keep this group out of the summary."
+                },
+                "emptyText": {
+                  "type": "string",
+                  "description": "Plain text shown under the title while the group has no items, e.g. \"No changes yet\".\nWhen set, the group stays visible (title without a count, text not a link, not focusable).\nWithout it an empty group is hidden. An empty group never appears in the compact summary."
                 }
               },
               "additionalProperties": false,
@@ -19759,7 +19785,7 @@
                 "items"
               ]
             },
-            "description": "Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden."
+            "description": "Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden unless they set `emptyText`."
           },
           "heading": {
             "type": "string",
@@ -19801,6 +19827,19 @@
             "type": "string",
             "description": "Screen-reader text while loading. Defaults to \"Loading contents\"."
           },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "sections"
+              },
+              {
+                "type": "string",
+                "const": "groups"
+              }
+            ],
+            "description": "`'sections'` (default): the shape's sections, then the groups.\n`'groups'`: for forms whose sections are picked from a tab row. No section list (no empty `ol`)\nand the compact summary never counts sections: it reads \"Contents\" plus the non-empty group counts."
+          },
           "stickyTop": {
             "anyOf": [
               {
@@ -19821,7 +19860,7 @@
       "excludedProps": [
         {
           "name": "items",
-          "required": true,
+          "required": false,
           "reason": "Recursive or deeply nested type requires an explicit schema"
         },
         {
@@ -20744,6 +20783,12 @@
         },
         {
           "name": "rowKey",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI",
+          "branch": 1
+        },
+        {
+          "name": "rowSelection",
           "required": false,
           "reason": "Function or constructor supplied by the UI",
           "branch": 1
@@ -41421,6 +41466,290 @@
           "reason": "Function or constructor supplied by the UI"
         }
       ]
+    },
+    {
+      "id": "xds.toggletip",
+      "version": 1,
+      "export": "@ensured/xds/components/Toggletip",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "Accessible button-triggered disclosure for short supplementary text: click, Enter, Space and hover open it, Escape closes it, content announced politely.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "description": "Initial pinned state when uncontrolled."
+          },
+          "label": {
+            "type": "string",
+            "description": "Accessible name of the trigger. It must contain the trigger's visible text."
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Controlled open state (the pinned state set by click, tap, Enter or Space)."
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "bottom-start"
+              },
+              {
+                "type": "string",
+                "const": "bottom-end"
+              },
+              {
+                "type": "string",
+                "const": "top-start"
+              },
+              {
+                "type": "string",
+                "const": "top-end"
+              }
+            ],
+            "description": "Where the bubble sits. Use an `end` placement near the right edge of the screen."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "excludedProps": [
+        {
+          "name": "children",
+          "required": true,
+          "reason": "Owned by the UI renderer/data binding"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "reason": "Function or constructor supplied by the UI"
+        },
+        {
+          "name": "triggerContent",
+          "required": false,
+          "reason": "Non-JSON type"
+        }
+      ]
+    },
+    {
+      "id": "xds.converted-value",
+      "version": 1,
+      "export": "@ensured/xds/components/ConvertedValue",
+      "kind": "display",
+      "fieldTypes": [],
+      "description": "A money figure in its own currency with the viewer-currency conversion beside it: a Converted marker discloses rate, source and date; stale, no-rate, rates-disagree and FX-moved states; never summed or averaged.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "align": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "start"
+              },
+              {
+                "type": "string",
+                "const": "end"
+              }
+            ],
+            "description": "Use `end` in table columns."
+          },
+          "amount": {
+            "type": "string",
+            "description": "The figure in its own (contractual) currency. Exact decimal string. Always shown."
+          },
+          "className": {
+            "type": "string"
+          },
+          "conversion": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Converted amount as an exact decimal string. `null` when there is no rate or rates disagree."
+              },
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the viewer's currency."
+              },
+              "rate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Rate used. `null` when there is none."
+              },
+              "rateDate": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Date the rate applies to, `YYYY-MM-DD`."
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Where the rate came from."
+              },
+              "stale": {
+                "type": "boolean",
+                "description": "True when the rate is older than the product's freshness rule. A visible note is added."
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "no_rate"
+                  },
+                  {
+                    "type": "string",
+                    "const": "conflict"
+                  }
+                ],
+                "description": "Why there is no converted amount."
+              },
+              "rates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rate": {
+                      "type": "string",
+                      "description": "Exact decimal string, e.g. \"1.25\"."
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Provider label, e.g. \"Central bank reference\"."
+                    },
+                    "rateDate": {
+                      "type": "string",
+                      "description": "Date the rate applies to, `YYYY-MM-DD`."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "rate",
+                    "source",
+                    "rateDate"
+                  ]
+                },
+                "description": "With `reason: 'conflict'`: every provider's rate. They are listed, never averaged."
+              },
+              "reference": {
+                "type": "object",
+                "properties": {
+                  "rate": {
+                    "type": "string"
+                  },
+                  "rateDate": {
+                    "type": "string"
+                  },
+                  "difference": {
+                    "type": "string",
+                    "description": "Exact decimal string in the converted currency. Negative when the figure fell."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "rate",
+                  "rateDate",
+                  "difference"
+                ],
+                "description": "The rate the figure was priced or quoted at, and the movement in converted currency since."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "rate",
+              "rateDate",
+              "source",
+              "stale"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code of the figure's own currency."
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "description": "Render the rate disclosure open initially (stories and tests)."
+          },
+          "locale": {
+            "type": "string",
+            "description": "BCP 47 locale for number formatting."
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "verified"
+              },
+              {
+                "type": "string",
+                "const": "loading"
+              },
+              {
+                "type": "string",
+                "const": "unavailable"
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "string",
+                "const": "estimated"
+              },
+              {
+                "type": "string",
+                "const": "illustrative"
+              },
+              {
+                "type": "string",
+                "const": "mixed-currency"
+              }
+            ],
+            "description": "Truthfulness state of the original figure."
+          }
+        },
+        "required": [
+          "amount",
+          "conversion",
+          "currency",
+          "state"
+        ]
+      },
+      "excludedProps": []
     }
   ],
   "policyVersion": 1,

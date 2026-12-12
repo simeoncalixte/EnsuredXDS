@@ -307,7 +307,7 @@ export const ConnectedGridWorkspace: React.FC<ConnectedGridWorkspaceProps> = ({
           borderRadius: 999,
           padding: '6px 10px',
           background: viewMode === 'workspace' ? colors.primary : 'transparent',
-          color: viewMode === 'workspace' ? colors.neutral[0] : colors.onSurfaceVariant,
+          color: viewMode === 'workspace' ? colors.roles.onFill : colors.onSurfaceVariant,
           cursor: 'pointer',
           fontSize: 12,
           fontWeight: 700,
@@ -324,7 +324,7 @@ export const ConnectedGridWorkspace: React.FC<ConnectedGridWorkspaceProps> = ({
           borderRadius: 999,
           padding: '6px 10px',
           background: viewMode === 'rendered' ? colors.primary : 'transparent',
-          color: viewMode === 'rendered' ? colors.neutral[0] : colors.onSurfaceVariant,
+          color: viewMode === 'rendered' ? colors.roles.onFill : colors.onSurfaceVariant,
           cursor: 'pointer',
           fontSize: 12,
           fontWeight: 700,
@@ -441,7 +441,7 @@ export const ConnectedGridWorkspace: React.FC<ConnectedGridWorkspaceProps> = ({
                 justifyItems: 'center',
                 background: placement
                   ? withAlpha(colors.surface, 0.62)
-                  : withAlpha(colors.neutral[400], 0.08),
+                  : withAlpha(colors.roles.border, 0.08),
               }}
             >
               {placement && template ? (
