@@ -125,6 +125,23 @@ export const ErrorFocused: Story = {
   },
 };
 
+// AIN-569: a checkbox with no visible label (table row selection) still gets a 24 px target
+// (44 px under a coarse pointer or on narrow viewports), while the box stays 18 px.
+export const UnlabelledTarget: Story = {
+  args: { 'aria-label': 'Select submission SUB-1042' },
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox', {
+      name: 'Select submission SUB-1042',
+    }) as HTMLInputElement;
+    const target = box.parentElement as HTMLElement;
+    const { width, height } = target.getBoundingClientRect();
+    const min = window.matchMedia('(max-width: 480px)').matches ? 44 : 24;
+    await expect(width).toBeGreaterThanOrEqual(min);
+    await expect(height).toBeGreaterThanOrEqual(min);
+    await expect(box.getBoundingClientRect().width).toBe(18);
+  },
+};
+
 // Checked is told apart by the glyph, not only by fill colour.
 export const CheckedShowsGlyph: Story = {
   args: { label: 'Subscribed', defaultChecked: true },
