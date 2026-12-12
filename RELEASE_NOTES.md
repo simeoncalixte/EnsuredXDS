@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased — dark danger text AA (AIN-782)
+
+Token change: Pine Reserve dark `danger` (and its aliases `dangerBright`, `error`,
+`errorSoft`, `dangerDeep`, `--xds-role-danger`) moves from `#FA9C9C` to `#FFAAAA`.
+`ValidationMessage` error text on dark `surfaceVariant` / `surfaceContainerHighest`
+rises from 4.31:1 to 4.85:1; every dark surface level now passes 4.5:1. Light theme
+is unchanged. The new contrast test covers danger text on all five surface levels in
+both themes.
+
 ## 0.9.0-rc.1 — ChangeDiff (AIN-264)
 
 Adds the public `ChangeDiff` component and `xds.change-diff` registry entry for
