@@ -61,7 +61,7 @@
   --xds-role-brand-hover: #0ee089;
   --xds-role-brand-subtle: #1e4636;
   --xds-role-on-fill: #080e0c;
-  --xds-role-danger: #fa9c9c;
+  --xds-role-danger: #ffaaaa;
   --xds-role-danger-subtle: #682d2d;
   --xds-role-warning: #ddc783;
   --xds-role-warning-subtle: #493f1f;
@@ -105,13 +105,13 @@
   --xds-success: #6bceff;
   --xds-info: #81a8fe;
   --xds-warning: #ddc783;
-  --xds-danger: #fa9c9c;
-  --xds-danger-deep: #fa9c9c;
-  --xds-error: #fa9c9c;
+  --xds-danger: #ffaaaa;
+  --xds-danger-deep: #ffaaaa;
+  --xds-error: #ffaaaa;
   --xds-error-container: #682d2d;
   --xds-on-error-container: #eff1f1;
-  --xds-error-soft: #fa9c9c;
-  --xds-danger-bright: #fa9c9c;
+  --xds-error-soft: #ffaaaa;
+  --xds-danger-bright: #ffaaaa;
   --xds-on-surface: #eff1f1;
   --xds-on-surface-variant: #b3bfbb;
   --xds-on-surface-strong: #eff1f1;
@@ -142,7 +142,7 @@
   --secondary: #81a8fe;
   --secondary-container: #2c3e67;
   --on-secondary-container: #eff1f1;
-  --error: #fa9c9c;
+  --error: #ffaaaa;
   --error-container: #682d2d;
   --on-error-container: #eff1f1;
   --on-surface: #eff1f1;
@@ -158,7 +158,7 @@
   --color-success: #6bceff;
   --color-info: #81a8fe;
   --color-warning: #ddc783;
-  --color-danger: #fa9c9c;
+  --color-danger: #ffaaaa;
   --nav-item-bg: #323a37;
 }
 [data-theme='light'] {
