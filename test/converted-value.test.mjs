@@ -149,3 +149,32 @@ test('stale and FX-moved notes are neutral text, with exact differences', async 
     assert.match(text(down), /FX moved −USD 50,000\.00/);
   });
 });
+
+test('null amount with no reason renders the no-rate state', async () => {
+  await withModules(async (ConvertedValue) => {
+    const html = renderToStaticMarkup(
+      React.createElement(ConvertedValue, {
+        ...base,
+        conversion: { ...fresh, amount: null, rate: null, rateDate: null, source: null },
+      }),
+    );
+    assert.match(html, /data-conversion="no-rate"/);
+    assert.match(text(html), /No conversion rate available/);
+    assert.doesNotMatch(html, /<button/);
+  });
+});
+
+test('null rate or source shows "Not recorded" and never a dangling rate', async () => {
+  await withModules(async (ConvertedValue) => {
+    const html = renderToStaticMarkup(
+      React.createElement(ConvertedValue, {
+        ...base,
+        defaultOpen: true,
+        conversion: { ...fresh, rate: null, source: null },
+      }),
+    );
+    assert.match(text(html), /RateNot recorded/);
+    assert.match(text(html), /SourceNot recorded/);
+    assert.doesNotMatch(text(html), /EUR 1 = USD/);
+  });
+});

@@ -56,6 +56,8 @@ export type ConvertedValueProps = {
   conversion: Conversion;
   /** BCP 47 locale for number formatting. */
   locale?: string;
+  /** Render the rate disclosure open initially (stories and tests). */
+  defaultOpen?: boolean;
   /** Use `end` in table columns. */
   align?: 'start' | 'end';
   className?: string;
@@ -161,6 +163,7 @@ export function ConvertedValue({
   state,
   conversion,
   locale,
+  defaultOpen,
   align = 'start',
   className,
 }: ConvertedValueProps) {
@@ -170,8 +173,8 @@ export function ConvertedValue({
     ? money(conversion.amount as string, conversion.currency, locale)
     : null;
   const own = money(amount, currency, locale);
-  const kind =
-    reason === 'no_rate' ? 'no-rate' : reason === 'conflict' ? 'rates-disagree' : 'converted';
+  const noRate = reason === 'no_rate' || (reason == null && conversion.amount == null);
+  const kind = noRate ? 'no-rate' : reason === 'conflict' ? 'rates-disagree' : 'converted';
 
   const original =
     state === 'verified' ? (
@@ -199,6 +202,7 @@ export function ConvertedValue({
       {hasAmount ? (
         <ConvertedLine>
           <Toggletip
+            defaultOpen={defaultOpen}
             label={`Converted: about ${converted}. Show rate, source and date`}
             placement={align === 'end' ? 'bottom-end' : 'bottom-start'}
             triggerContent={
@@ -212,10 +216,12 @@ export function ConvertedValue({
               <dd>{own}</dd>
               <dt>Rate</dt>
               <dd>
-                {currency} 1 = {conversion.currency} {conversion.rate}
+                {conversion.rate
+                  ? `${currency} 1 = ${conversion.currency} ${conversion.rate}`
+                  : 'Not recorded'}
               </dd>
               <dt>Source</dt>
-              <dd>{conversion.source}</dd>
+              <dd>{conversion.source ? conversion.source : 'Not recorded'}</dd>
               <dt>Rate date</dt>
               <dd>{conversion.rateDate ? day(conversion.rateDate) : 'Not recorded'}</dd>
             </Details>
@@ -223,7 +229,7 @@ export function ConvertedValue({
         </ConvertedLine>
       ) : null}
 
-      {reason === 'no_rate' ? (
+      {noRate ? (
         <Note>
           <Strong>No conversion rate available.</Strong> Showing {currency} only.
         </Note>
