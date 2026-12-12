@@ -142,6 +142,43 @@ export const UnlabelledTarget: Story = {
   },
 };
 
+// Light: the focus ring is a 2 px solid outline, 2 px offset, distinct from the border.
+export const FocusedLight: Story = {
+  render: () => (
+    <ForceTheme name="light">
+      <Checkbox label="Accept terms" />
+    </ForceTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    const style = getComputedStyle(box);
+    await expect(style.outlineStyle).toBe('solid');
+    await expect(style.outlineWidth).toBe('2px');
+    await expect(style.outlineOffset).toBe('2px');
+    await expect(style.outlineColor).not.toBe(style.borderTopColor);
+  },
+};
+
+// AIN-569 review: a labelled row stretched wider than its content stays left-aligned
+// (the unlabelled-target centring must not leak onto labelled boxes).
+export const LabelledFullWidthStaysLeft: Story = {
+  render: () => (
+    <div style={{ display: 'grid', width: 480 }}>
+      <Checkbox label="Select all submissions" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    const row = box.parentElement as HTMLElement;
+    await expect(row.getBoundingClientRect().width).toBeGreaterThan(300);
+    await expect(Math.round(box.getBoundingClientRect().left)).toBe(
+      Math.round(row.getBoundingClientRect().left),
+    );
+  },
+};
+
 // Checked is told apart by the glyph, not only by fill colour.
 export const CheckedShowsGlyph: Story = {
   args: { label: 'Subscribed', defaultChecked: true },
