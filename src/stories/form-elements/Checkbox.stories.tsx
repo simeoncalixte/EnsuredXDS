@@ -125,6 +125,25 @@ export const ErrorFocused: Story = {
   },
 };
 
+// Light: the focus ring is a 2 px solid outline, 2 px offset, distinct from the border.
+export const FocusedLight: Story = {
+  render: () => (
+    <ForceTheme name="light">
+      <Checkbox label="Accept terms" />
+    </ForceTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    const style = getComputedStyle(box);
+    await expect(style.outlineStyle).toBe('solid');
+    await expect(style.outlineWidth).toBe('2px');
+    await expect(style.outlineOffset).toBe('2px');
+    await expect(style.outlineColor).not.toBe(style.borderTopColor);
+  },
+};
+
 // Checked is told apart by the glyph, not only by fill colour.
 export const CheckedShowsGlyph: Story = {
   args: { label: 'Subscribed', defaultChecked: true },
