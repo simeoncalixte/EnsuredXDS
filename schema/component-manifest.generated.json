@@ -19772,6 +19772,10 @@
                     "other"
                   ],
                   "description": "Plural noun used in the compact summary, e.g. \"changes\" gives \"· 3 changes\".\nLeave it out to keep this group out of the summary."
+                },
+                "emptyText": {
+                  "type": "string",
+                  "description": "Plain text shown under the title while the group has no items, e.g. \"No changes yet\".\nWhen set, the group stays visible (title without a count, text not a link, not focusable).\nWithout it an empty group is hidden. An empty group never appears in the compact summary."
                 }
               },
               "additionalProperties": false,
@@ -19781,7 +19785,7 @@
                 "items"
               ]
             },
-            "description": "Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden."
+            "description": "Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden unless they set `emptyText`."
           },
           "heading": {
             "type": "string",
@@ -19823,6 +19827,19 @@
             "type": "string",
             "description": "Screen-reader text while loading. Defaults to \"Loading contents\"."
           },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "sections"
+              },
+              {
+                "type": "string",
+                "const": "groups"
+              }
+            ],
+            "description": "`'sections'` (default): the shape's sections, then the groups.\n`'groups'`: for forms whose sections are picked from a tab row. No section list (no empty `ol`)\nand the compact summary never counts sections: it reads \"Contents\" plus the non-empty group counts."
+          },
           "stickyTop": {
             "anyOf": [
               {
@@ -19843,7 +19860,7 @@
       "excludedProps": [
         {
           "name": "items",
-          "required": true,
+          "required": false,
           "reason": "Recursive or deeply nested type requires an explicit schema"
         },
         {
