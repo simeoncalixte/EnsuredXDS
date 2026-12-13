@@ -223,6 +223,14 @@ export function CurrencyInput({
   const describedBy = describedByProp ?? field?.describedBy;
   const disabled = disabledProp ?? (field?.disabled || undefined);
   const decimalMode = valueDecimal !== undefined || onDecimalChange !== undefined;
+  const warnedNumeric = useRef(false);
+  useEffect(() => {
+    if (decimalMode || warnedNumeric.current || !isDevelopment()) return;
+    warnedNumeric.current = true;
+    console.warn(
+      'CurrencyInput: numeric mode (value/onChange) is deprecated. Use valueDecimal and onDecimalChange.',
+    );
+  }, [decimalMode]);
   const display = () => (decimalMode ? formatCurrencyDecimal(valueDecimal) : format(value));
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(display);

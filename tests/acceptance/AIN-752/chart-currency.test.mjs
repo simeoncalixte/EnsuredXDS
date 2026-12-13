@@ -223,9 +223,16 @@ test('BA1: TimeSeriesChart number series needs no currency, shows none and is la
 });
 
 test('BA2: loss ratios stay percentages and never carry a currency', async () => {
-  const visible = text(await renderTrajectory(trajectory('EUR')));
+  const html = await renderTrajectory(trajectory('EUR'));
+  const visible = text(html);
   assert.ok(visible.includes('60.0%'));
-  assert.doesNotMatch(visible, /EUR\s*60\.0|60\.0%\s*EUR|€\s*60/);
+  // Check each table cell on its own: with the pinned "EUR 1,500,000.00" format, a ratio cell is
+  // followed by a money cell, so a regex over the flattened text would match across the boundary.
+  const cells = [...html.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/g)].map((m) => text(m[1]).trim());
+  const ratioCells = cells.filter((c) => /%/.test(c));
+  assert.ok(ratioCells.length >= 9, 'ratio cells found');
+  for (const c of ratioCells)
+    assert.doesNotMatch(c, /EUR|€|\$/, `ratio cell "${c}" has no currency`);
 });
 
 // ---------------------------------------------------------------------------------------------

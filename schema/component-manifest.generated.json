@@ -21350,34 +21350,108 @@
       "fieldTypes": [],
       "description": "Time series chart for section data.",
       "propsSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "height": {
-            "type": "number"
-          },
-          "points": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "calculatedAt": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "type": "number"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "calculatedAt": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "Plot coordinate. Displayed text for money comes from `valueDecimal` when present."
+                    },
+                    "valueDecimal": {
+                      "type": "string",
+                      "description": "Exact decimal string for the amount, e.g. \"1250000.50\"."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "calculatedAt",
+                    "value"
+                  ]
                 }
               },
-              "additionalProperties": false,
-              "required": [
-                "calculatedAt",
-                "value"
-              ]
-            }
+              "valueKind": {
+                "type": "string",
+                "const": "number"
+              },
+              "valueLabel": {
+                "type": "string",
+                "description": "Series label in the tooltip and table. Defaults to \"Value\"."
+              }
+            },
+            "required": [
+              "points"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "ISO 4217 code, required with no default. `null` renders \"Currency not recorded\"."
+              },
+              "height": {
+                "type": "number"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "calculatedAt": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "Plot coordinate. Displayed text for money comes from `valueDecimal` when present."
+                    },
+                    "valueDecimal": {
+                      "type": "string",
+                      "description": "Exact decimal string for the amount, e.g. \"1250000.50\"."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "calculatedAt",
+                    "value"
+                  ]
+                }
+              },
+              "valueKind": {
+                "type": "string",
+                "const": "money"
+              },
+              "valueLabel": {
+                "type": "string",
+                "description": "Series label in the tooltip and table. Defaults to \"Value\"."
+              }
+            },
+            "required": [
+              "currency",
+              "points",
+              "valueKind"
+            ]
           }
-        },
-        "required": [
-          "points"
         ]
       },
       "excludedProps": []
@@ -37336,171 +37410,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "data": {
-            "type": "object",
-            "properties": {
-              "points": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "month": {
-                      "type": "string"
-                    },
-                    "incomingCount": {
-                      "type": "number"
-                    },
-                    "boundCount": {
-                      "type": "number"
-                    },
-                    "proposedPremium": {
-                      "type": "number"
-                    },
-                    "boundPremium": {
-                      "type": "number"
-                    },
-                    "earnedPremium": {
-                      "type": "number"
-                    },
-                    "incomingLoss": {
-                      "type": "number"
-                    },
-                    "boundLoss": {
-                      "type": "number"
-                    },
-                    "paid": {
-                      "type": "number"
-                    },
-                    "caseReserves": {
-                      "type": "number"
-                    },
-                    "ibnr": {
-                      "type": "number"
-                    },
-                    "incomingRatio": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    },
-                    "boundRatio": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    },
-                    "claimsRatio": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false,
-                  "required": [
-                    "month",
-                    "incomingCount",
-                    "boundCount",
-                    "proposedPremium",
-                    "boundPremium",
-                    "earnedPremium",
-                    "incomingLoss",
-                    "boundLoss",
-                    "paid",
-                    "caseReserves",
-                    "ibnr",
-                    "incomingRatio",
-                    "boundRatio",
-                    "claimsRatio"
-                  ]
-                }
-              },
-              "currency": {
-                "type": "string"
-              },
-              "reinsuranceBasis": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "gross"
-                  },
-                  {
-                    "type": "string",
-                    "const": "net"
-                  }
-                ]
-              },
-              "valuationDate": {
-                "type": "string",
-                "description": "ISO calendar date of the latest snapshot."
-              },
-              "actuarialMethod": {
-                "type": "string",
-                "const": "bornhuetter-ferguson"
-              },
-              "targetLossRatio": {
-                "anyOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ],
-                "description": "Fraction, not percent; null means no selected target."
-              },
-              "state": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "error"
-                  },
-                  {
-                    "type": "string",
-                    "const": "ready"
-                  },
-                  {
-                    "type": "string",
-                    "const": "loading"
-                  },
-                  {
-                    "type": "string",
-                    "const": "empty"
-                  },
-                  {
-                    "type": "string",
-                    "const": "unavailable"
-                  }
-                ]
-              },
-              "illustrative": {
-                "type": "boolean"
-              }
-            },
-            "additionalProperties": false,
-            "required": [
-              "points",
-              "currency",
-              "reinsuranceBasis",
-              "valuationDate",
-              "actuarialMethod",
-              "targetLossRatio",
-              "state",
-              "illustrative"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -37512,11 +37421,15 @@
           }
         },
         "required": [
-          "data",
           "selectionLabel"
         ]
       },
       "excludedProps": [
+        {
+          "name": "data",
+          "required": true,
+          "reason": "Unresolved, unconstrained, or unsupported type"
+        },
         {
           "name": "onRetry",
           "required": false,

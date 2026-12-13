@@ -266,6 +266,16 @@ export interface DashboardFilters {
  * Ratios are fractions (0.65 = 65%), uncapped; null means no valid denominator.
  * Counts and amounts describe each snapshot and must not be summed over time.
  */
+export type LossRatioMoneyField =
+  | 'proposedPremium'
+  | 'boundPremium'
+  | 'earnedPremium'
+  | 'incomingLoss'
+  | 'boundLoss'
+  | 'paid'
+  | 'caseReserves'
+  | 'ibnr';
+
 export interface LossRatioTrajectoryPoint {
   month: string;
   incomingCount: number;
@@ -281,11 +291,15 @@ export interface LossRatioTrajectoryPoint {
   incomingRatio: number | null;
   boundRatio: number | null;
   claimsRatio: number | null;
+  /** Exact decimal strings for the money fields, used for every displayed amount when present.
+   * The number fields remain the plot values. */
+  exact?: Partial<Record<LossRatioMoneyField, string>>;
 }
 
 export interface LossRatioTrajectoryData {
   points: LossRatioTrajectoryPoint[];
-  currency: string;
+  /** ISO 4217 code. Required, no default; `null` renders "Currency not recorded". */
+  currency: string | null;
   reinsuranceBasis: 'gross' | 'net';
   /** ISO calendar date of the latest snapshot. */
   valuationDate: string;
@@ -328,7 +342,8 @@ export interface LossRatioTrajectoryProps {
   onRetry?: () => void;
 }
 export interface LossRatioTooltipProps {
-  currency?: string;
+  /** ISO 4217 code, required with no default; `null` renders "Currency not recorded". */
+  currency: string | null;
   active?: boolean;
   payload?: ReadonlyArray<{ payload?: LossRatioTrajectoryPoint }>;
 }
