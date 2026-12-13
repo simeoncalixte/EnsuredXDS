@@ -37410,6 +37410,210 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "incomingCount": {
+                      "type": "number"
+                    },
+                    "boundCount": {
+                      "type": "number"
+                    },
+                    "proposedPremium": {
+                      "type": "number"
+                    },
+                    "boundPremium": {
+                      "type": "number"
+                    },
+                    "earnedPremium": {
+                      "type": "number"
+                    },
+                    "incomingLoss": {
+                      "type": "number"
+                    },
+                    "boundLoss": {
+                      "type": "number"
+                    },
+                    "paid": {
+                      "type": "number"
+                    },
+                    "caseReserves": {
+                      "type": "number"
+                    },
+                    "ibnr": {
+                      "type": "number"
+                    },
+                    "incomingRatio": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "boundRatio": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "claimsRatio": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "exact": {
+                      "type": "object",
+                      "properties": {
+                        "proposedPremium": {
+                          "type": "string"
+                        },
+                        "boundPremium": {
+                          "type": "string"
+                        },
+                        "earnedPremium": {
+                          "type": "string"
+                        },
+                        "incomingLoss": {
+                          "type": "string"
+                        },
+                        "boundLoss": {
+                          "type": "string"
+                        },
+                        "paid": {
+                          "type": "string"
+                        },
+                        "caseReserves": {
+                          "type": "string"
+                        },
+                        "ibnr": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Exact decimal strings for the money fields, used for every displayed amount when present.\nThe number fields remain the plot values."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "month",
+                    "incomingCount",
+                    "boundCount",
+                    "proposedPremium",
+                    "boundPremium",
+                    "earnedPremium",
+                    "incomingLoss",
+                    "boundLoss",
+                    "paid",
+                    "caseReserves",
+                    "ibnr",
+                    "incomingRatio",
+                    "boundRatio",
+                    "claimsRatio"
+                  ]
+                }
+              },
+              "currency": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "ISO 4217 code. Required, no default; `null` renders \"Currency not recorded\"."
+              },
+              "reinsuranceBasis": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "gross"
+                  },
+                  {
+                    "type": "string",
+                    "const": "net"
+                  }
+                ]
+              },
+              "valuationDate": {
+                "type": "string",
+                "description": "ISO calendar date of the latest snapshot."
+              },
+              "actuarialMethod": {
+                "type": "string",
+                "const": "bornhuetter-ferguson"
+              },
+              "targetLossRatio": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "description": "Fraction, not percent; null means no selected target."
+              },
+              "state": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "error"
+                  },
+                  {
+                    "type": "string",
+                    "const": "ready"
+                  },
+                  {
+                    "type": "string",
+                    "const": "loading"
+                  },
+                  {
+                    "type": "string",
+                    "const": "empty"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unavailable"
+                  }
+                ]
+              },
+              "illustrative": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "points",
+              "currency",
+              "reinsuranceBasis",
+              "valuationDate",
+              "actuarialMethod",
+              "targetLossRatio",
+              "state",
+              "illustrative"
+            ]
+          },
           "message": {
             "type": "string"
           },
@@ -37421,15 +37625,11 @@
           }
         },
         "required": [
+          "data",
           "selectionLabel"
         ]
       },
       "excludedProps": [
-        {
-          "name": "data",
-          "required": true,
-          "reason": "Unresolved, unconstrained, or unsupported type"
-        },
         {
           "name": "onRetry",
           "required": false,

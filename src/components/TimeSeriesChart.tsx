@@ -12,7 +12,7 @@ import { colors } from '../colors.js';
 import {
   CURRENCY_NOT_RECORDED,
   formatChartMoney,
-  numberToDecimalString,
+  plotAmountToDecimalString,
   recordedCurrency,
 } from './chartMoney.js';
 
@@ -62,7 +62,10 @@ export default function TimeSeriesChart(props: TimeSeriesChartProps) {
 
   const text = (p: TimeSeriesPoint): string =>
     money
-      ? formatChartMoney(p.valueDecimal ?? numberToDecimalString(Number(p.value)), currency)
+      ? formatChartMoney(
+          p.valueDecimal ?? plotAmountToDecimalString(Number(p.value), currency),
+          currency,
+        )
       : (p.valueDecimal ?? Number(p.value).toLocaleString());
 
   const data = points.map((p) => ({

@@ -276,6 +276,18 @@ export type LossRatioMoneyField =
   | 'caseReserves'
   | 'ibnr';
 
+/** Exact decimal strings for the loss-ratio money fields (explicit so the manifest generator resolves it). */
+export interface LossRatioExactAmounts {
+  proposedPremium?: string;
+  boundPremium?: string;
+  earnedPremium?: string;
+  incomingLoss?: string;
+  boundLoss?: string;
+  paid?: string;
+  caseReserves?: string;
+  ibnr?: string;
+}
+
 export interface LossRatioTrajectoryPoint {
   month: string;
   incomingCount: number;
@@ -293,7 +305,7 @@ export interface LossRatioTrajectoryPoint {
   claimsRatio: number | null;
   /** Exact decimal strings for the money fields, used for every displayed amount when present.
    * The number fields remain the plot values. */
-  exact?: Partial<Record<LossRatioMoneyField, string>>;
+  exact?: LossRatioExactAmounts;
 }
 
 export interface LossRatioTrajectoryData {

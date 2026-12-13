@@ -37,3 +37,22 @@ export function numberToDecimalString(value: number): string {
   if (!/e/i.test(s)) return s;
   return value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 });
 }
+
+/**
+ * Fallback for a plot number with no exact decimal string: rounded to the currency's minor
+ * units (0 decimals when the currency is not recorded), so float noise such as
+ * 0.30000000000000004 is never shown as if it were recorded precision.
+ */
+export function plotAmountToDecimalString(
+  value: number,
+  currency: string | null | undefined,
+): string {
+  if (!Number.isFinite(value)) return String(value);
+  const code = recordedCurrency(currency);
+  const digits = code ? minorUnits(code) : 0;
+  return value.toLocaleString('en-US', {
+    useGrouping: false,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}

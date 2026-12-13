@@ -14,7 +14,7 @@ import type {
 import {
   CURRENCY_NOT_RECORDED,
   formatChartMoney,
-  numberToDecimalString,
+  plotAmountToDecimalString,
   recordedCurrency,
 } from './chartMoney.js';
 const Metrics = styled.div`
@@ -53,7 +53,8 @@ const moneyText = (
   row: LossRatioTrajectoryPoint,
   field: LossRatioMoneyField,
   currency: string | null | undefined,
-): string => formatChartMoney(row.exact?.[field] ?? numberToDecimalString(row[field]), currency);
+): string =>
+  formatChartMoney(row.exact?.[field] ?? plotAmountToDecimalString(row[field], currency), currency);
 
 function LossTooltip({ active, payload, currency }: LossRatioTooltipProps) {
   const row = payload?.[0]?.payload;
