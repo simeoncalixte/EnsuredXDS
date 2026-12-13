@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createServer as createHttpServer } from 'node:http';
 import { validateDashboardProps } from '../dist/components/validateDashboardProps.js';
 
 const point = {
@@ -50,12 +51,23 @@ test('loss-ratio-trajectory validator rejects a missing currency', () => {
 });
 
 test('plot-number fallback rounds to minor units, never raw float digits', async () => {
-  const { plotAmountToDecimalString, formatChartMoney } =
-    await import('../dist/components/chartMoney.js');
-  assert.equal(
-    formatChartMoney(plotAmountToDecimalString(12345.678912, 'USD'), 'USD'),
-    'USD 12,345.68',
-  );
-  assert.equal(plotAmountToDecimalString(0.30000000000000004, null), '0');
-  assert.equal(plotAmountToDecimalString(1234.5, 'JPY'), '1235');
+  const { createServer } = await import('vite');
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: { server: createHttpServer() } },
+    ssr: { noExternal: ['styled-components'] },
+  });
+  try {
+    const { plotAmountToDecimalString, formatChartMoney } = await server.ssrLoadModule(
+      '/src/components/chartMoney.ts',
+    );
+    assert.equal(
+      formatChartMoney(plotAmountToDecimalString(12345.678912, 'USD'), 'USD'),
+      'USD 12,345.68',
+    );
+    assert.equal(plotAmountToDecimalString(0.30000000000000004, null), '0');
+    assert.equal(plotAmountToDecimalString(1234.5, 'JPY'), '1235');
+  } finally {
+    await server.close();
+  }
 });
