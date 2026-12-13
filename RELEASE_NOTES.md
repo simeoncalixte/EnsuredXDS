@@ -1,6 +1,18 @@
 # Release notes
 
-## Unreleased — dark danger text AA (AIN-782)
+## 0.10.0-rc.1 — FormContents groups-only, ConvertedValue, Toggletip, Field wrapper, AA fixes
+
+Additive prerelease from `sprint/38-s03`, published under `next`. Contents:
+
+- AIN-753: `FormContents` accepts groups-only content.
+- AIN-765: new `ConvertedValue` and `Toggletip` components.
+- AIN-549: `Field` wrapper announces the Unsaved state through `aria-describedby`.
+- AIN-569: unlabelled `Checkbox` targets meet the 24 px (44 px coarse) target size.
+- AIN-782: dark `danger` text role lifted for AA contrast (details below).
+
+AIN-752 (chart currency, a breaking type change) is not in this release.
+
+### Dark danger text AA (AIN-782)
 
 Token change: Pine Reserve dark `danger` (and its aliases `dangerBright`, `error`,
 `errorSoft`, `dangerDeep`, `--xds-role-danger`) moves from `#FA9C9C` to `#FFAAAA`.
