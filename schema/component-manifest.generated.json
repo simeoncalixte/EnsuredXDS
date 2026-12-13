@@ -21350,34 +21350,108 @@
       "fieldTypes": [],
       "description": "Time series chart for section data.",
       "propsSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "height": {
-            "type": "number"
-          },
-          "points": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "calculatedAt": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "type": "number"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "calculatedAt": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "Plot coordinate. Displayed text for money comes from `valueDecimal` when present."
+                    },
+                    "valueDecimal": {
+                      "type": "string",
+                      "description": "Exact decimal string for the amount, e.g. \"1250000.50\"."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "calculatedAt",
+                    "value"
+                  ]
                 }
               },
-              "additionalProperties": false,
-              "required": [
-                "calculatedAt",
-                "value"
-              ]
-            }
+              "valueKind": {
+                "type": "string",
+                "const": "number"
+              },
+              "valueLabel": {
+                "type": "string",
+                "description": "Series label in the tooltip and table. Defaults to \"Value\"."
+              }
+            },
+            "required": [
+              "points"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "ISO 4217 code, required with no default. `null` renders \"Currency not recorded\"."
+              },
+              "height": {
+                "type": "number"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "calculatedAt": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "Plot coordinate. Displayed text for money comes from `valueDecimal` when present."
+                    },
+                    "valueDecimal": {
+                      "type": "string",
+                      "description": "Exact decimal string for the amount, e.g. \"1250000.50\"."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "calculatedAt",
+                    "value"
+                  ]
+                }
+              },
+              "valueKind": {
+                "type": "string",
+                "const": "money"
+              },
+              "valueLabel": {
+                "type": "string",
+                "description": "Series label in the tooltip and table. Defaults to \"Value\"."
+              }
+            },
+            "required": [
+              "currency",
+              "points",
+              "valueKind"
+            ]
           }
-        },
-        "required": [
-          "points"
         ]
       },
       "excludedProps": []
@@ -37406,6 +37480,37 @@
                           "type": "number"
                         }
                       ]
+                    },
+                    "exact": {
+                      "type": "object",
+                      "properties": {
+                        "proposedPremium": {
+                          "type": "string"
+                        },
+                        "boundPremium": {
+                          "type": "string"
+                        },
+                        "earnedPremium": {
+                          "type": "string"
+                        },
+                        "incomingLoss": {
+                          "type": "string"
+                        },
+                        "boundLoss": {
+                          "type": "string"
+                        },
+                        "paid": {
+                          "type": "string"
+                        },
+                        "caseReserves": {
+                          "type": "string"
+                        },
+                        "ibnr": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "Exact decimal strings for the money fields, used for every displayed amount when present.\nThe number fields remain the plot values."
                     }
                   },
                   "additionalProperties": false,
@@ -37428,7 +37533,15 @@
                 }
               },
               "currency": {
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "ISO 4217 code. Required, no default; `null` renders \"Currency not recorded\"."
               },
               "reinsuranceBasis": {
                 "anyOf": [

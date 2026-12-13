@@ -9,8 +9,23 @@ Additive prerelease from `sprint/38-s03`, published under `next`. Contents:
 - AIN-549: `Field` wrapper announces the Unsaved state through `aria-describedby`.
 - AIN-569: unlabelled `Checkbox` targets meet the 24 px (44 px coarse) target size.
 - AIN-782: dark `danger` text role lifted for AA contrast (details below).
+- AIN-752: money charts require a currency (BREAKING type change, details below). It merged to `sprint/38-s03` after this bump PR was opened, so it now rides in rc.1.
 
-AIN-752 (chart currency, a breaking type change) is not in this release.
+### Money charts require a currency (AIN-752)
+
+Breaking type change for chart consumers:
+
+- `LossRatioTooltipProps.currency` is now required (the `'USD'` default is removed).
+- `LossRatioTrajectoryData.currency` is `string | null`, required. `null` renders
+  "Currency not recorded" with no symbol and no assumed currency.
+- `LossRatioTrajectoryPoint.exact` (optional) carries exact decimal strings; tooltip,
+  description and table text use them (`EUR 1,250,000.50`) instead of rounded floats.
+- `TimeSeriesChart` takes `valueKind: 'money'` with a required `currency` (`string | null`)
+  and `valueDecimal` per point. A number series needs no currency; its default tooltip
+  label changes from "Exposure" to "Value". The chart now has a visually hidden table.
+- Numeric `CurrencyInput` mode (`value`/`onChange`) stays, still `@deprecated`, and logs
+  one development-only console warning per instance pointing to `valueDecimal`.
+- New internal `chartMoney.ts` formatter (`formatChartMoney`, `recordedCurrency`).
 
 ### Dark danger text AA (AIN-782)
 

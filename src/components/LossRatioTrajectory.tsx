@@ -6,9 +6,17 @@ import ResultsPanel from './ResultsPanel.js';
 import ResultMetricCard from './ResultMetricCard.js';
 import MultiLineChart from './MultiLineChart.js';
 import type {
+  LossRatioMoneyField,
+  LossRatioTrajectoryPoint,
   LossRatioTrajectoryProps,
   LossRatioTooltipProps,
 } from './UnderwritingDashboard.types.js';
+import {
+  CURRENCY_NOT_RECORDED,
+  formatChartMoney,
+  plotAmountToDecimalString,
+  recordedCurrency,
+} from './chartMoney.js';
 const Metrics = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -40,16 +48,19 @@ const Evidence = styled.div`
     cursor: pointer;
   }
 `;
-function LossTooltip({ active, payload, currency = 'USD' }: LossRatioTooltipProps) {
-  const money = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
+/** Money text for one field: the exact string when supplied, else the plotted number. */
+const moneyText = (
+  row: LossRatioTrajectoryPoint,
+  field: LossRatioMoneyField,
+  currency: string | null | undefined,
+): string =>
+  formatChartMoney(row.exact?.[field] ?? plotAmountToDecimalString(row[field], currency), currency);
+
+function LossTooltip({ active, payload, currency }: LossRatioTooltipProps) {
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   const pct = (value: number | null) => (value === null ? 'Unavailable' : percent(value));
+  const money = (field: LossRatioMoneyField) => moneyText(row, field, currency);
   return (
     <div
       style={{
@@ -68,21 +79,22 @@ function LossTooltip({ active, payload, currency = 'USD' }: LossRatioTooltipProp
         Incoming: {pct(row.incomingRatio)} · {row.incomingCount} submissions
       </div>
       <div>
-        Expected losses: {money(row.incomingLoss)} / Proposed premium: {money(row.proposedPremium)}
+        Expected losses: {money('incomingLoss')} / Proposed premium: {money('proposedPremium')}
       </div>
       <div>
         Bound: {pct(row.boundRatio)} · {row.boundCount} policies
       </div>
       <div>
-        Expected losses: {money(row.boundLoss)} / Bound premium: {money(row.boundPremium)}
+        Expected losses: {money('boundLoss')} / Bound premium: {money('boundPremium')}
       </div>
       <div>Claims ultimate: {pct(row.claimsRatio)}</div>
       <div>
-        Paid: {money(row.paid)} · Case reserves: {money(row.caseReserves)}
+        Paid: {money('paid')} · Case reserves: {money('caseReserves')}
       </div>
       <div>
-        IBNR: {money(row.ibnr)} / Earned premium: {money(row.earnedPremium)}
+        IBNR: {money('ibnr')} / Earned premium: {money('earnedPremium')}
       </div>
+      {recordedCurrency(currency) ? null : <div>{CURRENCY_NOT_RECORDED}</div>}
     </div>
   );
 }
@@ -94,12 +106,7 @@ export function LossRatioTrajectory({
   onRetry,
 }: LossRatioTrajectoryProps) {
   const data = trajectoryData.points;
-  const money = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: trajectoryData.currency,
-      maximumFractionDigits: 0,
-    }).format(value);
+  const currencyLabel = recordedCurrency(trajectoryData.currency) ?? CURRENCY_NOT_RECORDED;
   const latest = data[data.length - 1];
   const pct = (value: number | null) => (value === null ? 'Unavailable' : percent(value));
   if (trajectoryData.state !== 'ready' || !latest)
@@ -114,7 +121,7 @@ export function LossRatioTrajectory({
   return (
     <ResultsPanel
       title={title}
-      description={`${data.length} monthly snapshots · ${trajectoryData.currency} · ${trajectoryData.reinsuranceBasis === 'gross' ? 'Gross' : 'Net'} of reinsurance · Valued ${trajectoryData.valuationDate}${trajectoryData.illustrative ? ' · Illustrative estimates' : ''}`}
+      description={`${data.length} monthly snapshots · ${currencyLabel} · ${trajectoryData.reinsuranceBasis === 'gross' ? 'Gross' : 'Net'} of reinsurance · Valued ${trajectoryData.valuationDate}${trajectoryData.illustrative ? ' · Illustrative estimates' : ''}`}
       state={trajectoryData.state}
       message="Expected losses, premiums, paid claims, case reserves and IBNR are required to display this trajectory."
     >
@@ -169,7 +176,7 @@ export function LossRatioTrajectory({
           <div className="table-scroll">
             <table>
               <caption>
-                Monthly as-of snapshots · {selectionLabel} · {trajectoryData.currency}
+                Monthly as-of snapshots · {selectionLabel} · {currencyLabel}
               </caption>
               <thead>
                 <tr>
@@ -204,17 +211,19 @@ export function LossRatioTrajectory({
                     <td>{pct(row.incomingRatio)}</td>
                     <td>{pct(row.boundRatio)}</td>
                     <td>{pct(row.claimsRatio)}</td>
-                    {[
-                      row.incomingLoss,
-                      row.proposedPremium,
-                      row.boundLoss,
-                      row.boundPremium,
-                      row.earnedPremium,
-                      row.paid,
-                      row.caseReserves,
-                      row.ibnr,
-                    ].map((value, i) => (
-                      <td key={i}>{money(value)}</td>
+                    {(
+                      [
+                        'incomingLoss',
+                        'proposedPremium',
+                        'boundLoss',
+                        'boundPremium',
+                        'earnedPremium',
+                        'paid',
+                        'caseReserves',
+                        'ibnr',
+                      ] as LossRatioMoneyField[]
+                    ).map((field) => (
+                      <td key={field}>{moneyText(row, field, trajectoryData.currency)}</td>
                     ))}
                   </tr>
                 ))}
