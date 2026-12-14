@@ -62,7 +62,10 @@ test('converted value always shows the own-currency figure and marks the convers
     );
     assert.match(text(html), /EUR 1,000,000\.00/);
     assert.match(text(html), /USD 1,250,000\.00/);
-    assert.match(text(html.replace(/aria-label="/, '> ')), /Converted: about USD 1,250,000\.00/);
+    assert.match(
+      text(html.replace(/aria-label="/, '> ')),
+      /USD 1,250,000\.00 converted\. Show rate/,
+    );
     assert.match(html, /data-conversion="converted"/);
     assert.doesNotMatch(html, /role="alert"/);
   });

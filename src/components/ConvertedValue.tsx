@@ -203,7 +203,7 @@ export function ConvertedValue({
         <ConvertedLine>
           <Toggletip
             defaultOpen={defaultOpen}
-            label={`Converted: about ${converted}. Show rate, source and date`}
+            label={`${converted} converted. Show rate, source and date`}
             placement={align === 'end' ? 'bottom-end' : 'bottom-start'}
             triggerContent={
               <>
