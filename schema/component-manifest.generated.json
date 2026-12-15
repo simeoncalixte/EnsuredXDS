@@ -18968,6 +18968,19 @@
             },
             "description": "Controlled: ids of the open rows."
           },
+          "headingVisibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "hidden"
+              },
+              {
+                "type": "string",
+                "const": "visible"
+              }
+            ],
+            "description": "`hidden` drops the visible heading when the list sits under a heading of its own (a\nFormSection or SectionHeader titled the same). `title` stays the list's accessible name\nand the \"{title}\" in the error summary; the count line, notes, Add button and footers still\nrender. The heading is a visually hidden span, not a heading, so heading navigation does not\nannounce the title twice. Only honoured at depth 1; nested lists always show their heading.\nDefault `visible`."
+          },
           "id": {
             "type": "string",
             "description": "Stable id, e.g. the shape path `locations`. Prefixes every inner id."
