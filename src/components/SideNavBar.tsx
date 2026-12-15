@@ -129,7 +129,7 @@ const LogoutButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid ${withAlpha(colors.errorSoft, 0.24)};
+  border: 1px solid ${colors.errorSoft};
   border-radius: 0.375rem;
   padding: 0.75rem;
   background: ${withAlpha(colors.errorSoft, 0.1)};
@@ -144,7 +144,7 @@ const LogoutButton = styled.button`
 
   &:hover {
     background: ${withAlpha(colors.errorSoft, 0.16)};
-    border-color: ${withAlpha(colors.errorSoft, 0.34)};
+    border-color: ${colors.errorSoft};
   }
 
   &:active {

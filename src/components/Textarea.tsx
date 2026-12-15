@@ -2,6 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { spacing, radii, typography } from '../tokens.js';
+import { mergeDescribedBy, useFieldContext } from './Field.js';
 
 export type XdsTextareaProps = React.ComponentPropsWithRef<'textarea'> & {
   /**
@@ -98,13 +99,26 @@ export const Textarea: React.FC<XdsTextareaProps> = ({
   announceDelay = 750,
   limitReachedText = 'limit reached',
   maxLength,
-  id,
+  id: idProp,
   value,
   defaultValue,
   onChange,
-  'aria-describedby': describedBy,
-  ...rest
+  disabled: disabledProp,
+  'aria-describedby': describedByProp,
+  'aria-invalid': ariaInvalidProp,
+  'aria-required': ariaRequiredProp,
+  ...restProps
 }) => {
+  // Inside a Field the ids and states come from it; props passed to the textarea win.
+  const field = useFieldContext();
+  const id = idProp ?? field?.controlId;
+  const describedBy = mergeDescribedBy(describedByProp, !describedByProp && field?.describedBy);
+  const rest = {
+    ...restProps,
+    disabled: disabledProp ?? (field?.disabled || undefined),
+    'aria-invalid': ariaInvalidProp ?? (field?.invalid ? true : undefined),
+    'aria-required': ariaRequiredProp ?? (field?.required ? true : undefined),
+  };
   const fallbackId = React.useId();
   const countEnabled = showCount && typeof maxLength === 'number' && maxLength > 0;
   const isControlled = value !== undefined;

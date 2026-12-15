@@ -141,7 +141,7 @@ export const Colors: StoryObj = {
 
       <Section
         title="Primary"
-        note="Vermilion family. `onPrimary` sits on a solid `primary` fill; container tones use `onPrimaryContainer`."
+        note="Pine Reserve brand (deprecated alias of `brand`). `onPrimary` sits on a solid `primary` fill; container tones use `onPrimaryContainer`."
         entries={[
           ['primary', colors.primary],
           ['primarySoft', colors.primarySoft],
@@ -153,7 +153,7 @@ export const Colors: StoryObj = {
 
       <Section
         title="Secondary & Accent"
-        note="Powder Blue secondary and Vermilion accents; semantic tones preserve readable states."
+        note="Deprecated aliases: `secondary` resolves to `info`, `accent` to `brand`. See Foundations/Pine Reserve roles."
         entries={[
           ['secondary', colors.secondary],
           ['secondaryContainer', colors.secondaryContainer],
@@ -182,7 +182,7 @@ export const Colors: StoryObj = {
 
       <Section
         title="Surfaces"
-        note="Background, scrim, the Digital Vermilion surface ramp (deep → elevated), and the surfaceContainer scale."
+        note="Background, scrim, the Pine Reserve surface ramp (deep → elevated), and the surfaceContainer scale."
         entries={[
           ['background', colors.background],
           ['surface', colors.surface],
@@ -225,7 +225,7 @@ export const Colors: StoryObj = {
 
       <Section
         title="Brand (ramp)"
-        note="Vermilion scale 50 → 900."
+        note="Legacy raw brand ramp (deprecated; pre-Pine Reserve), 50 → 900."
         entries={group('brand', colors.brand)}
       />
 

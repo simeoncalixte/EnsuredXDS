@@ -43,7 +43,7 @@ export default function HeatmapChart({
   yAxisLabel,
   formatValue,
   colorLow = colors.surfaceRaised,
-  colorHigh = colors.dataViz.blue,
+  colorHigh = colors.roles.series3,
   height,
 }: Props) {
   const xs = useMemo(() => [...new Set(cells.map((c) => c.x))].sort(), [cells]);
@@ -156,7 +156,7 @@ export default function HeatmapChart({
                       x={LABEL_W + xi * COL_W + COL_W / 2}
                       y={HEADER_H + yi * ROW_H + ROW_H / 2 + 4}
                       textAnchor="middle"
-                      fill={textDark ? colors.text.primary : colors.palette.offWhite}
+                      fill={textDark ? colors.text.primary : colors.roles.onFill}
                       fontSize={9}
                     >
                       {fmt(val)}

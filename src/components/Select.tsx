@@ -2,6 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { colors } from '../colors.js';
 import { radii, spacing } from '../tokens.js';
+import { mergeDescribedBy, useFieldContext } from './Field.js';
 
 const Wrapper = styled.div`
   position: relative;
@@ -42,8 +43,23 @@ export const Select: React.FC<React.ComponentPropsWithRef<'select'> & { bare?: b
   children,
   bare = false,
   style,
-  ...rest
+  id,
+  disabled,
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
+  ...own
 }) => {
+  // Inside a Field the ids and states come from it; props passed to the select win.
+  const field = useFieldContext();
+  const rest = {
+    ...own,
+    id: id ?? field?.controlId,
+    disabled: disabled ?? (field?.disabled || undefined),
+    'aria-describedby': mergeDescribedBy(describedBy, !describedBy && field?.describedBy),
+    'aria-invalid': ariaInvalid ?? (field?.invalid ? true : undefined),
+    'aria-required': ariaRequired ?? (field?.required ? true : undefined),
+  };
   if (bare)
     return (
       <StyledSelect {...rest} style={style}>

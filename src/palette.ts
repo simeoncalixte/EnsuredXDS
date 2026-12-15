@@ -1,6 +1,14 @@
 // Canonical palette: runtime themes, CSS generation and raw renderers share this file.
+import { legacyRoleMap, pineReserve, type XdsRoleSet } from './paletteRoles.js';
+export { pineReserve, legacyRoleMap } from './paletteRoles.js';
+export type { XdsRoleName, XdsRoleSet } from './paletteRoles.js';
 export type XdsThemeName = 'dark' | 'light';
 
+/**
+ * Legacy 48-role names. Every one still resolves, through `legacyRoleMap`, to a Pine Reserve role
+ * (docs/palette.md). Prefer the new roles on `XdsRoleSet` / the `--xds-role-*` variables.
+ * @deprecated Removal is a later major version (AIN-677).
+ */
 export type XdsThemeColors = {
   background: string;
   surface: string;
@@ -57,6 +65,7 @@ export type XdsTheme = {
   colors: XdsThemeColors;
 };
 
+/** @deprecated Pre-Pine Reserve raw ramp, kept so existing imports resolve until EnsuredUI migrates (AIN-679). Use the semantic roles (`pineReserve`, `--xds-role-*`). */
 export const palette = {
   obsidian: '#17191D',
   vermilion: '#FF563B',
@@ -69,6 +78,7 @@ export const palette = {
   pewter: '#A7A297',
   offWhite: '#FFFCF6',
 } as const;
+/** @deprecated Pre-Pine Reserve raw ramp, kept so existing imports resolve until EnsuredUI migrates (AIN-679). Use the semantic roles (`pineReserve`, `--xds-role-*`). */
 export const brand = {
   '50': '#FFF0EB',
   '100': '#FFDCD3',
@@ -81,6 +91,7 @@ export const brand = {
   '800': '#7C2114',
   '900': '#54251F',
 } as const;
+/** @deprecated Pre-Pine Reserve raw ramp, kept so existing imports resolve until EnsuredUI migrates (AIN-679). Use the semantic roles (`pineReserve`, `--xds-role-*`). */
 export const neutral = {
   '0': '#F3F1EA',
   '50': '#EFEBE2',
@@ -94,6 +105,7 @@ export const neutral = {
   '800': '#24272B',
   '900': '#17191D',
 } as const;
+/** @deprecated Pre-Pine Reserve raw ramp, kept so existing imports resolve until EnsuredUI migrates (AIN-679). Use the semantic roles (`pineReserve`, `--xds-role-*`). */
 export const dataViz = {
   blue: '#41454A',
   blueLight: '#D5D0C3',
@@ -111,117 +123,23 @@ export const dataViz = {
   cyan: '#97B8C3',
   cyanDeep: '#305B68',
 } as const;
-export const darkTheme: XdsTheme = {
-  name: 'dark',
-  colors: {
-    background: '#17191D',
-    surface: '#17191D',
-    surfaceVariant: '#25282C',
-    surfaceContainerLow: '#1D2024',
-    surfaceContainer: '#24272B',
-    surfaceContainerHigh: '#24272B',
-    surfaceContainerHighest: '#25282C',
-    surfaceDeep: '#101215',
-    surfaceLow: '#1D2024',
-    surfacePanel: '#24272B',
-    surfaceRaised: '#24272B',
-    surfaceHigh: '#25282C',
-    surfaceElevated: '#25282C',
-    primary: '#FF563B',
-    primaryHover: '#FF9A83',
-    primarySoft: '#FFC0AE',
-    primaryContainer: '#6E3027',
-    onPrimary: '#17191D',
-    onPrimaryContainer: '#FFDCD3',
-    secondary: '#97B8C3',
-    secondaryContainer: '#41454A',
-    onSecondaryContainer: '#D6E7EC',
-    accent: '#FF563B',
-    accentStrong: '#FF9A83',
-    success: '#97B8C3',
-    info: '#97B8C3',
-    warning: '#D5D0C3',
-    danger: '#FF9A83',
-    dangerDeep: '#752C21',
-    error: '#FF9A83',
-    errorContainer: '#752C21',
-    onErrorContainer: '#FFE2D9',
-    errorSoft: '#FF9A83',
-    dangerBright: '#FF9A83',
-    onSurface: '#F3F1EA',
-    onSurfaceVariant: '#D5D0C3',
-    onSurfaceStrong: '#F3F1EA',
-    onSurfaceMuted: '#D5D0C3',
-    outline: '#A7A297',
-    outlineVariant: '#777B80',
-    border: '#777B80',
-    scrim: '#101215',
-    tertiaryContainer: '#41454A',
-    textPrimary: '#F3F1EA',
-    textSecondary: '#D5D0C3',
-    textInverse: '#17191D',
-    textAccent: '#D5D0C3',
-    navItemBackground: '#24272B',
-  },
-};
-export const lightTheme: XdsTheme = {
-  name: 'light',
-  colors: {
-    background: '#F3F1EA',
-    surface: '#F3F1EA',
-    surfaceVariant: '#D5D0C3',
-    surfaceContainerLow: '#EFEBE2',
-    surfaceContainer: '#E8E4DA',
-    surfaceContainerHigh: '#DEDACF',
-    surfaceContainerHighest: '#D5D0C3',
-    surfaceDeep: '#D5D0C3',
-    surfaceLow: '#EFEBE2',
-    surfacePanel: '#EFEBE2',
-    surfaceRaised: '#FFFCF6',
-    surfaceHigh: '#DEDACF',
-    surfaceElevated: '#D5D0C3',
-    primary: '#9C2918',
-    primaryHover: '#7C2114',
-    primarySoft: '#9C2918',
-    primaryContainer: '#D5D0C3',
-    onPrimary: '#F3F1EA',
-    onPrimaryContainer: '#17191D',
-    secondary: '#365B67',
-    secondaryContainer: '#D6E7EC',
-    onSecondaryContainer: '#17191D',
-    accent: '#FF563B',
-    accentStrong: '#9C2918',
-    success: '#305B68',
-    info: '#365B67',
-    warning: '#574B39',
-    danger: '#912A1D',
-    dangerDeep: '#752C21',
-    error: '#912A1D',
-    errorContainer: '#FFDCD3',
-    onErrorContainer: '#752C21',
-    errorSoft: '#912A1D',
-    dangerBright: '#912A1D',
-    onSurface: '#17191D',
-    onSurfaceVariant: '#41454A',
-    onSurfaceStrong: '#17191D',
-    onSurfaceMuted: '#41454A',
-    outline: '#6A6E73',
-    outlineVariant: '#87847D',
-    border: '#87847D',
-    scrim: '#101215',
-    tertiaryContainer: '#D6E7EC',
-    textPrimary: '#17191D',
-    textSecondary: '#41454A',
-    textInverse: '#F3F1EA',
-    textAccent: '#574B39',
-    navItemBackground: '#E8E4DA',
-  },
-};
+const resolveLegacy = (roles: XdsRoleSet): XdsThemeColors =>
+  Object.fromEntries(
+    Object.entries(legacyRoleMap).map(([legacy, role]) => [legacy, roles[role]]),
+  ) as XdsThemeColors;
+export const darkTheme: XdsTheme = { name: 'dark', colors: resolveLegacy(pineReserve.dark) };
+export const lightTheme: XdsTheme = { name: 'light', colors: resolveLegacy(pineReserve.light) };
 export const xdsThemes: Record<XdsThemeName, XdsTheme> = { dark: darkTheme, light: lightTheme };
+const kebab = (name: string): string => name.replace(/[A-Z0-9]+/g, (m) => '-' + m.toLowerCase());
+export const roleCssVariables = (name: XdsThemeName): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(pineReserve[name]).map(([role, value]) => [`--xds-role-${kebab(role)}`, value]),
+  );
 export const cssVariables = (theme: XdsTheme): Record<string, string> => {
   const color = theme.colors;
 
   return {
+    ...roleCssVariables(theme.name),
     '--xds-background': color.background,
     '--xds-surface': color.surface,
     '--xds-surface-variant': color.surfaceVariant,

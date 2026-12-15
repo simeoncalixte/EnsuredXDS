@@ -24,6 +24,7 @@ export * from './components/DataTable.js';
 export * from './components/DealCard.js';
 export * from './components/DocumentRow.js';
 export * from './components/FileDropzone.js';
+export * from './components/Field.js';
 export * from './components/FormField.js';
 export * from './components/GaugeChart.js';
 export * from './components/HeatmapChart.js';
@@ -131,3 +132,5 @@ export type {
 } from './components/FormContents.js';
 
 export * from './components/ChangeDiff.js';
+export * from './components/Toggletip.js';
+export * from './components/ConvertedValue.js';

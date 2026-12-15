@@ -408,3 +408,136 @@ export const Empty: Story = {
     await expect(canvas.queryAllByRole('link')).toHaveLength(0);
   },
 };
+
+// AIN-753: groups-only mode, for forms whose sections are picked from a tab row (AIN-635 / AIN-754).
+const railGroups = (filled: boolean): FormContentsGroup[] => [
+  {
+    id: 'changes',
+    title: 'Changes in this edit',
+    summaryLabel: { one: 'change', other: 'changes' },
+    emptyText: 'No changes yet',
+    items: filled ? groups[0].items.slice(0, 2) : [],
+  },
+  {
+    id: 'detached',
+    title: 'Not in this form',
+    count: 1,
+    summaryLabel: { one: 'detached value', other: 'detached values' },
+    items: filled ? groups[1].items : [],
+  },
+];
+
+/** Groups-only, nothing edited: "Changes in this edit" stays with plain "No changes yet"; "Not in this form" is hidden. */
+export const GroupsOnlyAllEmpty: Story = {
+  name: 'Groups only · all empty',
+  decorators: themed('dark'),
+  args: { mode: 'groups', items: undefined, groups: railGroups(false) },
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Form contents' });
+    await expect(nav.querySelector('ol')).toBeNull();
+    await expect(within(nav).getByRole('heading', { level: 3 })).toHaveTextContent(
+      'Changes in this edit',
+    );
+    await expect(within(nav).getByText('No changes yet')).toBeInTheDocument();
+    await expect(within(nav).queryByText('Not in this form')).toBeNull();
+    await expect(within(nav).queryAllByRole('link')).toHaveLength(0);
+    await expect(nav).not.toHaveTextContent(/sections/);
+  },
+};
+
+export const GroupsOnlyAllEmptyLight: Story = {
+  ...GroupsOnlyAllEmpty,
+  name: 'Groups only · all empty · light',
+  decorators: themed('light'),
+};
+
+/** Some empty: with `emptyText` stays visible, without it is hidden. */
+export const GroupsOnlySomeEmpty: Story = {
+  name: 'Groups only · some empty',
+  decorators: themed('dark'),
+  args: {
+    mode: 'groups',
+    groups: [
+      ...railGroups(false),
+      { id: 'notes', title: 'Referral notes', items: [] },
+      {
+        id: 'flags',
+        title: 'Flags',
+        emptyText: 'None raised',
+        items: [],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Form contents' });
+    await expect(within(nav).getByText('None raised')).toBeInTheDocument();
+    await expect(within(nav).getByText('No changes yet')).toBeInTheDocument();
+    await expect(within(nav).queryByText('Referral notes')).toBeNull();
+    await expect(within(nav).queryAllByRole('link')).toHaveLength(0);
+  },
+};
+
+/** All filled: counts in group titles, links in tab order, no section list. */
+export const GroupsOnlyFilled: Story = {
+  name: 'Groups only · all filled',
+  decorators: themed('dark'),
+  args: { mode: 'groups', groups: railGroups(true) },
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Form contents' });
+    await expect(within(nav).getByText('Changes in this edit · 2')).toBeInTheDocument();
+    await expect(within(nav).getAllByRole('link')).toHaveLength(3);
+    await userEvent.tab();
+    await expect(within(nav).getAllByRole('link')[0]).toHaveFocus();
+  },
+};
+
+export const GroupsOnlyFilledLight: Story = {
+  ...GroupsOnlyFilled,
+  name: 'Groups only · all filled · light',
+  decorators: themed('light'),
+};
+
+export const GroupsOnlyLoading: Story = {
+  name: 'Groups only · loading',
+  decorators: themed('dark'),
+  args: { mode: 'groups', groups: railGroups(false), loading: true },
+  play: async ({ canvasElement }) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Form contents' });
+    await expect(nav.querySelector('ol')).toHaveAttribute('aria-busy', 'true');
+    await expect(within(nav).queryByText('No changes yet')).toBeNull();
+  },
+};
+
+/** Compact, all groups empty: the summary reads just "Contents". */
+export const GroupsOnlyCompactEmpty: Story = {
+  name: 'Groups only · compact · all empty',
+  decorators: themed('dark', '100%'),
+  args: { mode: 'groups', groups: railGroups(false), compact: true },
+  parameters: { viewport: { defaultViewport: 'xds375' } },
+  play: async ({ canvasElement }) => {
+    const toggle = within(canvasElement).getByRole('button', { name: 'Contents' });
+    await expect(toggle).not.toHaveTextContent(/section/);
+    await userEvent.click(toggle);
+    await expect(within(canvasElement).getByText('No changes yet')).toBeVisible();
+  },
+};
+
+/** Compact, filled: counts only non-empty groups. */
+export const GroupsOnlyCompactFilled: Story = {
+  name: 'Groups only · compact · filled',
+  decorators: themed('dark', '100%'),
+  args: { mode: 'groups', groups: railGroups(true), compact: true },
+  parameters: { viewport: { defaultViewport: 'xds375' } },
+  play: async ({ canvasElement }) => {
+    const toggle = within(canvasElement).getByRole('button', {
+      name: 'Contents · 2 changes · 1 detached value',
+    });
+    await expect(toggle).not.toHaveTextContent(/section/);
+  },
+};
+
+export const GroupsOnlyCompactFilledLight: Story = {
+  ...GroupsOnlyCompactFilled,
+  name: 'Groups only · compact · filled · light',
+  decorators: themed('light', '100%'),
+};

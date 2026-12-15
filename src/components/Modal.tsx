@@ -175,8 +175,8 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!open) return null;
 
-  const outlineColor = withAlpha(colors.neutral[400], 0.2);
-  const outlineColorLight = withAlpha(colors.neutral[400], 0.15);
+  const outlineColor = withAlpha(colors.roles.border, 0.2);
+  const outlineColorLight = withAlpha(colors.roles.border, 0.15);
 
   const requestClose = () => {
     if (!submitting) onClose?.();

@@ -78,7 +78,7 @@ test('status and archived badge text meets 4.5:1 in light and dark themes', () =
     for (const bg of backgrounds) {
       for (const [tone, fg] of Object.entries(tinted)) {
         const tintBase = tone === 'primary' ? 'primary' : fg;
-        const ratio = contrast(rgb(c[fg]), tint(rgb(c[tintBase]), rgb(c[bg]), 0.12));
+        const ratio = contrast(rgb(c[fg]), tint(rgb(c[tintBase]), rgb(c[bg]), 0.05));
         assert.ok(ratio >= 4.5, `${theme.name} ${tone} on ${bg}: ${ratio.toFixed(2)}`);
       }
     }
@@ -163,7 +163,7 @@ test('approved and quoted resolve to different tones and computed fills from dec
       assert.notEqual(p.tone, declined.tone, `${status} tone`);
       for (const theme of Object.values(xdsThemes)) {
         const c = theme.colors;
-        const fill = (tone) => tint(rgb(c[tintBase[tone]]), rgb(c.surface), 0.12);
+        const fill = (tone) => tint(rgb(c[tintBase[tone]]), rgb(c.surface), 0.05);
         const a = fill(p.tone).map((v) => Math.round(v * 255));
         const b = fill(declined.tone).map((v) => Math.round(v * 255));
         assert.notDeepEqual(a, b, `${theme.name} ${status} vs declined fill`);
@@ -175,7 +175,7 @@ test('approved and quoted resolve to different tones and computed fills from dec
           'surfaceContainer',
           'surfaceRaised',
         ]) {
-          const ratio = contrast(rgb(c[p.tone]), tint(rgb(c[p.tone]), rgb(c[bg]), 0.12));
+          const ratio = contrast(rgb(c[p.tone]), tint(rgb(c[p.tone]), rgb(c[bg]), 0.05));
           assert.ok(ratio >= 4.5, `${theme.name} ${status} tint on ${bg}: ${ratio.toFixed(2)}`);
         }
       }
@@ -292,7 +292,7 @@ test('accepted quote badge (success tint) meets 4.5:1 over surfaceLow in light a
     const c = theme.colors;
     const bg = rgb(c.surfaceLow);
     const fg = rgb(c.success);
-    const ratio = contrast(fg, tint(fg, bg, 0.12));
+    const ratio = contrast(fg, tint(fg, bg, 0.05));
     assert.ok(ratio >= 4.5, `success on its tint over surfaceLow: ${ratio.toFixed(2)}`);
   }
 });

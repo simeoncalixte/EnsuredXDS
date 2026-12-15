@@ -24,7 +24,7 @@ const sampleItems = [
   {
     time: '12:04:55',
     tag: 'ocr',
-    tagColor: colors.brand[600],
+    tagColor: colors.roles.brandHover,
     source: 'extractor',
     message: 'Document parsed: 14 pages, 3 attachments',
   },

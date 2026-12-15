@@ -87,6 +87,15 @@ export type RecordListProps = {
   itemNounPlural?: string;
   /** 1, 2 or 3. Sets the heading level (depth + 2), the rail and the level tag. */
   depth?: RecordListDepth;
+  /**
+   * `hidden` drops the visible heading when the list sits under a heading of its own (a
+   * FormSection or SectionHeader titled the same). `title` stays the list's accessible name
+   * and the "{title}" in the error summary; the count line, notes, Add button and footers still
+   * render. The heading is a visually hidden span, not a heading, so heading navigation does not
+   * announce the title twice. Only honoured at depth 1; nested lists always show their heading.
+   * Default `visible`.
+   */
+  headingVisibility?: 'visible' | 'hidden';
   /** Where a nested list sits, e.g. "Location 2 › Buildings". Shown at depth ≥ 2. */
   path?: string;
   /** Label of the parent row, e.g. "Location 2" → "Add building to Location 2". */
@@ -216,8 +225,21 @@ const LevelTag = styled.span`
   text-transform: uppercase;
 `;
 
-const Heading = styled.h3`
+const Heading = styled.h3<{ $hidden?: boolean }>`
   margin: 0;
+  ${({ $hidden }) =>
+    $hidden &&
+    css`
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    `}
   font-size: ${typography.sizes.md}px;
   font-weight: ${typography.weights.semibold};
   line-height: 1.4;
@@ -714,6 +736,7 @@ export const RecordList: React.FC<RecordListProps> = ({
   itemNoun,
   itemNounPlural,
   depth = 1,
+  headingVisibility = 'visible',
   path,
   parentLabel,
   rows,
@@ -989,7 +1012,8 @@ export const RecordList: React.FC<RecordListProps> = ({
   const narrowRows = [rowOne, ...(columns.length > 0 ? [pad('c')] : []), pad('s')];
   const narrowAreas = narrowRows.map((r) => `"${r}"`).join(' ');
 
-  const Heading_ = headingTags[safeDepth];
+  const headingHidden = headingVisibility === 'hidden' && safeDepth === 1;
+  const Heading_ = headingHidden ? 'span' : headingTags[safeDepth];
   const SummaryHeading_ = summaryHeadingTags[safeDepth];
 
   const addLabel =
@@ -1032,7 +1056,7 @@ export const RecordList: React.FC<RecordListProps> = ({
               {path && <span>{path}</span>}
             </LevelLine>
           )}
-          <Heading as={Heading_} id={headingId}>
+          <Heading as={Heading_} id={headingId} $hidden={headingHidden}>
             {title}
           </Heading>
         </TitleBlock>

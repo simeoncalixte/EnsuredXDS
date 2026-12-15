@@ -42,6 +42,12 @@ export type FormContentsGroup = {
    * Leave it out to keep this group out of the summary.
    */
   summaryLabel?: { one: string; other: string };
+  /**
+   * Plain text shown under the title while the group has no items, e.g. "No changes yet".
+   * When set, the group stays visible (title without a count, text not a link, not focusable).
+   * Without it an empty group is hidden. An empty group never appears in the compact summary.
+   */
+  emptyText?: string;
 };
 
 export type FormContentsProps = {
@@ -51,11 +57,17 @@ export type FormContentsProps = {
   heading: string;
   /** Heading level for `heading`; group titles use the next level. Defaults to 2. */
   headingLevel?: 2 | 3 | 4 | 5;
-  /** The shape's sections (two levels at most). */
-  items: FormContentsItem[];
+  /**
+   * `'sections'` (default): the shape's sections, then the groups.
+   * `'groups'`: for forms whose sections are picked from a tab row. No section list (no empty `ol`)
+   * and the compact summary never counts sections: it reads "Contents" plus the non-empty group counts.
+   */
+  mode?: 'sections' | 'groups';
+  /** The shape's sections (two levels at most). Ignored in `mode="groups"`. */
+  items?: FormContentsItem[];
   /** Id of the section in view. Its link gets `aria-current="location"`. */
   currentId?: string;
-  /** Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden. */
+  /** Titled link groups such as changes in this edit or values not in this form. Empty groups are hidden unless they set `emptyText`. */
   groups?: FormContentsGroup[];
   /**
    * Called with the item id when a link is activated. Links to `#id` targets also
@@ -305,6 +317,14 @@ const Skeleton = styled.span<{ $width: number }>`
   background: ${colors.surfaceContainerHigh};
 `;
 
+const EmptyText = styled.p`
+  margin: 0;
+  padding: ${spacing.xs}px ${spacing.sm + 3}px;
+  font-size: ${typography.sizes.sm}px;
+  line-height: 1.4;
+  color: ${colors.text.secondary};
+`;
+
 const Hidden = styled.span`
   ${visuallyHidden}
 `;
@@ -355,7 +375,8 @@ export default function FormContents({
   label,
   heading,
   headingLevel = 2,
-  items,
+  mode: contentMode = 'sections',
+  items: sectionItems = [],
   currentId,
   groups = [],
   onNavigate,
@@ -371,13 +392,18 @@ export default function FormContents({
   const panelId = `${baseId}-panel`;
   const [expanded, setExpanded] = useState(false);
   const mode: Mode = compact === 'auto' ? 'auto' : compact ? 'compact' : 'full';
+  const groupsOnly = contentMode === 'groups';
+  const items = groupsOnly ? [] : sectionItems;
   const visibleGroups = groups.filter((g) => g.items.length > 0);
+  const shownGroups = groups.filter((g) => g.items.length > 0 || g.emptyText);
   const headingTag = `h${headingLevel}` as 'h2';
   const groupTag = `h${Math.min(headingLevel + 1, 6)}` as 'h3';
 
   const groupCount = (g: FormContentsGroup) => g.count ?? g.items.length;
   const issues = sumIssues(items);
-  const summaryLabel = `Contents · ${plural(items.length, 'section', 'sections')}`;
+  const summaryLabel = groupsOnly
+    ? 'Contents'
+    : `Contents · ${plural(items.length, 'section', 'sections')}`;
   const summaryCounts = [
     ...(issues > 0
       ? [{ key: 'issues', text: plural(issues, 'issue', 'issues'), issues: true }]
@@ -478,9 +504,18 @@ export default function FormContents({
           </List>
         ) : (
           <>
-            <List>{items.map((item) => renderItem(item, 0))}</List>
-            {visibleGroups.map((group) => {
+            {groupsOnly ? null : <List>{items.map((item) => renderItem(item, 0))}</List>}
+            {shownGroups.map((group) => {
               const titleId = `${baseId}-group-${group.id}`;
+              if (group.items.length === 0)
+                return (
+                  <section key={group.id} aria-labelledby={titleId}>
+                    <GroupTitle as={groupTag} id={titleId}>
+                      {group.title}
+                    </GroupTitle>
+                    <EmptyText data-part="empty-text">{group.emptyText}</EmptyText>
+                  </section>
+                );
               return (
                 <section key={group.id} aria-labelledby={titleId}>
                   <GroupTitle as={groupTag} id={titleId}>

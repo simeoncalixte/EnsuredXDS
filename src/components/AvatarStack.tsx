@@ -15,7 +15,7 @@ export type AvatarStackProps = {
   size?: number;
 };
 
-const DEFAULT_GRADIENT = `linear-gradient(135deg, ${colors.brand[400]}, ${colors.brand[600]})`;
+const DEFAULT_GRADIENT = `linear-gradient(135deg, ${colors.roles.brand}, ${colors.roles.brandHover})`;
 
 const Stack = styled.div`
   display: inline-flex;
@@ -36,7 +36,7 @@ const AvatarBase = styled.div<{ $size: number; $overlap: number }>`
   justify-content: center;
   font-family: ${typography.fontFamily};
   font-weight: ${typography.weights.semibold};
-  color: ${colors.neutral[0]};
+  color: ${colors.roles.onFill};
   line-height: 1;
 
   &:not(:first-child) {
@@ -57,7 +57,8 @@ const GradientAvatar = styled(AvatarBase)<{ $gradient: string; $fontSize: number
 `;
 
 const OverflowChip = styled(AvatarBase)<{ $fontSize: number }>`
-  background: ${colors.neutral[700]};
+  background: ${colors.roles.surface3};
+  color: ${colors.roles.textPrimary};
   font-size: ${(p) => p.$fontSize}px;
 `;
 

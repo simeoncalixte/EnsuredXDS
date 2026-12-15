@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck:stories
       - run: npm run format:check
+      - run: npm run check:palette-options
       - run: npm run build
       - name: Check release version
         if: startsWith(github.ref, 'refs/tags/v')

@@ -1,0 +1,31 @@
+{
+  "story": "xds-scroll-film--inline-narrow-journey",
+  "phone-390x844": {
+    "scrollDistancePx": 1924,
+    "scrollSteps": 120,
+    "cpuThrottle": 4,
+    "frames": 208,
+    "framesOver25ms": 0,
+    "worstFrameMs": 17,
+    "layouts": 109,
+    "styleRecalcs": 109,
+    "layoutPerScrollStep": 0.91,
+    "scriptMs": 883,
+    "domMutationRecords": 712,
+    "mutationsPerScrollStep": 5.93
+  },
+  "tablet-820x1180": {
+    "scrollDistancePx": 2382,
+    "scrollSteps": 120,
+    "cpuThrottle": 4,
+    "frames": 266,
+    "framesOver25ms": 2,
+    "worstFrameMs": 33,
+    "layouts": 106,
+    "styleRecalcs": 106,
+    "layoutPerScrollStep": 0.88,
+    "scriptMs": 1071,
+    "domMutationRecords": 845,
+    "mutationsPerScrollStep": 7.04
+  }
+}

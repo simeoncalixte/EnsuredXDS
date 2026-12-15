@@ -1581,3 +1581,214 @@ const stickyHeaderInModalAt = (width: 1280 | 375) => ({
 
 export const StickyHeaderInModal1280: Story = stickyHeaderInModalAt(1280);
 export const StickyHeaderInModal375: Story = stickyHeaderInModalAt(375);
+
+/* ───────── Row selection (AIN-568): lines to bind on a multi-line quote ───────── */
+
+type QuoteLine = { id: string; line: string; limit: string; premium: string; status: string };
+const quoteLines: QuoteLine[] = [
+  {
+    id: 'L1',
+    line: 'Property',
+    limit: 'USD 25,000,000',
+    premium: 'USD 412,500.00',
+    status: 'Quoted',
+  },
+  {
+    id: 'L2',
+    line: 'Marine cargo',
+    limit: 'EUR 8,000,000',
+    premium: 'EUR 96,000.00',
+    status: 'Quoted',
+  },
+  {
+    id: 'L3',
+    line: 'Terrorism',
+    limit: 'USD 5,000,000',
+    premium: 'USD 31,250.00',
+    status: 'Quoted',
+  },
+  {
+    id: 'L4',
+    line: 'Political violence',
+    limit: 'USD 10,000,000',
+    premium: 'USD 58,000.00',
+    status: 'Expired',
+  },
+];
+const quoteColumns: DataTableColumn<QuoteLine>[] = [
+  { key: 'line', header: 'Line', rowHeader: true, render: (r) => r.line },
+  { key: 'limit', header: 'Limit', align: 'right', render: (r) => r.limit },
+  { key: 'premium', header: 'Premium', align: 'right', render: (r) => r.premium },
+  { key: 'status', header: 'Status', render: (r) => r.status },
+];
+
+function RowSelectionTable(props: {
+  initial?: string[];
+  loading?: boolean;
+  readOnly?: boolean;
+  stacked?: boolean | 'always';
+}) {
+  const [ids, setIds] = useState<string[]>(props.initial ?? []);
+  return (
+    <DataTable<QuoteLine>
+      columns={quoteColumns}
+      data={quoteLines}
+      rowKey={(r) => r.id}
+      caption="Lines on quote v2"
+      loading={Boolean(props.loading)}
+      skeletonRows={props.loading ? 4 : undefined}
+      stacked={props.stacked}
+      rowSelection={{
+        selectedIds: ids,
+        onChange: setIds,
+        rowId: (r) => r.id,
+        rowLabel: (r) => r.line,
+        legend: 'Lines to bind on quote v2',
+        selectAllLabel: 'Select all 3 eligible lines',
+        readOnly: props.readOnly,
+        isSelectable: (r) =>
+          r.status === 'Expired'
+            ? { selectable: false, reason: 'Quote expired 30 Nov 2026; request a re-quote' }
+            : true,
+      }}
+    />
+  );
+}
+
+export const RowSelectionNone: Story = {
+  name: 'Row selection · none selected · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <RowSelectionTable />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    await expect(c.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    await expect(c.getByText('0 of 3 selected')).toBeInTheDocument();
+  },
+};
+
+export const RowSelectionKeyboardAndReason: Story = {
+  name: 'Row selection · keyboard, select-all, disabled reason · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <RowSelectionTable />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    const first = c.getByRole('checkbox', { name: 'Select Property' });
+    first.focus();
+    await userEvent.keyboard(' ');
+    await expect(first).toBeChecked();
+    await expect(c.getByText('1 of 3 selected')).toBeInTheDocument();
+    const all = c.getByRole('checkbox', {
+      name: 'Select all 3 eligible lines',
+    }) as HTMLInputElement;
+    await expect(all.indeterminate).toBe(true);
+    await userEvent.click(all);
+    await expect(all).toBeChecked();
+    await expect(c.getByText('3 of 3 selected')).toBeInTheDocument();
+    // The expired line is never selected, and its reason is read out with the box.
+    const expired = c.getByRole('checkbox', { name: 'Select Political violence' });
+    await expect(expired).toBeDisabled();
+    await expect(expired).not.toBeChecked();
+    await expect(expired).toHaveAccessibleDescription(
+      'Quote expired 30 Nov 2026; request a re-quote',
+    );
+    await userEvent.click(all);
+    await expect(c.getByText('0 of 3 selected')).toBeInTheDocument();
+  },
+};
+
+function StaleSelectionTable() {
+  // L4 (expired) and a vanished id are still in selectedIds: neither may render or be emitted.
+  const [ids, setIds] = useState<string[]>(['L4', 'GONE', 'L1']);
+  const [emitted, setEmitted] = useState<string[]>([]);
+  const data = quoteLines.map((r) => (r.id === 'L4' ? { ...r, id: 'L 4/x' } : r));
+  return (
+    <>
+      <DataTable<QuoteLine>
+        columns={quoteColumns}
+        data={data}
+        rowKey={(r) => r.id}
+        caption="Lines on quote v2"
+        rowSelection={{
+          selectedIds: ['L 4/x', ...ids],
+          onChange: (next) => {
+            setIds(next);
+            setEmitted(next);
+          },
+          rowId: (r) => r.id,
+          rowLabel: (r) => r.line,
+          legend: 'Lines to bind on quote v2',
+          selectAllLabel: 'Select all 3 eligible lines',
+          isSelectable: (r) =>
+            r.status === 'Expired'
+              ? { selectable: false, reason: 'Quote expired 30 Nov 2026; request a re-quote' }
+              : true,
+        }}
+      />
+      <output data-testid="emitted">{emitted.join('|')}</output>
+    </>
+  );
+}
+
+export const RowSelectionStaleIneligibleId: Story = {
+  name: 'Row selection · stale ineligible ids dropped, id with spaces · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <StaleSelectionTable />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const c = within(canvasElement);
+    const expired = c.getByRole('checkbox', { name: 'Select Political violence' });
+    await expect(expired).not.toBeChecked();
+    await expect(expired).toBeDisabled();
+    // Space and slash in the row id must not break the aria-describedby IDREF.
+    await expect(expired).toHaveAccessibleDescription(
+      'Quote expired 30 Nov 2026; request a re-quote',
+    );
+    await expect(c.getByText('1 of 3 selected')).toBeInTheDocument();
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select Marine cargo' }));
+    await expect(c.getByTestId('emitted')).toHaveTextContent('L1|L2');
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select all 3 eligible lines' }));
+    await expect(c.getByTestId('emitted')).toHaveTextContent('L1|L2|L3');
+  },
+};
+
+export const RowSelectionLoading: Story = {
+  name: 'Row selection · loading · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <RowSelectionTable loading />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    await expect(canvasElement.querySelectorAll('tbody input')).toHaveLength(0);
+    await expect(
+      canvasElement.querySelectorAll('[data-xds-select-skeleton]').length,
+    ).toBeGreaterThan(0);
+  },
+};
+
+export const RowSelectionReadOnly: Story = {
+  name: 'Row selection · read-only hides the column · 1280 px',
+  parameters: storyViewport(1280),
+  render: () => <RowSelectionTable readOnly initial={['L1']} />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    await expect(canvasElement.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+  },
+};
+
+export const RowSelectionStacked375: Story = {
+  name: 'Row selection · stacked · 375 px',
+  parameters: storyViewport(375),
+  render: () => <RowSelectionTable stacked />,
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const c = within(canvasElement);
+    // Select-all stays visible even though the head row is visually hidden when stacked.
+    const all = c.getByRole('checkbox', { name: 'Select all 3 eligible lines' });
+    await expect(all).toBeVisible();
+    const box = c.getByRole('checkbox', { name: 'Select Marine cargo' });
+    await userEvent.click(box);
+    await expect(box).toBeChecked();
+    await expect(box.closest('label')!.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  },
+};

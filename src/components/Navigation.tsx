@@ -76,7 +76,7 @@ export const Navigation: React.FC<{
             color,
             background: bg,
             borderLeft,
-            boxShadow: isActive ? `0 6px 18px ${withAlpha(colors.neutral[900], 0.45)}` : undefined,
+            boxShadow: isActive ? `0 6px 18px ${withAlpha(colors.roles.scrim, 0.45)}` : undefined,
             transition: 'background 160ms ease, box-shadow 160ms ease, color 120ms ease',
             fontSize: 14,
           };

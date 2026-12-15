@@ -9,6 +9,8 @@ import type {
   RecordListRow,
 } from '../../components/RecordList.js';
 import { FormField } from '../../components/FormField.js';
+import { FormSection } from '../../components/FormSection.js';
+import { SectionHeader } from '../../components/SectionHeader.js';
 import { cssVariables, xdsThemes, type XdsThemeName } from '../../palette.js';
 import { colors } from '../../colors.js';
 import { spacing, typography } from '../../tokens.js';
@@ -220,7 +222,13 @@ const moveIn = (list: Rec[], rowId: string, to: number): Rec[] => {
 type HarnessProps = Partial<
   Pick<
     RecordListProps,
-    'readOnly' | 'readOnlyReason' | 'loading' | 'minItems' | 'maxItems' | 'minItemsError'
+    | 'readOnly'
+    | 'readOnlyReason'
+    | 'loading'
+    | 'minItems'
+    | 'maxItems'
+    | 'minItemsError'
+    | 'headingVisibility'
   >
 > & {
   initial?: Rec[];
@@ -853,5 +861,62 @@ export const Narrow375: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Add location' }).getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(44);
+  },
+};
+
+/**
+ * AIN-835: `headingVisibility="hidden"` for a list that sits under a heading of its own.
+ * The title stays the list's accessible name; the count line stays visible.
+ */
+export const EmbeddedInFormSection: Story = {
+  name: 'Embedded heading hidden (FormSection, 1280)',
+  decorators: themed('dark'),
+  parameters: storyViewport(1280),
+  render: () => (
+    <FormSection
+      id="locations"
+      title="Locations"
+      headingLevel={2}
+      collapsed={false}
+      onToggle={() => {}}
+    >
+      <Harness minItems={1} maxItems={50} headingVisibility="hidden" />
+    </FormSection>
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(1280);
+    const canvas = within(canvasElement);
+    // Exactly one heading reads "Locations", and it is the FormSection's.
+    const headings = canvas.getAllByRole('heading', { name: 'Locations' });
+    await expect(headings).toHaveLength(1);
+    await expect(headings[0].tagName).toBe('H2');
+    // The list is still named "Locations", and the count line stays visible.
+    const group = canvas.getByRole('group', { name: 'Locations', description: /of up to 50/ });
+    await expect(within(group).getByText('3 of up to 50 · at least 1')).toBeVisible();
+    await expect(within(group).getByRole('list', { name: 'Locations' })).toBeVisible();
+    await expect(within(group).getByRole('button', { name: /Add location/ })).toBeVisible();
+  },
+};
+
+export const EmbeddedInSectionHeaderNarrow375: Story = {
+  name: 'Embedded heading hidden (SectionHeader panel, 375)',
+  decorators: themed('dark', 375),
+  parameters: storyViewport(375),
+  render: () => (
+    <section aria-label="Locations panel">
+      <SectionHeader title="Locations" subtitle="Insured premises and their buildings" />
+      <Harness minItems={1} maxItems={50} headingVisibility="hidden" />
+    </section>
+  ),
+  play: async ({ canvasElement }) => {
+    expectStoryViewport(375);
+    const canvas = within(canvasElement);
+    expectNoHorizontalOverflow();
+    await expect(canvas.getAllByText('Locations')).toHaveLength(2); // SectionHeader title + hidden list name
+    const group = canvas.getByRole('group', { name: 'Locations' });
+    await expect(within(group).getByText('3 of up to 50 · at least 1')).toBeVisible();
+    await expect(within(group).getByRole('list', { name: 'Locations' })).toBeVisible();
+    // Hidden name is not a heading, so heading navigation hears "Locations" once.
+    await expect(within(group).queryByRole('heading', { name: 'Locations' })).toBeNull();
   },
 };
